@@ -82,16 +82,16 @@ prompts:
 brain_areas:
   - id: tertius-system-spec
     when: Always loaded for operational invariants, action schemas, visibility rules, and time/cafe mechanics.
-    bundle: material/system-spec/bundle.md
+    bundle: bundles/system-spec/bundle.md
   - id: tertius-matching-and-serendipity
     when: Loaded for Shortlist, Decide, Rescue, and Feedback runs (matching markets, adjacent possible, hooks, timing).
-    bundle: material/matching-and-serendipity/bundle.md
+    bundle: bundles/matching-and-serendipity/bundle.md
   - id: tertius-gathering-and-ritual
     when: Loaded for Intro generation, Rescue framing, and Interview openings (purpose, generous authority, emotional energy).
-    bundle: material/gathering-and-ritual/bundle.md
+    bundle: bundles/gathering-and-ritual/bundle.md
   - id: tertius-conversation-and-status
     when: Loaded for Interview, Intro generation, and Junior/Senior pairing calibration (status, offers/blocks, presence, depth boundaries).
-    bundle: material/conversation-and-status/bundle.md
+    bundle: bundles/conversation-and-status/bundle.md
 
 behavioral_tests:
   default_threshold: 0.85

@@ -27,7 +27,7 @@ export interface CompileManifest {
   hashes: Record<string, string>;
 }
 
-const COMPILED_DIR = path.join(process.cwd(), "mindprints", "tertius", "compiled");
+const COMPILED_DIR = path.join(process.cwd(), "agent", "compiled");
 
 let cachedSystemPrompt: string | null = null;
 let cachedManifest: CompileManifest | null = null;

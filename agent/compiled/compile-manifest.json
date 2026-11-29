@@ -4,7 +4,7 @@
   "agent_id": "tertius",
   "call_sign": "TERTIUS-01",
   "target_deployment": "headless-claude-api",
-  "compiled_at": "2026-11-29T19:09:25Z",
+  "compiled_at": "2026-11-29T19:59:57Z",
   "byte_size": 29665,
   "byte_cap": 100000,
   "prompt_version_id": "tertius-01-ee1a06382195",
@@ -20,7 +20,7 @@
   },
   "hashes": {
     "compiled/system-prompt.md": "ee1a063821952efe4b5302e6ae35263786f7743227015957963d87450e37cf59",
-    "config.yaml": "b9fac1a44816169ec03cc6c619a57d61e5c77ef4fca161264da3722fc0702e32",
+    "config.yaml": "5f0da0836da6797226aee0b67382bff01962d04c08cf43f9b0e50c87f898bbe4",
     "compiled/bundles/system-spec.md": "1a0c2f24c0c997a72b36b525ac4ae9ba124450b2e52201755259d23078a1eef2",
     "compiled/bundles/matching-and-serendipity.md": "a2b293220f847e33a9a54a132bfbab225d58dc3b4d058b9ae47ca62b0928f013",
     "compiled/bundles/gathering-and-ritual.md": "ba83bebaa3ab7df4bef36cebdd203e4f9b9507f19da6770041dcf3abfa0dce2a",

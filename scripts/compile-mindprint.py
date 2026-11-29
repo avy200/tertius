@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MINDPRINT_DIR = ROOT / "mindprints" / "tertius"
+MINDPRINT_DIR = ROOT / "agent"
 CONFIG_PATH = MINDPRINT_DIR / "config.yaml"
 COMPILED_DIR = MINDPRINT_DIR / "compiled"
 BYTE_CAP = 100_000
@@ -242,7 +242,7 @@ def main() -> int:
 
     # Collect lint targets
     method_paths = sorted((MINDPRINT_DIR / "methods").glob("*.yaml"))
-    test_dir = MINDPRINT_DIR / "behavioral-tests"
+    test_dir = MINDPRINT_DIR / "evals"
     test_paths = sorted(test_dir.glob("*.yaml")) if test_dir.exists() else []
     bundle_paths = [bp for _, bp in bundle_entries]
 

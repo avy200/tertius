@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Include compiled mindprint files in serverless bundles on Vercel
+  // Include compiled agent mindprint files in serverless bundles on Vercel
   outputFileTracingIncludes: {
-    "/api/**": ["./mindprints/tertius/compiled/**"],
+    "/api/**": ["./agent/compiled/**"],
   },
 };
 

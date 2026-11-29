@@ -19,11 +19,11 @@ out/
 /materials/
 
 # Rights-bound canon text: never commit book text or raw copies
-mindprints/*/material/canon/**/source/raw/
-mindprints/*/material/canon/**/source/clean/normalized.*
-mindprints/*/material/canon/**/source/clean/chapters/
-mindprints/*/material/canon/**/source/clean/spine.yaml
-mindprints/*/material/canon/**/source/clean/.stats.json
+agent/canon/**/source/raw/
+agent/canon/**/source/clean/normalized.*
+agent/canon/**/source/clean/chapters/
+agent/canon/**/source/clean/spine.yaml
+agent/canon/**/source/clean/.stats.json
 *.epub
 
 # OS & editor

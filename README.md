@@ -7,8 +7,8 @@ Curated cross-disciplinary 45-minute coffee chats for a ~100-person organization
 
 ## Architecture
 
-1. **Mindprinting v2 (`mindprints/tertius/`) — Formation before Function**
-   - 11 Gate-G2-verified canon sources (system spec + 10 foundational books on matching markets, serendipity, gathering, interaction rituals, status/improv, and conversation) → **601 atomic claims** (`knowledge/claims/*.yaml`) → cross-source synthesis (`canon-boundaries.md` preserving 9 `Author-Contested` disagreements) → 6-unit thematic textbook + 6 explicit YAML task methods (`M1`–`M6`) → 4 compressed runtime bundles → 5 prompt sections (`29.7 KB`, compiled & hashed to `tertius-01-ee1a06382195`).
+1. **Mindprinting v2 (`agent/`) — Formation before Function**
+   - 11 Gate-G2-verified canon sources (`agent/canon/`) → **601 atomic claims** (`agent/knowledge/claims/*.yaml`) → cross-source synthesis (`agent/canon/shared/canon-boundaries.md` preserving 9 `Author-Contested` disagreements) → 6-unit thematic textbook (`agent/textbook/`) + 6 explicit YAML task methods (`agent/methods/M1..M6.yaml`) → 4 compressed runtime bundles (`agent/bundles/`) → 5 prompt sections (`agent/prompts/`, `29.7 KB`, compiled & hashed to `agent/compiled/` as `tertius-01-ee1a06382195`) + 20 behavioral evals (`agent/evals/`).
    - Run `pnpm mindprint:lint` or `pnpm mindprint:compile` to verify zero broken claim links, zero banned-vocabulary hits, zero live-state leaks, and the 100 KB prompt cap.
 2. **Verified Core (`src/lib/domain.ts` + LemmaScript)**
    - Pure TypeScript with LemmaScript `//@` contracts (`lsc gen/check --backend=dafny`) proving all 7 invariants (window/exception containment, 1 live proposal & ≤2 chats/week, no overlapping bookings, team/prior-pair/trio rules, unanimous confirmation state machine, `shareable`-only intro visibility isolation, notification rate limit).
