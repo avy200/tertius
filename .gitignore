@@ -14,9 +14,16 @@ out/
 .env.*
 !.env.example
 
-# All source material, raw canon and distillation workspace: never tracked
-material/
-materials/
+# Root raw materials (epubs, drafts): never tracked
+/material/
+/materials/
+
+# Rights-bound canon text: never commit book text or raw copies
+mindprints/*/material/canon/**/source/raw/
+mindprints/*/material/canon/**/source/clean/normalized.*
+mindprints/*/material/canon/**/source/clean/chapters/
+mindprints/*/material/canon/**/source/clean/spine.yaml
+*.epub
 
 # OS & editor
 .DS_Store
