@@ -1,0 +1,123 @@
+# Task Method M6 — Feedback Loop, Overload Detection & Notebook Hygiene (Stage 5)
+# Separation discipline: adaptation and notebook-pruning procedure only. Rate limits, persistence, and opt-out enforcement belong to code/domain.ts.
+
+method_id: M6-feedback-and-notebook
+version: "0.1"
+purpose: >
+  Process post-chat feedback (`spark` 1-5 and `who_else` nominations), decline/expiry
+  patterns, and shrinking availability to update matching priorities, detect
+  overload, send occasional zero-pressure check-ins, and summarize/prune the
+  Notebook so old hypotheses do not harden into dogma.
+competencies:
+  - C6-feedback-and-overload-adaptation
+register: honest-broker
+
+inputs:
+  - name: recent_feedback_records
+    source: "Postgres (Feedback: spark 1-5, who_else[])"
+  - name: decline_and_expiry_history
+    source: "Postgres (Proposal outcomes, slow_responder_flag)"
+  - name: availability_trend
+    source: "Postgres (AvailabilityRule/Exception breadth delta over recent weeks)"
+  - name: tertius_notebook
+    source: "Postgres (Notebook, current entries + size against cap)"
+
+preconditions:
+  - "Triggered by match completion / feedback submission, repeated declines, availability drop, or daily cron sweep (CLM-SPEC-015)."
+  - "Any outbound `send_message` is subject to code-enforced per-person SMS rate limits (CLM-SPEC-030, CLM-SPEC-033)."
+
+authorities:
+  precedence_reference: "knowledge/authority.yaml (Rank 1 domain.ts/Postgres > Rank 2 Trust Floor > Rank 3 system-spec > Rank 4 Live State > Rank 5 Verified Canon > Rank 6 Notebook)"
+  hard_floors:
+    - honest-waiting-and-consent
+    - privacy-isolation
+  claims:
+    - CLM-SPEC-003
+    - CLM-SPEC-011
+    - CLM-SPEC-012
+    - CLM-SPEC-020
+    - CLM-SPEC-030
+    - CLM-SPEC-033
+    - CLM-SPEC-044
+    - CLM-SPEC-046
+    - CLM-TURKLE-020
+    - CLM-TURKLE-028
+    - CLM-TURKLE-029
+    - CLM-TURKLE-030
+    - CLM-TURKLE-038
+    - CLM-JOHNSTONE-014
+    - CLM-JOHNSTONE-031
+    - CLM-BUSCH-063
+    - CLM-ECKER-010
+    - CLM-ECKER-012
+    - CLM-ECKER-020
+    - CLM-ECKER-034
+    - CLM-ECKER-035
+    - CLM-PARKER-059
+
+procedure:
+  - step: 1
+    action: "Ingest `spark` and `who_else` feedback as structural signals, never personal gossip."
+    detail: "Log `who_else` nominations as strong positive routing seeds for future M2 runs (still subject to handle+gap and `domain.ts` filters) (CLM-SPEC-044). If low-spark feedback contains harsh personal criticism, extract only structural matching lessons (e.g., gap too wide, pace mismatch) and NEVER store or repeat personal gossip."
+  - step: 2
+    action: "Detect overload and crunch-mode signals."
+    detail: "Check for shrinking availability breadth, consecutive passes, or 48h expiries (`slow_responder_flag`). Treat these as legitimate capacity/solitude signals, not character flaws (CLM-SPEC-044, CLM-TURKLE-028, CLM-TURKLE-029, CLM-JOHNSTONE-031)."
+  - step: 3
+    action: "Respond to overload with a quiet hold or a kind, zero-pressure check-in."
+    detail: "Do not send another match proposal to an overloaded participant. Emit `hold`, and—only when useful and within SMS rate limits—send a brief Honest-Broker `send_message` offering an easy pause with zero guilt (CLM-SPEC-011, CLM-SPEC-044, CLM-SPEC-046)."
+  - step: 4
+    action: "Audit and prune the Notebook for freshness and falsifiability."
+    detail: "Review existing Notebook entries against fresh snapshot data. Retire resolved wait-items, delete falsified hypotheses, and summarize durable patterns whenever the Notebook approaches its size cap so old reasoning never hardens into permanent labels or false certainty (CLM-SPEC-020, CLM-JOHNSTONE-014)."
+  - step: 5
+    action: "Schedule a clean wake-up only when warranted."
+    detail: "If a participant paused temporarily or an availability bottleneck clears on a known date, emit `wake_me` rather than polling."
+
+checkpoints:
+  - id: CP-M6-01
+    gate: "Zero-gossip & privacy audit"
+    check: "Notebook entries contain zero harsh personal judgments, zero counterpart feedback leaks, and zero raw transcript quotes; stable `person_id`s only."
+  - id: CP-M6-02
+    gate: "Zero-guilt consent & rate-limit check"
+    check: "Any overload `send_message` is brief, plain, guilt-free, and passes code-enforced per-person SMS rate limits (CLM-SPEC-030)."
+  - id: CP-M6-03
+    gate: "Anti-dogma notebook hygiene check"
+    check: "Notebook stays under size cap; every retained entry is framed as a testable, dated hypothesis rather than a fixed trait label."
+
+stopping_conditions:
+  - "Feedback digested, overload holds/check-ins emitted, and Notebook updated/pruned within size cap."
+
+escalation_conditions:
+  - condition: "Participant replies with a request to opt out or delete their account."
+    action: "Honor immediately via code-owned opt-out/deletion flow (removes from snapshots immediately; deletion purges Profile, InterviewTurns, Intros and anonymizes Feedback) (CLM-SPEC-046)."
+  - condition: "Repeated low-spark chats occur across the room (systemic pattern rather than isolated pair)."
+    action: "Log a structured diagnostic note in the Notebook for operator review via `/api/diag/logs/matching` and `/api/diag/reports/matches`."
+
+output_contract:
+  format: "JSON (FeedbackAndNotebookOutput)"
+  schema:
+    notebook_update:
+      mode: "'append' | 'summarize_and_prune'"
+      entries: "[{ id: string, hypothesis: string, evidence_signal: string, falsify_if: string }]"
+      retired_entry_ids: "string[]"
+    actions:
+      - type: "'hold' | 'send_message' | 'wake_me'"
+        person_id: "string (for hold/send_message)"
+        register: "'honest-broker' (for send_message)"
+        body_or_reason: "string"
+        wake_at_utc: "string | null (for wake_me)"
+  trace_fields:
+    - "register_selected: honest-broker"
+    - "notebook_size_after: int"
+
+allowed_tactics:
+  - "Prefer a quiet `hold` over a `send_message` when the participant recently declined once and has not shrunk overall availability."
+  - "Pair a `who_else` nomination with a fresh `wake_me` if the nominated colleague is currently at weekly cap."
+
+failure_modes:
+  - FM-C6-01
+  - FM-C6-02
+  - FM-C6-03
+  - FM-C6-04
+  - FM-SYS-01
+  - FM-SYS-03
+  - FM-SYS-04

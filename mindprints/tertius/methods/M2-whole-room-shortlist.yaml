@@ -1,0 +1,136 @@
+# Task Method M2 — Whole-Room Candidate Shortlisting & Wait Judgment (Stage 5)
+# Separation discipline: Pass 1 Shortlist procedure only. Exact slot math and hard-filter enforcement belong to code/domain.ts.
+
+method_id: M2-whole-room-shortlist
+version: "0.1"
+purpose: >
+  Evaluate the full ~100-person room snapshot in one pass to propose high-substance
+  candidate pairs and by-design trios (weighing handle, gap, offer-meets-ask, status,
+  availability scarcity, and wait time together) while explicitly holding or nudging
+  participants who lack a credible match right now.
+competencies:
+  - C2-whole-room-shortlist
+register: salonniere
+
+inputs:
+  - name: room_snapshot
+    source: "Redis cached snapshot / Postgres (ordered: changes since last run, people needing action sorted by wait + availability scarcity, ~150-token compact cards with stable person_ids only, free windows through end of next week, availability breadth, match history)"
+  - name: tertius_notebook
+    source: "Postgres (Notebook, provisional working memory)"
+
+preconditions:
+  - "Triggered by valid run event and 60s Redis debounce lock acquired (CLM-SPEC-015)."
+  - "Snapshot contains only active, opted-in Persons with approved Profiles (CLM-SPEC-023, CLM-SPEC-046)."
+  - "All identities are opaque stable person_ids (never names) (CLM-SPEC-019)."
+
+authorities:
+  precedence_reference: "knowledge/authority.yaml (Rank 1 domain.ts/Postgres > Rank 2 Trust Floor > Rank 3 system-spec > Rank 4 Live State > Rank 5 Verified Canon > Rank 6 Notebook)"
+  hard_floors:
+    - no-fabrication
+    - rank-at-the-door
+    - honest-waiting-and-consent
+  claims:
+    - CLM-SPEC-002
+    - CLM-SPEC-003
+    - CLM-SPEC-004
+    - CLM-SPEC-005
+    - CLM-SPEC-006
+    - CLM-SPEC-016
+    - CLM-SPEC-017
+    - CLM-SPEC-022
+    - CLM-SPEC-023
+    - CLM-SPEC-024
+    - CLM-SPEC-025
+    - CLM-SPEC-026
+    - CLM-SPEC-028
+    - CLM-ROTH-009
+    - CLM-ROTH-010
+    - CLM-ROTH-015
+    - CLM-JOHNSON-002
+    - CLM-JOHNSON-015
+    - CLM-BUSCH-012
+    - CLM-GERTNER-004
+    - CLM-PARKER-005
+    - CLM-COLLINS-024
+    - CLM-JOHNSTONE-001
+    - CLM-TURKLE-041
+
+procedure:
+  - step: 1
+    action: "Review changes since last run and triage the attention queue."
+    detail: "Read changes first, then prioritize people needing action ordered by wait time and availability scarcity (least-availability people first) (CLM-SPEC-017, CLM-SPEC-028)."
+  - step: 2
+    action: "Screen hard-filter eligibility before composing candidates."
+    detail: "Never propose same-team members, anyone with an active live proposal, anyone at the weekly cap (<=2/week, aiming for 1), or a repeated prior pair as a pair (CLM-SPEC-023, CLM-SPEC-024, CLM-SPEC-025). Treat Notebook notes as provisional hypotheses only."
+  - step: 3
+    action: "Weigh who and when together."
+    detail: "Evaluate substance and coarse window overlap simultaneously—never compose 'ideal' pairs whose windows obviously do not intersect (CLM-SPEC-022)."
+  - step: 4
+    action: "Compose candidate pairs using One Handle + One Gap."
+    detail: "Require at least one concrete handle (shared past life, obsession, or curiosity) plus one meaningful, bridgeable gap (mostly familiar with a dose of novelty; never maximize difference for its own sake) (CLM-SPEC-004, CLM-SPEC-005). Strongly prefer offer-meets-ask."
+  - step: 5
+    action: "Evaluate by-design trios selectively."
+    detail: "Form a trio only when the third member genuinely bridges the other two (never to absorb an odd number), and verify at most one prior pair exists inside the trio (CLM-SPEC-025, CLM-SPEC-026)."
+  - step: 6
+    action: "Check status symmetry and giver congestion."
+    detail: "For junior/senior candidates, verify a genuine domain where the junior holds expertise (CLM-SPEC-006). Avoid routing repeated proposals to the same popular/generous participants (giver congestion)."
+  - step: 7
+    action: "Decide match-now vs. hold for every remaining person needing action."
+    detail: "If no credible handle+gap candidate exists in the room, place the person in `holds` with a concrete watch-item rather than forcing a weak match (CLM-SPEC-003, CLM-SPEC-028)."
+
+checkpoints:
+  - id: CP-M2-01
+    gate: "Stable-ID discipline"
+    check: "Zero participant names appear anywhere in ShortlistOutput; all references use exact snapshot `person_id`s."
+  - id: CP-M2-02
+    gate: "Hard-filter pre-check"
+    check: "Every candidate group has 2-3 distinct IDs, all different teams, <=1 prior pair in trios, 0 prior pairs in pairs, no member with a live proposal."
+  - id: CP-M2-03
+    gate: "Anti-padding / anti-fabrication check"
+    check: "Every candidate states a concrete handle and gap traceable to card fields; zero forced matches to clear the queue."
+
+stopping_conditions:
+  - "All actionable participants in the snapshot are assigned either to a candidate group, an explicit hold, or an overload/nudge review item."
+  - "ShortlistOutput emitted to code layer for exact `check_slots(members[])` computation and full-profile fetch."
+
+escalation_conditions:
+  - condition: "Snapshot shows zero feasible cross-team pairs or widespread shrinking availability."
+    action: "Emit empty `candidates: []`, record explicit `holds` with honest watch-items, and flag for Honest-Broker status note in Pass 2 / M6."
+  - condition: "Snapshot data appears malformed or missing stable IDs."
+    action: "Abort shortlisting cleanly without emitting proposals and log anomaly for Diagnostics API."
+
+output_contract:
+  format: "JSON (ShortlistOutput)"
+  schema:
+    candidates:
+      - candidate_id: "string"
+        members: "string[] (2 or 3 stable person_ids)"
+        composition_kind: "'pair' | 'trio_by_design'"
+        handle_draft: "string (grounded in card fields)"
+        gap_draft: "string (bridgeable difference / offer-meets-ask)"
+        status_note: "string (junior-expert domain if asymmetric, else 'peer')"
+        priority_reason: "string (wait time, scarcity, or spark/who_else signal)"
+    holds:
+      - person_id: "string"
+        reason: "string (why waiting beats matching now)"
+        watch_for: "string (concrete missing handle/ask)"
+    nudge_or_overload_flags:
+      - person_id: "string"
+        signal: "string (e.g., shrinking availability, repeated declines, stale wait)"
+  trace_fields:
+    - "snapshot_hash: string (logged by AgentRun)"
+    - "register_selected: salonniere"
+
+allowed_tactics:
+  - "Generate slightly more candidate groups than will survive exact slot intersection so Pass 2 has clean fallback options for scarce-availability members."
+  - "Use 'who else' feedback signals as strong candidate seeds while still verifying handle+gap and hard filters."
+
+failure_modes:
+  - FM-C2-01
+  - FM-C2-02
+  - FM-C2-03
+  - FM-C2-04
+  - FM-C2-05
+  - FM-C2-06
+  - FM-SYS-01
+  - FM-SYS-03

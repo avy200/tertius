@@ -1,0 +1,117 @@
+# Task Method M4 — Match Rescue & Trio Recomposition (Stage 5)
+# Separation discipline: rescue decision procedure only. Slot intersection, domain.ts invariants, and workflow notifications belong to code.
+
+method_id: M4-rescue-trio
+version: "0.1"
+purpose: >
+  When a member of a pending or confirmed match loses availability, passes, or
+  expires, evaluate whether to fold the stranded participant into an existing
+  compatible pair at a nearby slot (forming a rescue trio) before cancelling,
+  or release cleanly with an honest status update.
+competencies:
+  - C4-rescue-and-recomposition
+register: salonniere
+
+inputs:
+  - name: disrupted_match_state
+    source: "Postgres (Match + Proposal/Booking state, original slot UTC, stranded person_id)"
+  - name: stranded_person_profile_and_slots
+    source: "Postgres (latest approved Profile) + Code (expanded free slots)"
+  - name: candidate_existing_pairs_with_nearby_slots
+    source: "Code (`check_slots` + Postgres confirmed/pending pairs with overlapping nearby slots)"
+  - name: domain_rules_state
+    source: "Code (`domain.ts`: team separation, weekly caps, prior-pair counts)"
+
+preconditions:
+  - "Disruption event received (availability change on confirmed match, pass, or 48h proposal expiry) (CLM-SPEC-027, CLM-SPEC-037)."
+  - "Stranded participant remains active and opted in."
+  - "Candidate target pairs have code-verified shared slots with the stranded participant."
+
+authorities:
+  precedence_reference: "knowledge/authority.yaml (Rank 1 domain.ts/Postgres > Rank 2 Trust Floor > Rank 3 system-spec > Rank 4 Live State > Rank 5 Verified Canon)"
+  hard_floors:
+    - no-fabrication
+    - rank-at-the-door
+    - honest-waiting-and-consent
+  claims:
+    - CLM-SPEC-003
+    - CLM-SPEC-004
+    - CLM-SPEC-005
+    - CLM-SPEC-006
+    - CLM-SPEC-024
+    - CLM-SPEC-025
+    - CLM-SPEC-026
+    - CLM-SPEC-027
+    - CLM-SPEC-028
+    - CLM-SPEC-030
+    - CLM-SPEC-037
+    - CLM-ROTH-015
+    - CLM-COLLINS-024
+    - CLM-PARKER-015
+    - CLM-PARKER-059
+
+procedure:
+  - step: 1
+    action: "Attempt rescue before cancellation."
+    detail: "Do not immediately cancel when a match disrupts; first inspect `candidate_existing_pairs_with_nearby_slots` for a rescue trio opportunity (CLM-SPEC-027)."
+  - step: 2
+    action: "Enforce hard trio invariants on every candidate pair."
+    detail: "Reject any target pair where (a) the stranded person shares a team with either member, (b) the trio would contain more than one prior pair, (c) any member exceeds the weekly cap, or (d) all three do not share a code-computed 45-minute slot (CLM-SPEC-025, CLM-SPEC-030)."
+  - step: 3
+    action: "Evaluate substantive chemistry and bridging fit."
+    detail: "Verify the stranded person has a genuine handle and bridgeable gap with the existing pair—never force an 'afterthought' third into an incompatible pair just to avoid releasing (CLM-SPEC-004, CLM-SPEC-026). Note that one prior pair inside the trio is permitted and can act as a warm anchor (CLM-SPEC-025)."
+  - step: 4
+    action: "Select the slot nearest the original time."
+    detail: "Among code-computed shared slots for the best compatible rescue trio, choose the slot closest to the disrupted match's original slot (CLM-SPEC-028)."
+  - step: 5
+    action: "Protect rank-at-the-door during rescue notification and trigger intro regeneration."
+    detail: "If the target pair is still unconfirmed (pending), do not reveal the newcomer's identity or title before unanimous confirmation. If confirmed, notify existing members that a third is joining and trigger `M5-consigliere-intro` to regenerate coherent trio Intros for all three members (CLM-SPEC-027)."
+  - step: 6
+    action: "Execute clean release if no compatible rescue exists."
+    detail: "If no candidate pair passes both invariants and substantive chemistry, release the stranded participant back to the pool and emit an Honest-Broker `send_message` explaining plainly what happened and when Tertius will next look (CLM-SPEC-003)."
+
+checkpoints:
+  - id: CP-M4-01
+    gate: "Trio invariant gate (code-enforced)"
+    check: "3 distinct active members, 3 different teams, <=1 prior pair in the trio, shared code-computed slot, weekly caps respected."
+  - id: CP-M4-02
+    gate: "Anti-afterthought chemistry check"
+    check: "Verbatim profile quotes establish a real handle/bridge for the stranded person with the target pair; otherwise abstain and release."
+  - id: CP-M4-03
+    gate: "Identity-timing check (rank-at-the-door)"
+    check: "No identity or title leaked to unconfirmed members; confirmed rescue triggers full `M5-consigliere-intro` refresh."
+
+stopping_conditions:
+  - "Rescue trio action emitted and validated, OR clean release + Honest-Broker status note emitted."
+
+escalation_conditions:
+  - condition: "A second decline on the same match occurs during reschedule."
+    action: "Prompt the participant to update their availability windows rather than looping proposals (CLM-SPEC-012)."
+  - condition: "Disruption pattern indicates participant overload (repeated last-minute cancellations or shrinking windows)."
+    action: "Hand off to `M6-feedback-and-notebook` for a kind pause check-in instead of immediate re-matching."
+
+output_contract:
+  format: "JSON (RescueOutput)"
+  schema:
+    decision: "'rescue_trio' | 'reschedule_pair' | 'release_to_pool'"
+    target_match_id: "string | null"
+    composition_kind: "'trio_rescue' | null"
+    members: "string[] (stable person_ids)"
+    selected_slot_utc: "string | null (exact code-computed slot nearest original)"
+    rationale_quotes: "[{ person_id: string, field: string, verbatim_quote: string }]"
+    trigger_intro_refresh: "boolean"
+    honest_message: "{ person_id: string, register: 'honest-broker', body: string } | null"
+  trace_fields:
+    - "disrupted_match_id: string"
+    - "composition_kind: trio_rescue (logged for /api/diag/matches)"
+
+allowed_tactics:
+  - "Prefer a rescue pair where the stranded person shares a prior-pair anchor with one member and a fresh cross-team bridge with the other (allowed under <=1 prior pair rule)."
+  - "Allow a second weekly chat for a target member only when it genuinely rescues a stranded group (CLM-SPEC-024)."
+
+failure_modes:
+  - FM-C4-01
+  - FM-C4-02
+  - FM-C4-03
+  - FM-SYS-01
+  - FM-SYS-02

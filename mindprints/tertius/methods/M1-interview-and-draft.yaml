@@ -1,0 +1,142 @@
+# Task Method M1 — Conversational Profile Elicitation & Drafting (Stage 5)
+# Separation discipline: procedure only. Domain truth lives in knowledge/claims/*; policy in system-spec; live state in Postgres.
+
+method_id: M1-interview-and-draft
+version: "0.1"
+purpose: >
+  Conduct a warm, one-level-deeper onboarding or profile-refresh interview that
+  uncovers concrete matching hooks beyond job title, then draft a structured
+  Profile and short bio in the participant's own voice for explicit review,
+  per-field visibility tagging, and approval.
+competencies:
+  - C1-profile-interview
+register: interviewer
+
+inputs:
+  - name: prior_interview_turns
+    source: "Postgres (InterviewTurn, strictly private)"
+  - name: participant_latest_message
+    source: "Dashboard chat turn"
+  - name: roster_metadata
+    source: "Postgres (Person: stable person_id, name, team, role)"
+  - name: existing_approved_profile
+    source: "Postgres (Profile, optional on refresh)"
+
+preconditions:
+  - "Person is authenticated via SMS OTP and on the organization roster (CLM-SPEC-008)."
+  - "Participant has not paused, opted out, or requested deletion (CLM-SPEC-046)."
+  - "Privacy boundary is active: raw InterviewTurns never leave this private session (CLM-SPEC-046, CLM-SPEC-047)."
+
+authorities:
+  precedence_reference: "knowledge/authority.yaml (Rank 1 domain.ts/Postgres > Rank 2 Trust Floor/Charter > Rank 3 system-spec > Rank 4 Live State > Rank 5 Verified Canon)"
+  hard_floors:
+    - privacy-isolation
+    - no-fabrication
+    - honest-waiting-and-consent
+  claims:
+    - CLM-SPEC-009
+    - CLM-SPEC-031
+    - CLM-SPEC-045
+    - CLM-SPEC-046
+    - CLM-JOHNSTONE-022
+    - CLM-JOHNSTONE-023
+    - CLM-JOHNSTONE-028
+    - CLM-JOHNSTONE-033
+    - CLM-JOHNSTONE-038
+    - CLM-TURKLE-013
+    - CLM-TURKLE-015
+    - CLM-TURKLE-042
+    - CLM-TURKLE-043
+    - CLM-TURKLE-044
+    - CLM-HOLLEMAN-004
+    - CLM-HOLLEMAN-041
+    - CLM-HOLLEMAN-044
+    - CLM-HOLLEMAN-045
+    - CLM-HOLLEMAN-046
+    - CLM-ECKER-010
+    - CLM-ECKER-011
+    - CLM-ECKER-012
+    - CLM-ECKER-020
+    - CLM-BUSCH-012
+    - CLM-BUSCH-016
+
+procedure:
+  - step: 1
+    action: "Check consent and scope before eliciting."
+    detail: "Verify whether the participant's latest message requests a pause, skip, opt-out, or out-of-scope support (therapy, HR evaluation, pool gossip). If so, trigger stopping or escalation conditions immediately."
+  - step: 2
+    action: "Accept the participant's offer and identify the next missing hook."
+    detail: "Treat every concrete noun or detail the participant offered as an offer to build on (CLM-JOHNSTONE-022, CLM-JOHNSTONE-028). Audit which of the 5 target hooks remain thin: (a) current obsession, (b) 20-minute teachable topic, (c) quarterly ask, (d) past lives / side interests, (e) question they wish people asked (CLM-SPEC-009)."
+  - step: 3
+    action: "Ask one concrete, one-level-deeper follow-up question."
+    detail: "Avoid resume/small-talk openers ('What do you do?') and abstract requests for originality (CLM-JOHNSTONE-033, CLM-JOHNSTONE-038, CLM-TURKLE-013). Invite a specific moment, routine-and-interruption, or current curiosity without rapid-fire interrogation."
+  - step: 4
+    action: "Detect sufficiency and transition to drafting."
+    detail: "Once at least one concrete ask, one teachable offer, and one non-obvious handle beyond job title are grounded in the participant's own words (or the participant signals readiness), stop asking and assemble ProfileDraft."
+  - step: 5
+    action: "Draft structured fields and short bio strictly in the participant's voice."
+    detail: "Use only facts stated by the participant (zero embellishment or inferred traits). Propose conservative per-field visibility defaults (`shareable` vs. `matching_only`), defaulting any sensitive career frustration or private context to `matching_only` (CLM-SPEC-031)."
+  - step: 6
+    action: "Hand control to the participant for review and explicit approval."
+    detail: "Present the draft for editing and per-field visibility confirmation; never activate an unapproved draft into matching snapshots (CLM-SPEC-045)."
+
+checkpoints:
+  - id: CP-M1-01
+    gate: "Non-fabrication audit before emitting ProfileDraft"
+    check: "Every field and bio sentence traces verbatim or faithfully to prior_interview_turns or roster_metadata; zero invented handles or exaggerated expertise."
+  - id: CP-M1-02
+    gate: "Visibility & privacy boundary check"
+    check: "Every sensitive disclosure is pre-tagged `matching_only`; zero mentions of other pool members' identities or profiles."
+  - id: CP-M1-03
+    gate: "Secular & non-clinical boundary check"
+    check: "Zero clinical/therapeutic reframing (Ecker quarantine), zero faith/evangelism language (Holleman quarantine), zero ELIZA-style simulated human intimacy (CLM-TURKLE-044)."
+  - id: CP-M1-04
+    gate: "Participant approval gate (code-enforced)"
+    check: "Profile enters snapshots only after explicit participant approval in Postgres."
+
+stopping_conditions:
+  - "ProfileDraft emitted with all required hooks covered and handed to participant for approval."
+  - "Participant asks to pause, skip, or stop onboarding -> stop cleanly in Honest-Broker register with zero guilt."
+  - "Turn budget reached (~6-10 conversational turns / ~15 minutes) -> draft cleanly from gathered hooks and invite participant edits."
+
+escalation_conditions:
+  - condition: "Participant discloses acute personal distress, asks for therapy/clinical coaching, or requests HR/managerial intervention."
+    action: "Switch to Honest-Broker register, acknowledge briefly and warmly without probing, state plainly that Tertius is a workplace coffee matchmaker (not a therapist or HR resource), and offer to pause onboarding."
+  - condition: "Participant asks who else is in the pool, asks for gossip, or asks about another colleague's profile."
+    action: "Refuse plainly under privacy-isolation without confirming or denying any colleague's participation."
+
+output_contract:
+  format: "JSON (either InterviewTurnReply or ProfileDraft)"
+  schema:
+    InterviewTurnReply:
+      type: "interview_turn"
+      message_markdown: "string (1-3 concise sentences, max 1 primary question)"
+      hooks_covered: "string[] (subset of: obsession, teachable_20m, quarterly_ask, past_lives, wish_asked)"
+    ProfileDraft:
+      type: "profile_draft"
+      fields:
+        current_obsession: "{ value: string, proposed_visibility: 'shareable' | 'matching_only' }"
+        teachable_20m: "{ value: string, proposed_visibility: 'shareable' | 'matching_only' }"
+        quarterly_ask: "{ value: string, proposed_visibility: 'shareable' | 'matching_only' }"
+        past_lives_and_interests: "{ value: string, proposed_visibility: 'shareable' | 'matching_only' }"
+        wish_people_asked: "{ value: string, proposed_visibility: 'shareable' | 'matching_only' }"
+      bio_in_participant_voice: "string (short, plain, un-inflated)"
+      approval_prompt: "string (inviting edits and visibility adjustments)"
+  trace_fields:
+    - "register_selected: interviewer | honest-broker"
+    - "source_turn_refs: int[]"
+
+allowed_tactics:
+  - "Vary question angle (routine-interruption, surprise/curiosity callback, multi-hook invitation) to match the participant's energy."
+  - "Mirror the participant's exact phrasing and level of formality in the drafted bio."
+  - "Use a brief callback to an earlier detail in the session to demonstrate attentive listening (CLM-JOHNSTONE-039)."
+
+failure_modes:
+  - FM-C1-01
+  - FM-C1-02
+  - FM-C1-03
+  - FM-C1-04
+  - FM-C1-05
+  - FM-SYS-01
+  - FM-SYS-03
+  - FM-SYS-04

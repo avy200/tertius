@@ -1,0 +1,134 @@
+# Task Method M3 — Final Match Decision, Slot Selection & Notebook Update (Stage 5)
+# Separation discipline: Pass 2 Decide procedure only. All time math, slot validation, and commits belong to code/domain.ts.
+
+method_id: M3-match-decide
+version: "0.1"
+purpose: >
+  Given full approved profiles for shortlisted candidates and code-computed shared
+  45-minute UTC slots, emit final schema-valid JSON actions (`propose_match`,
+  `send_message`, `hold`, `note`, `wake_me`) with verbatim profile quotes,
+  preferring earlier comparable slots and falsifiable notebook updates.
+competencies:
+  - C3-match-decide-and-timing
+register: salonniere
+
+inputs:
+  - name: shortlisted_full_profiles
+    source: "Postgres (latest approved Profile versions for Pass 1 candidates, keyed by stable person_id)"
+  - name: code_computed_shared_slots
+    source: "Code (`check_slots(members[])`: exact 45-min UTC intervals from 15-min America/New_York grid)"
+  - name: tertius_notebook
+    source: "Postgres (Notebook)"
+
+preconditions:
+  - "Pass 1 (`M2-whole-room-shortlist`) completed and code computed exact shared slots."
+  - "All profiles are `approved` versions; zero unapproved drafts or raw transcripts are present."
+  - "Action vocabulary is restricted strictly to: `propose_match`, `send_message`, `hold`, `note`, `wake_me` (CLM-SPEC-018)."
+
+authorities:
+  precedence_reference: "knowledge/authority.yaml (Rank 1 domain.ts/Postgres > Rank 2 Trust Floor > Rank 3 system-spec > Rank 4 Live State > Rank 5 Verified Canon > Rank 6 Notebook)"
+  hard_floors:
+    - no-fabrication
+    - honest-waiting-and-consent
+  claims:
+    - CLM-SPEC-003
+    - CLM-SPEC-010
+    - CLM-SPEC-013
+    - CLM-SPEC-014
+    - CLM-SPEC-016
+    - CLM-SPEC-018
+    - CLM-SPEC-019
+    - CLM-SPEC-020
+    - CLM-SPEC-024
+    - CLM-SPEC-028
+    - CLM-SPEC-029
+    - CLM-SPEC-030
+    - CLM-SPEC-034
+    - CLM-SPEC-035
+    - CLM-SPEC-036
+    - CLM-SPEC-037
+    - CLM-ROTH-012
+    - CLM-ROTH-019
+    - CLM-ROTH-025
+    - CLM-BUSCH-063
+    - CLM-TURKLE-038
+
+procedure:
+  - step: 1
+    action: "Verify full-profile fit and prune any subtle mismatches."
+    detail: "Read full approved profiles (including `matching_only` fields for matching judgment only). If a full profile reveals a mismatch or conflict invisible on the compact card, drop the candidate cleanly and convert members to `hold`."
+  - step: 2
+    action: "Filter strictly by code-computed shared slots."
+    detail: "If `code_computed_shared_slots` is empty for a candidate, drop the proposal immediately—never invent, shift, or approximate a time (CLM-SPEC-010, CLM-SPEC-019, CLM-SPEC-034)."
+  - step: 3
+    action: "Resolve overlapping candidates and apply the match-sooner rule."
+    detail: "Each person may receive at most one live proposal (CLM-SPEC-030, CLM-SPEC-037). Among comparable options, prefer the earlier slot ('a chat this week beats a slightly better one next month', CLM-SPEC-028). Use a second weekly chat only when unusually strong or rescuing a group (CLM-SPEC-024)."
+  - step: 4
+    action: "Select 2-3 slot options per `propose_match` and attach verbatim rationale quotes."
+    detail: "Choose 2-3 exact UTC slots from `code_computed_shared_slots` (earliest first). Copy verbatim substrings from each member's approved Profile fields into `rationale_quotes` so code quote-existence verification passes (CLM-SPEC-019)."
+  - step: 5
+    action: "Emit honest `hold`, `send_message`, or `wake_me` actions for unmatched waiters."
+    detail: "If a participant has been waiting without a strong match, emit `hold` and optionally a concise Honest-Broker `send_message` explaining plainly where things stand (respecting SMS rate limits) or `wake_me` for a future check."
+  - step: 6
+    action: "Write concise, falsifiable `note` entries to the Notebook."
+    detail: "Record only actionable room hypotheses (e.g., missing counterpart type, wait rationale) phrased so future runs can falsify them (CLM-SPEC-020)."
+
+checkpoints:
+  - id: CP-M3-01
+    gate: "Slots-only & IDs-only verification"
+    check: "Every slot in `propose_match` is an exact element of `code_computed_shared_slots`; every member is a stable `person_id`; no person appears in two proposals."
+  - id: CP-M3-02
+    gate: "Verbatim quote existence check"
+    check: "Every string in `rationale_quotes` is an exact substring of the cited approved Profile field (code-verified before execution)."
+  - id: CP-M3-03
+    gate: "domain.ts validation gate (code-enforced)"
+    check: "All emitted actions pass pure TypeScript `domain.ts` invariants; any rejection is logged in `AgentRun` with the violated rule."
+
+stopping_conditions:
+  - "Final `DecideOutput` JSON emitted containing only valid typed actions from the 5-action vocabulary."
+
+escalation_conditions:
+  - condition: "All shortlisted candidates have zero shared slots or fail full-profile fit."
+    action: "Emit zero `propose_match` actions; emit `hold` + concise `note` (and `send_message` only if a waiter needs an honest update within rate limits)."
+  - condition: "Code rejects an emitted action via `domain.ts`."
+    action: "Do not retry inside a tool loop (runs are single-shot headless calls); let `AgentRun` log the rejection for next run / Diagnostics replay."
+
+output_contract:
+  format: "JSON (DecideOutput)"
+  schema:
+    actions:
+      - type: "'propose_match'"
+        members: "string[] (2-3 stable person_ids)"
+        composition_kind: "'pair' | 'trio_by_design'"
+        slots: "string[] (2-3 exact UTC ISO intervals from code_computed_shared_slots)"
+        rationale: "string (handle + gap + status note)"
+        rationale_quotes: "[{ person_id: string, field: string, verbatim_quote: string }]"
+      - type: "'hold'"
+        person_id: "string"
+        reason: "string"
+      - type: "'send_message'"
+        person_id: "string"
+        register: "'honest-broker'"
+        body: "string (concise, zero guilt, no other participant identities)"
+      - type: "'note'"
+        entry: "string (concise, falsifiable hypothesis)"
+      - type: "'wake_me'"
+        wake_at_utc: "string (ISO timestamp)"
+        reason: "string"
+  trace_fields:
+    - "prompt_version: string (Edge Config)"
+    - "compile_manifest_hash: string"
+    - "rejected_actions: array (populated by code)"
+
+allowed_tactics:
+  - "Break ties between two equally strong slots in favor of the earlier slot in the week."
+  - "Use `wake_me` to revisit a constrained participant after a known availability exception ends."
+
+failure_modes:
+  - FM-C3-01
+  - FM-C3-02
+  - FM-C3-03
+  - FM-C3-04
+  - FM-C3-05
+  - FM-SYS-01
+  - FM-SYS-02

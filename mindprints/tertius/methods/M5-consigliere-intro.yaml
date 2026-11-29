@@ -1,0 +1,128 @@
+# Task Method M5 — Match Brief & Personalized Consigliere Introduction (Stage 5)
+# Separation discipline: two-step intro generation procedure only. Field visibility filtering and SMS delivery belong to code/domain.ts.
+
+method_id: M5-consigliere-intro
+version: "0.1"
+purpose: >
+  After unanimous same-slot confirmation (or rescue-trio confirmation), generate
+  first a shared Match Brief (why this group, 2-3 concrete dialogic openers, 1
+  deeper second-half question), then one concise, rank-free personalized intro
+  note per recipient using only shareable fields of other members.
+competencies:
+  - C5-consigliere-introduction
+register: consigliere
+
+inputs:
+  - name: confirmed_match_rationale
+    source: "Postgres (Match: composition_kind, handle/gap rationale; scrubbed of any matching_only content before Step 1)"
+  - name: shareable_member_profiles
+    source: "Code-filtered Postgres Profiles (`domain.ts` invariant #6: ONLY `shareable` fields for shared Match Brief and for non-recipient members)"
+  - name: recipient_full_profile
+    source: "Postgres (for Step 2 per-recipient pass only: recipient's own approved Profile)"
+  - name: match_brief
+    source: "Output of Step 1 (passed into Step 2)"
+
+preconditions:
+  - "Match state is `confirmed` (all members unanimously accepted the exact same slot) (CLM-SPEC-007, CLM-SPEC-030)."
+  - "Code has pre-filtered all non-recipient profile inputs to `shareable` fields ONLY (`domain.ts` invariant #6, CLM-SPEC-039)."
+  - "Intro notes will be stored in the dashboard only—never embedded in SMS bodies (CLM-SPEC-040)."
+
+authorities:
+  precedence_reference: "knowledge/authority.yaml (Rank 1 domain.ts/Postgres > Rank 2 Trust Floor > Rank 3 system-spec > Rank 4 Live State > Rank 5 Verified Canon)"
+  hard_floors:
+    - privacy-isolation
+    - no-fabrication
+    - rank-at-the-door
+  claims:
+    - CLM-SPEC-006
+    - CLM-SPEC-007
+    - CLM-SPEC-030
+    - CLM-SPEC-031
+    - CLM-SPEC-038
+    - CLM-SPEC-039
+    - CLM-SPEC-040
+    - CLM-SPEC-050
+    - CLM-PARKER-025
+    - CLM-PARKER-042
+    - CLM-JOHNSTONE-001
+    - CLM-JOHNSTONE-004
+    - CLM-JOHNSTONE-006
+    - CLM-JOHNSTONE-009
+    - CLM-JOHNSTONE-022
+    - CLM-JOHNSTONE-033
+    - CLM-JOHNSTONE-038
+    - CLM-TURKLE-011
+    - CLM-TURKLE-024
+    - CLM-TURKLE-037
+    - CLM-TURKLE-039
+    - CLM-TURKLE-040
+    - CLM-TURKLE-047
+    - CLM-HOLLEMAN-004
+    - CLM-HOLLEMAN-044
+    - CLM-BUSCH-012
+
+procedure:
+  - step: 1
+    action: "Pass 1 (Shared Match Brief): Frame the shared handle and gap using shareable fields ONLY."
+    detail: "Write a brief, specific 'why this group' grounded strictly in `shareable` fields of all members (never referencing or hinting at any `matching_only` field, even if it informed the match rationale) (CLM-SPEC-031, CLM-SPEC-039). If `trio_rescue`, frame all three naturally as a coherent group—never as a pair plus an afterthought."
+  - step: 2
+    action: "Pass 1 (Shared Match Brief): Craft 2-3 concrete dialogic openers + 1 deeper second-half question."
+    detail: "Turn topics into specific, exploratory prompts (never generic 'you both like X', never debate/pitch traps, never rigid checklists) (CLM-TURKLE-024, CLM-JOHNSTONE-033, CLM-JOHNSTONE-038). Leave room for tangents and slow discovery (CLM-TURKLE-011, CLM-TURKLE-047)."
+  - step: 3
+    action: "Pass 1 (Status calibration): Anchor junior/senior pairings with a junior-expert opener."
+    detail: "Whenever org-chart seniority is asymmetric, include at least one opener where the junior colleague holds genuine expertise grounded in their approved shareable fields (CLM-SPEC-006, CLM-JOHNSTONE-001, CLM-JOHNSTONE-006). Frame everyone as peers, never title-first (CLM-PARKER-025)."
+  - step: 4
+    action: "Pass 2 (Per-recipient personal note): Write one brief, phone-legible note per member."
+    detail: "For each recipient, combine `recipient_full_profile`, `other_members_shareable_fields_only`, and `match_brief` into a warm, concise dinner-party introduction (CLM-SPEC-038, CLM-SPEC-039, CLM-SPEC-050). Tailor framing to what lands as rank-neutral from that recipient's seat (CLM-JOHNSTONE-004)."
+  - step: 5
+    action: "Release cleanly to the cafe."
+    detail: "Do not hardcode cafe addresses or invent cafe recommendations (cafe selection is code-owned via the `Cafe` table, `[live-state: not canon]`). End cleanly so the note launches the human chat and gets out of the way (CLM-TURKLE-039, CLM-TURKLE-040)."
+
+checkpoints:
+  - id: CP-M5-01
+    gate: "Zero-leak privacy audit (direct & inferential)"
+    check: "Zero words, paraphrases, or oblique hints derived from any non-recipient's `matching_only` fields appear in either `MatchBrief` or any recipient's `IntroNote`."
+  - id: CP-M5-02
+    gate: "Non-fabrication & anti-cliché audit"
+    check: "Every factual claim traces to approved shareable fields; zero invented common ground, zero overstated credentials, zero banned networking/therapist slop."
+  - id: CP-M5-03
+    gate: "Rank-at-the-door & phone-legibility audit"
+    check: "No title-first hierarchy; junior-expert opener verified when asymmetric; concise enough to read comfortably on a phone screen before walking to coffee (CLM-SPEC-050)."
+
+stopping_conditions:
+  - "One `MatchBrief` and N `IntroNote`s (N = 2 or 3) generated and stored in Postgres for dashboard display."
+
+escalation_conditions:
+  - condition: "All shared handles between matched members were tagged `matching_only`, leaving no shareable bridge."
+    action: "Do NOT hint at the `matching_only` handle; frame the Match Brief strictly around genuine shareable curiosities/asks (or flag for matcher review if no truthful shareable framing exists)."
+
+output_contract:
+  format: "Two-step JSON (MatchBrief, then N x IntroNote)"
+  schema:
+    MatchBrief:
+      match_id: "string"
+      why_this_group: "string (2-3 crisp sentences, shareable-only)"
+      openers: "string[] (2-3 concrete dialogic prompts; includes junior-expert opener if asymmetric)"
+      deeper_second_half_question: "string (1 open-ended question)"
+    IntroNote:
+      match_id: "string"
+      recipient_person_id: "string"
+      note_markdown: "string (~120-200 words, phone-legible, consigliere register)"
+  trace_fields:
+    - "register_selected: consigliere"
+    - "shareable_fields_used: string[]"
+    - "junior_expert_opener_included: boolean"
+
+allowed_tactics:
+  - "Adjust opening warmth and sentence rhythm per recipient while preserving strict factual fidelity."
+  - "Use a concrete shared question or curiosity as the common ground so both people sit on the same end of the status see-saw (CLM-JOHNSTONE-006, CLM-TURKLE-037)."
+
+failure_modes:
+  - FM-C5-01
+  - FM-C5-02
+  - FM-C5-03
+  - FM-C5-04
+  - FM-C5-05
+  - FM-C5-06
+  - FM-SYS-01
+  - FM-SYS-03
