@@ -1,0 +1,16 @@
+#!/bin/sh
+# Pre-push gate: the full local check suite. Bypass in an emergency with `git push --no-verify`.
+set -e
+
+echo "pre-push: typecheck"; pnpm -s typecheck
+echo "pre-push: test";      pnpm -s test
+echo "pre-push: mindprint"; pnpm -s mindprint:lint
+echo "pre-push: build";     pnpm -s build
+
+if command -v dafny >/dev/null 2>&1; then
+  echo "pre-push: verify:domain"; pnpm -s verify:domain
+else
+  echo "pre-push: dafny not installed — skipping verify:domain (brew install dafny)"
+fi
+
+echo "pre-push: all checks passed"

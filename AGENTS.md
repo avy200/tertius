@@ -44,6 +44,8 @@ agent/                  (Mindprinting v2 source-of-truth -> agent/compiled/ is g
 
 ## Enforceable Architecture & Verification Commands
 
+These run automatically on `git push` via `.githooks/pre-push` (enabled by `pnpm install` through the `prepare` script; also runs `verify:domain` when Dafny is installed). GitHub Actions (`.github/workflows/checks.yml`) runs only on pull requests — typecheck, test, mindprint:lint — as a net for contributors without the hook. Deploys are manual via `vercel deploy --prod`; there is no CI/CD.
+
 Run all four before committing:
 
 ```bash
