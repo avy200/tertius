@@ -1,0 +1,809 @@
+# Atomic claim records — system-spec/01-system-spec
+# Source file: material/Tertius — System Spec (Top Level).md (309 lines). Locators are line numbers in that file.
+# All records: verification unreviewed_extraction, standing proposed (pending Gate G2).
+# canon_relation: Author-Explicit = the spec is ground truth for this system/policy fact.
+# evidence_mode: Spec/standard = said verbatim/near-verbatim in spec; Agent-Inferred = distiller synthesis (flagged).
+
+version: "0.1"
+track: system-spec
+source_default: "mindprints/tertius/material/canon/system-spec/01-system-spec/source/raw/Tertius — System Spec (Top Level).md"  # copy of material/Tertius — System Spec (Top Level).md; line numbers identical
+claims:
+  - claim_id: CLM-SPEC-001
+    statement: "Almost all system intelligence is in matching; code only stores state, notifies, does time arithmetic and enforces a few inviolable rules, while the Tertius agent makes every judgment call."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L7-L9"
+    quote: "Tertius, a headless Claude agent, makes every judgment call: who meets, when, how to introduce them, and when to wait."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: system-wide
+    standing: proposed
+    confidence: high
+    relations: {related_to: [], conflicts_with: [], supersedes: []}
+    consumers: [C1-profile-interview, C2-whole-room-shortlist, C3-match-decide-and-timing, C4-rescue-and-recomposition, C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-002
+    statement: "Tertius reads the whole pool in one context window; no embeddings, retrieval or matching algorithm."
+    knowledge_kind: interface
+    source: system-spec
+    locator: "L10"
+    quote: "No embeddings, retrieval or matching algorithm: Tertius reads everyone, as a salonnière knows every guest."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: ~100-person pool
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-003], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-003
+    statement: "No rounds and no fixed thresholds; per person Tertius weighs matching now against waiting, and tells people honestly where things stand."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L11"
+    quote: "No rounds and no fixed thresholds."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: system-wide
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-020], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-004
+    statement: "Matching heuristic is one handle (real common ground) plus one gap (meaningful difference in expertise), ideally where one person's offer meets the other's ask."
+    knowledge_kind: heuristic
+    source: system-spec
+    locator: "L13"
+    quote: "one handle and one gap"
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: pair and trio matching
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-005], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing, C5-consigliere-introduction]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-005
+    statement: "Gap is mostly familiar with a dose of novelty; difference is never maximized for its own sake. Offer-meets-ask is strongly preferred."
+    knowledge_kind: heuristic
+    source: system-spec
+    locator: "L99-L100"
+    quote: "difference is never maximized for its own sake"
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: matching judgment
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-004], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-006
+    statement: "Status rule: in a junior/senior pairing the junior gets an opener where they are the expert."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L101"
+    quote: "the junior person gets an opener where they're the expert"
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: junior/senior pairs
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-007], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C5-consigliere-introduction]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-007
+    statement: "Rank stays at the door: participants accept a time, not a person; identities are revealed only in the intro after everyone confirms. Proposal notifications do not name the other members."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L14, L25"
+    quote: "People accept a time, not a person."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: proposal and confirmation flow
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-006, CLM-SPEC-030], conflicts_with: [], supersedes: []}
+    consumers: [C3-match-decide-and-timing, C4-rescue-and-recomposition, C5-consigliere-introduction]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-008
+    statement: "Sign-in is SMS one-time code (Telnyx Verify); phone number is identity and notification channel; only roster numbers can sign in."
+    knowledge_kind: interface
+    source: system-spec
+    locator: "L20"
+    quote: "only numbers on the company roster can sign in"
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: authentication
+    standing: proposed
+    confidence: high
+    relations: {related_to: [], conflicts_with: [], supersedes: []}
+    consumers: [C1-profile-interview]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-009
+    statement: "The interview draws out current obsession, what they could teach in 20 minutes, this quarter's ask, past lives and side interests, and a question they wish people asked; Tertius drafts a structured profile and short bio in their voice; the person edits, approves, and marks each field shareable-in-intros or matching-only."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L21"
+    quote: "The person edits and approves it, marking each field *shareable in intros* or *matching only*."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: onboarding interview
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-031], conflicts_with: [], supersedes: []}
+    consumers: [C1-profile-interview]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-010
+    statement: "Availability is a weekly grid of recurring windows; Tertius only ever proposes times inside them; no pool statistics are shown to participants."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L22"
+    quote: "Tertius only ever proposes times inside them."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: availability
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-022], conflicts_with: [], supersedes: []}
+    consumers: [C3-match-decide-and-timing, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-011
+    statement: "Participants hear from Tertius only when there is a match or something useful to say; SMS is send-only, to the sign-in number."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L18, L24"
+    quote: "SMS arrives only when there's a match to act on."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: participant journey
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-033], conflicts_with: [], supersedes: []}
+    consumers: [C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-012
+    statement: "A second decline on the same match prompts the person to update their windows."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L30"
+    quote: "A second decline on the same match prompts the person to update their windows."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: proposal responses
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-025], conflicts_with: [], supersedes: []}
+    consumers: [C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-013
+    statement: "Neither app routes nor Tertius can write anything without passing through domain.ts; Tertius only reads a snapshot and returns proposed actions."
+    knowledge_kind: interface
+    source: system-spec
+    locator: "L34, L38"
+    quote: "Tertius only reads a snapshot and returns proposed actions."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: architecture
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-029], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing, C4-rescue-and-recomposition]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-014
+    statement: "Each run is plain Claude API calls: snapshot in, validated JSON actions out; no live tool-use loop."
+    knowledge_kind: interface
+    source: system-spec
+    locator: "L55"
+    quote: "There's no live tool-use loop, so every step is cheap, deterministic around the model, and replayable."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: agent runtime
+    standing: proposed
+    confidence: high
+    relations: {related_to: [], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-015
+    statement: "Run triggers: profile completed, availability changed, accept or decline, match completed, self-scheduled wake-up, daily cron; events debounced via Redis SET NX with 60-second expiry."
+    knowledge_kind: method
+    source: system-spec
+    locator: "L57"
+    quote: "Events are debounced (Redis `SET NX`, 60-second expiry) so a burst triggers one run."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: run scheduling
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-016], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-016
+    statement: "Two passes per run. Pass 1 Shortlist: snapshot in, candidate groups (pairs or trios) with draft reasoning plus people to hold or nudge. Pass 2 Decide: code computes exact shared slots and fetches full profiles of shortlisted people; Tertius returns final actions."
+    knowledge_kind: method
+    source: system-spec
+    locator: "L59-L62"
+    quote: "Code computes the exact shared slots for each candidate and fetches full profiles for the shortlisted people."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: every Tertius run
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-015, CLM-SPEC-017, CLM-SPEC-018], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-017
+    statement: "Snapshot is ordered for attention: (1) changes since last run, (2) people needing action sorted by wait time and availability scarcity, (3) everyone else as ~150-token compact cards, (4) Tertius's notebook."
+    knowledge_kind: method
+    source: system-spec
+    locator: "L64-L69"
+    quote: "Everyone else as compact cards (about 150 tokens each)"
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: Pass 1 input
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-016], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-018
+    statement: "The complete action vocabulary is propose_match(members, slots, rationale), send_message(person, text), hold(person, reason), note(text), wake_me(when, reason)."
+    knowledge_kind: method
+    source: system-spec
+    locator: "L71"
+    quote: "`propose_match(members, slots, rationale)`, `send_message(person, text)`, `hold(person, reason)`, `note(text)`, `wake_me(when, reason)`"
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: Pass 2 output
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-016], conflicts_with: [], supersedes: []}
+    consumers: [C3-match-decide-and-timing, C4-rescue-and-recomposition, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-019
+    statement: "Four hallucination controls: stable IDs only never names; every rationale quotes a specific profile field and code checks the quote exists; times come only from code-computed slots; JSON schema-validated before execution."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L73-L78"
+    quote: "Every rationale must quote a specific profile field, and code checks the quote exists."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: all agent output
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-013], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing, C4-rescue-and-recomposition]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-020
+    statement: "The notebook holds Tertius's between-run reasoning, is size-capped and periodically summarized so old reasoning does not harden into false certainty."
+    knowledge_kind: method
+    source: system-spec
+    locator: "L80"
+    quote: "so old reasoning doesn't harden into false certainty"
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: notebook
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-003], conflicts_with: [], supersedes: []}
+    consumers: [C3-match-decide-and-timing, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-021
+    statement: "Model assignment and cost: Sonnet for matching decisions and intros; Haiku for lighter interview turns if needed; prompt caching; Batch API for non-urgent runs such as the daily sweep; all via AI Gateway; prompt version in Edge Config."
+    knowledge_kind: interface
+    source: system-spec
+    locator: "L82-L90"
+    quote: "Sonnet for matching decisions and intros."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: model routing
+    standing: proposed
+    confidence: high
+    relations: {related_to: [], conflicts_with: [], supersedes: []}
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-022
+    statement: "Who should meet and when they can meet are weighed together, never in separate stages."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L94"
+    quote: "never in separate stages"
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: matching judgment
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-016], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-023
+    statement: "Code-enforced hard filters: not same team, all members opted in and active, nobody over weekly limit."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L103"
+    quote: "not on the same team, all members opted in and active, and nobody over their weekly limit"
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: all matches
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-029], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing, C4-rescue-and-recomposition]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-024
+    statement: "Frequency: at most two chats per person per week, ideally one; Tertius aims for one and uses a second only when a match is unusually strong or helps rescue a group."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L105"
+    quote: "uses a second only when a match is unusually strong or helps rescue a group"
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: weekly cap
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-029], conflicts_with: [], supersedes: []}
+    consumers: [C3-match-decide-and-timing, C4-rescue-and-recomposition]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-025
+    statement: "A prior pair is never matched again as a pair; prior pairs are good trio material; a trio may contain at most one prior pair."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L107"
+    quote: "A trio may contain at most one prior pair."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: repeat meetings
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-026], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C4-rescue-and-recomposition]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-026
+    statement: "A trio forms either by design (third person bridges the other two; not a way to absorb an odd number) or as a rescue; everyone in a trio must share a slot."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L109-L111"
+    quote: "It is not just a way to absorb an odd number."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: trios
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-027, CLM-SPEC-025], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C4-rescue-and-recomposition]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-027
+    statement: "Rescue: when someone in a pending or confirmed match loses availability, Tertius does not cancel but first tries to fold the stranded person into another group with a nearby slot (pair to trio); code checks new member against shared slots and domain.ts rules; existing members are told a third is joining and each gets a new intro note."
+    knowledge_kind: method
+    source: system-spec
+    locator: "L112"
+    quote: "Tertius doesn't cancel. It first tries to fold the stranded person into another group that already has a nearby slot"
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: availability loss in pending/confirmed matches
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-026, CLM-SPEC-028], conflicts_with: [], supersedes: []}
+    consumers: [C4-rescue-and-recomposition, C5-consigliere-introduction]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-028
+    statement: "Match-now-or-wait weighs best feasible match quality, wait time, and likelihood someone better joins; least-availability people placed first; sooner wins among comparable options (earliest slot; for rescue, slot nearest original time)."
+    knowledge_kind: heuristic
+    source: system-spec
+    locator: "L114"
+    quote: "a chat this week beats a slightly better one next month"
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: timing judgment
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-003, CLM-SPEC-027], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing, C4-rescue-and-recomposition]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-029
+    statement: "domain.ts is a pure TypeScript file with LemmaScript contracts proven in CI; UI, routes and workflows import it; every Tertius action passes through it."
+    knowledge_kind: interface
+    source: system-spec
+    locator: "L218"
+    quote: "Every action Tertius returns passes through it before it runs."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: verified core
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-013, CLM-SPEC-030], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing, C4-rescue-and-recomposition, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-030
+    statement: "Seven domain.ts invariants: (1) slot inside all members' windows and outside exceptions; (2) at most one live proposal and two chats per calendar week; (3) no overlapping bookings; (4) 2-3 distinct active opted-in members, different teams, no repeated pair, at most one prior pair in trio; (5) legal state machine proposed->scheduling->confirmed/completed/failed, confirmation needs all to accept same slot; (6) intro inputs contain only shareable fields of members other than the recipient; (7) notification counts within per-person limit."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L220-L228"
+    quote: "An intro's inputs contain only the shareable fields of members other than the recipient."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: verified core
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-029, CLM-SPEC-031], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing, C4-rescue-and-recomposition, C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-031
+    statement: "Two visibility levels per profile field (shareable in intros / matching only), set and changeable by the person; nothing used until approved; every edit creates a new version; only approved versions are used."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L236-L237, L199"
+    quote: "Nothing is used until they approve it, and every edit creates a new version."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: privacy
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-009, CLM-SPEC-030], conflicts_with: [], supersedes: []}
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-032
+    statement: "Proofs do not cover concurrency races (handled by Postgres row locks, unique constraints, race integration tests), JS runtime/time-zone behavior (integration tests), or the quality of Tertius's judgment (evals)."
+    knowledge_kind: domain
+    source: system-spec
+    locator: "L230"
+    quote: "the quality of Tertius's judgment (evals)"
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: verification boundary
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-029], conflicts_with: [], supersedes: []}
+    consumers: [C3-match-decide-and-timing]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-033
+    statement: "Notifications are send-only: no inbound SMS, reply parsing or webhook; each is one line plus a signed expiring link; per-person rate limit (@upstash/ratelimit); sending behind a Notifier interface."
+    knowledge_kind: method
+    source: system-spec
+    locator: "L186-L190"
+    quote: "Each message is a single line plus a signed, expiring link to the relevant dashboard page."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: notifications
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-011, CLM-SPEC-030], conflicts_with: [], supersedes: []}
+    consumers: [C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-034
+    statement: "All time arithmetic is done in code never by the model; stored in UTC and shown in local time; single zone America/New_York."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L120, L124"
+    quote: "All time arithmetic is done in code, never by the model."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: time handling
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-035], conflicts_with: [], supersedes: []}
+    consumers: [C3-match-decide-and-timing]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-035
+    statement: "Slot pipeline: weekly recurring local rules plus dated exceptions are expanded from now through end of next week (lookahead window) into UTC instants, cut into a 15-minute grid (45-min chat = three consecutive steps), minus booked/held slots; check_slots(members[]) intersects grids; chats are 45 minutes."
+    knowledge_kind: method
+    source: system-spec
+    locator: "L125-L128"
+    quote: "a 45-minute chat needs three free steps in a row"
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: slot computation
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-034, CLM-SPEC-036], conflicts_with: [], supersedes: []}
+    consumers: [C3-match-decide-and-timing, C4-rescue-and-recomposition]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-036
+    statement: "Proposal workflow (one Vercel Workflow each): Tertius proposes 2-3 slot options; code validates, places Redis soft holds with expiry, notifies; workflow waits on a hook per member; accept recorded and when all accept same slot it is booked in a Postgres SELECT...FOR UPDATE transaction, confirmed, intros generated; Other time offers next slot, max two tries then window update; Pass releases every member and Tertius is told; no response: nudge at 24h, expire at 48h with holds released and person flagged slow to respond."
+    knowledge_kind: method
+    source: system-spec
+    locator: "L130-L138"
+    quote: "At 48 hours the proposal expires, the holds are released and the person is flagged as slow to respond."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: proposal lifecycle
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-035, CLM-SPEC-037], conflicts_with: [], supersedes: []}
+    consumers: [C3-match-decide-and-timing, C4-rescue-and-recomposition, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-037
+    statement: "Concurrency rules: one live proposal per person; slot holds re-checked at booking time; if a member's windows change after confirmation Tertius starts a reschedule."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L140"
+    quote: "If a member's windows change after confirmation, Tertius starts a reschedule."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: concurrency and reschedule
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-036, CLM-SPEC-027], conflicts_with: [], supersedes: []}
+    consumers: [C4-rescue-and-recomposition]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-038
+    statement: "Every participant gets their own intro note, written as a consigliere introducing people at a dinner party: brief, specific, a little delightful."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L144"
+    quote: "brief, specific, a little delightful"
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: intro notes
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-039], conflicts_with: [], supersedes: []}
+    consumers: [C5-consigliere-introduction]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-039
+    statement: "Intro generation is two-step: one Match brief call per match (why this group, 2-3 openers, one deeper question for second half), then one personal note call per recipient from recipient's full profile, only shareable fields of others, and the brief; code assembles the inputs."
+    knowledge_kind: method
+    source: system-spec
+    locator: "L146-L149"
+    quote: "Code assembles these inputs, so one person's matching-only fields can never appear in another person's note."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: intro generation
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-030, CLM-SPEC-038], conflicts_with: [], supersedes: []}
+    consumers: [C5-consigliere-introduction]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-040
+    statement: "Notes are stored in the dashboard; the notification carries a link, never the note itself."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L151"
+    quote: "The notification carries a link, never the note itself."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: intro delivery
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-033], conflicts_with: [], supersedes: []}
+    consumers: [C5-consigliere-introduction]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-041
+    statement: "Calendar links: Google and Outlook URLs (cannot update later; reschedule notices tell people to remove the old event) and an .ics from /api/ics/[matchId] with stable ID and sequence number incremented on reschedule."
+    knowledge_kind: method
+    source: system-spec
+    locator: "L153-L159"
+    quote: "Google and Outlook links can't update an event later, so reschedule notices tell people to remove the old event."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: calendar links
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-042], conflicts_with: [], supersedes: []}
+    consumers: [C4-rescue-and-recomposition]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-042
+    statement: "Meeting point: in-person coffee near the office, group chooses; ~10 seed cafes shown in per-match random order; any member can pick/change until an hour before; each change updates event location and ics sequence; if nobody picked a day ahead, first cafe in the group's order is default and members get one SMS."
+    knowledge_kind: method
+    source: system-spec
+    locator: "L161-L165"
+    quote: "anyone can change it until an hour before the chat"
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: cafe selection
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-043, CLM-SPEC-041], conflicts_with: [], supersedes: []}
+    consumers: [C5-consigliere-introduction]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-043
+    statement: "Seed menu is ten cafes within ~10 minutes' walk of Herald Square: Grace Street, Cafe Ele, Gregorys Coffee, Roastown Coffee, Culture Espresso, Paper Coffee, Stumptown Coffee Roasters, Slate Café, Felix Roasting Co., Birch Coffee; open status and seating must be checked before launch."
+    knowledge_kind: live-state  # reference-only; NOT durable canon. Authority = repo seed file (cafes list); must not feed task methods as a rule
+    source: system-spec
+    locator: "L167-L180"
+    quote: "Check that each is open and has seating before launch; some listings may be out of date."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: Herald Square office
+    standing: proposed
+    confidence: medium  # [vintage] [live-state: not canon] listings may be out of date (L167)
+    relations: {related_to: [CLM-SPEC-042], conflicts_with: [], supersedes: []}
+    consumers: [C5-consigliere-introduction]
+    temporal: {effective: "2026-11-29" , review_after: "before launch (L167)", owner: "@Andrew", last_verified: null, supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-044
+    statement: "Signals improving matching: spark feedback, 'who else' answers (strong suggestions), decline patterns, and shrinking availability, which may mean overload and warrants a kind note rather than another proposal."
+    knowledge_kind: heuristic
+    source: system-spec
+    locator: "L116"
+    quote: "should get a kind note rather than another proposal"
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: feedback loop
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-003], conflicts_with: [], supersedes: []}
+    consumers: [C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-045
+    statement: "Data model guarantees: Booking is unique per person and slot so double-booking is impossible; Proposal tracks one live proposal per person; AgentRun stores snapshot hash, prompt version, input, output, actions, cost for replay; Redis holds only rebuildable short-lived state."
+    knowledge_kind: interface
+    source: system-spec
+    locator: "L194, L204-L205, L208"
+    quote: "Unique per person and slot, so double-booking is impossible"
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: data model
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-030], conflicts_with: [], supersedes: []}
+    consumers: [C3-match-decide-and-timing]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-046
+    statement: "Privacy posture: no calendar access (availability self-declared); people may pause, skip, pass or opt out without reason; opting out removes them from snapshots right away; no admin interface; interview transcripts stored only to draft profiles and never shown in any interface; deletion removes profile, transcripts, intros and anonymizes feedback."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L238-L242"
+    quote: "Interview transcripts are stored only to draft profiles and are never shown in any interface."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: privacy and trust
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-031], conflicts_with: [], supersedes: []}
+    consumers: [C1-profile-interview, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-047
+    statement: "Diagnostics API: JSON endpoints off unless DIAG_ENABLED=true, require Bearer DIAG_TOKEN, never return interview transcripts; twelve endpoints (health, users, users/:id, matches, reports/matches, logs/matching, snapshot, runs, runs/:id, runs/:id/replay, slots, validate)."
+    knowledge_kind: method
+    source: system-spec
+    locator: "L246-L261"
+    quote: "none of them returns interview transcripts"
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: operations
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-046], conflicts_with: [], supersedes: []}
+    consumers: [C3-match-decide-and-timing]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-048
+    statement: "Verification strategy: no conventional unit tests; domain.ts by LemmaScript proofs, spec by readable example cases, I/O by contract tests, time/persistence by integration tests on Neon branch, Tertius's judgment by evals before each prompt or model change, production via AgentRun logging."
+    knowledge_kind: method
+    source: system-spec
+    locator: "L265-L274"
+    quote: "There are no conventional unit tests."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: quality assurance
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-SPEC-032], conflicts_with: [], supersedes: []}
+    consumers: [C3-match-decide-and-timing]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-049
+    statement: "Frontend: mobile-first vaporwave look used with restraint so intro notes stay most legible; 3D only on landing and waiting screens; task screens (accept, availability, interview) stay fast and plain."
+    knowledge_kind: policy
+    source: system-spec
+    locator: "L278-L286"
+    quote: "Use it with restraint so the intro notes stay the most legible thing on screen."
+    canon_relation: Author-Explicit
+    evidence_mode: Spec/standard
+    verification: unreviewed_extraction
+    scope: UI
+    standing: proposed
+    confidence: high
+    relations: {related_to: [], conflicts_with: [], supersedes: []}
+    consumers: [C5-consigliere-introduction]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}
+
+  - claim_id: CLM-SPEC-050
+    statement: "DERIVED: Because intro notes are read on a phone from a link after confirmation, they should be short enough to scan before walking to coffee."
+    knowledge_kind: heuristic
+    source: system-spec
+    locator: "L144, L151, L278"
+    quote: "brief, specific, a little delightful"
+    canon_relation: Agent-Inferred
+    evidence_mode: Agent-Inferred (distiller derivation; not a spec statement)
+    verification: unreviewed_extraction
+    scope: intro length
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-SPEC-038, CLM-SPEC-049], conflicts_with: [], supersedes: []}
+    consumers: [C5-consigliere-introduction]
+    temporal: {effective: "2026-11-29", owner: "@Andrew", last_verified: null, review_after: "next spec revision or 2027-03-01", supersession: "superseded by a newer spec revision; spec wins on system/policy facts"}

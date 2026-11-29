@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.venv/
+__pycache__/
+
+# Next.js / Vercel
+.next/
+out/
+.vercel/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# All source material, raw canon and distillation workspace: never tracked
+material/
+materials/
+
+# OS & editor
+.DS_Store
+*.log
