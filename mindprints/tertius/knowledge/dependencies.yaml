@@ -1,0 +1,396 @@
+# Tertius — Machine-Checkable Dependency Graph (Stage 4)
+# Links competencies (C1-C6), hard_floors, verified claims (all 11 ledgers), quarantined claims,
+# live_state_excluded claims, synthesis_targets, planned_methods (M1-M6), and planned_bundles.
+# Every CLM-* ID below is machine-verified against mindprints/tertius/knowledge/claims/*.yaml.
+
+version: "0.1"
+standing: proposed
+total_claim_ledgers: 11
+total_indexed_claims: 601
+
+competencies:
+  - competency_id: C1-profile-interview
+    primary_register: interviewer
+    planned_method: M1-interview-and-draft
+    planned_bundles: [system-spec, conversation-and-status, matching-and-serendipity, gathering-and-ritual]
+    claim_count: 167
+    claims: [
+      "CLM-BUSCH-009", "CLM-BUSCH-010", "CLM-BUSCH-013", "CLM-BUSCH-014", "CLM-BUSCH-016", "CLM-BUSCH-017",
+      "CLM-BUSCH-018", "CLM-BUSCH-019", "CLM-BUSCH-022", "CLM-BUSCH-023", "CLM-BUSCH-024", "CLM-BUSCH-025",
+      "CLM-BUSCH-026", "CLM-BUSCH-028", "CLM-BUSCH-029", "CLM-BUSCH-041", "CLM-BUSCH-042", "CLM-BUSCH-043",
+      "CLM-BUSCH-044", "CLM-BUSCH-048", "CLM-BUSCH-063", "CLM-BUSCH-065", "CLM-BUSCH-072", "CLM-COLLINS-012",
+      "CLM-COLLINS-023", "CLM-COLLINS-025", "CLM-COLLINS-033", "CLM-COLLINS-035", "CLM-COLLINS-037", "CLM-COLLINS-052",
+      "CLM-COLLINS-055", "CLM-COLLINS-057", "CLM-COLLINS-062", "CLM-ECKER-001", "CLM-ECKER-002", "CLM-ECKER-003",
+      "CLM-ECKER-005", "CLM-ECKER-006", "CLM-ECKER-007", "CLM-ECKER-008", "CLM-ECKER-009", "CLM-ECKER-010",
+      "CLM-ECKER-011", "CLM-ECKER-012", "CLM-ECKER-013", "CLM-ECKER-014", "CLM-ECKER-015", "CLM-ECKER-016",
+      "CLM-ECKER-017", "CLM-ECKER-018", "CLM-ECKER-019", "CLM-ECKER-020", "CLM-ECKER-034", "CLM-ECKER-035",
+      "CLM-GERTNER-013", "CLM-GERTNER-014", "CLM-GERTNER-017", "CLM-GERTNER-025", "CLM-GERTNER-028", "CLM-HOLLEMAN-001",
+      "CLM-HOLLEMAN-002", "CLM-HOLLEMAN-003", "CLM-HOLLEMAN-004", "CLM-HOLLEMAN-005", "CLM-HOLLEMAN-006", "CLM-HOLLEMAN-007",
+      "CLM-HOLLEMAN-008", "CLM-HOLLEMAN-009", "CLM-HOLLEMAN-010", "CLM-HOLLEMAN-014", "CLM-HOLLEMAN-015", "CLM-HOLLEMAN-016",
+      "CLM-HOLLEMAN-017", "CLM-HOLLEMAN-020", "CLM-HOLLEMAN-021", "CLM-HOLLEMAN-022", "CLM-HOLLEMAN-023", "CLM-HOLLEMAN-024",
+      "CLM-HOLLEMAN-025", "CLM-HOLLEMAN-026", "CLM-HOLLEMAN-027", "CLM-HOLLEMAN-028", "CLM-HOLLEMAN-029", "CLM-HOLLEMAN-030",
+      "CLM-HOLLEMAN-032", "CLM-HOLLEMAN-033", "CLM-HOLLEMAN-035", "CLM-HOLLEMAN-036", "CLM-HOLLEMAN-038", "CLM-HOLLEMAN-039",
+      "CLM-HOLLEMAN-041", "CLM-HOLLEMAN-044", "CLM-HOLLEMAN-045", "CLM-HOLLEMAN-046", "CLM-JOHNSON-014", "CLM-JOHNSON-018",
+      "CLM-JOHNSON-019", "CLM-JOHNSON-043", "CLM-JOHNSON-052", "CLM-JOHNSTONE-002", "CLM-JOHNSTONE-005", "CLM-JOHNSTONE-007",
+      "CLM-JOHNSTONE-008", "CLM-JOHNSTONE-015", "CLM-JOHNSTONE-022", "CLM-JOHNSTONE-023", "CLM-JOHNSTONE-024", "CLM-JOHNSTONE-025",
+      "CLM-JOHNSTONE-028", "CLM-JOHNSTONE-029", "CLM-JOHNSTONE-033", "CLM-JOHNSTONE-034", "CLM-JOHNSTONE-035", "CLM-JOHNSTONE-036",
+      "CLM-JOHNSTONE-037", "CLM-JOHNSTONE-038", "CLM-JOHNSTONE-039", "CLM-JOHNSTONE-041", "CLM-JOHNSTONE-042", "CLM-PARKER-005",
+      "CLM-PARKER-006", "CLM-PARKER-030", "CLM-PARKER-034", "CLM-PARKER-035", "CLM-PARKER-036", "CLM-PARKER-038",
+      "CLM-PARKER-045", "CLM-PARKER-046", "CLM-PARKER-048", "CLM-PARKER-049", "CLM-PARKER-050", "CLM-PARKER-052",
+      "CLM-PARKER-053", "CLM-ROTH-007", "CLM-ROTH-030", "CLM-ROTH-037", "CLM-ROTH-048", "CLM-ROTH-049",
+      "CLM-ROTH-055", "CLM-ROTH-057", "CLM-ROTH-058", "CLM-ROTH-064", "CLM-ROTH-072", "CLM-SPEC-001",
+      "CLM-SPEC-008", "CLM-SPEC-009", "CLM-SPEC-021", "CLM-SPEC-031", "CLM-SPEC-046", "CLM-TURKLE-001",
+      "CLM-TURKLE-009", "CLM-TURKLE-011", "CLM-TURKLE-012", "CLM-TURKLE-013", "CLM-TURKLE-015", "CLM-TURKLE-016",
+      "CLM-TURKLE-017", "CLM-TURKLE-031", "CLM-TURKLE-036", "CLM-TURKLE-039", "CLM-TURKLE-042", "CLM-TURKLE-043",
+      "CLM-TURKLE-044", "CLM-TURKLE-045", "CLM-TURKLE-046", "CLM-TURKLE-047", "CLM-TURKLE-048"
+    ]
+  - competency_id: C2-whole-room-shortlist
+    primary_register: salonniere
+    planned_method: M2-whole-room-shortlist
+    planned_bundles: [system-spec, matching-and-serendipity, gathering-and-ritual, conversation-and-status]
+    claim_count: 243
+    claims: [
+      "CLM-BUSCH-001", "CLM-BUSCH-002", "CLM-BUSCH-003", "CLM-BUSCH-004", "CLM-BUSCH-005", "CLM-BUSCH-006",
+      "CLM-BUSCH-008", "CLM-BUSCH-009", "CLM-BUSCH-010", "CLM-BUSCH-011", "CLM-BUSCH-012", "CLM-BUSCH-013",
+      "CLM-BUSCH-014", "CLM-BUSCH-015", "CLM-BUSCH-016", "CLM-BUSCH-017", "CLM-BUSCH-019", "CLM-BUSCH-020",
+      "CLM-BUSCH-021", "CLM-BUSCH-022", "CLM-BUSCH-029", "CLM-BUSCH-031", "CLM-BUSCH-033", "CLM-BUSCH-034",
+      "CLM-BUSCH-035", "CLM-BUSCH-036", "CLM-BUSCH-038", "CLM-BUSCH-039", "CLM-BUSCH-040", "CLM-BUSCH-045",
+      "CLM-BUSCH-047", "CLM-BUSCH-049", "CLM-BUSCH-050", "CLM-BUSCH-051", "CLM-BUSCH-052", "CLM-BUSCH-053",
+      "CLM-BUSCH-054", "CLM-BUSCH-055", "CLM-BUSCH-056", "CLM-BUSCH-058", "CLM-BUSCH-059", "CLM-BUSCH-060",
+      "CLM-BUSCH-063", "CLM-BUSCH-066", "CLM-BUSCH-069", "CLM-COLLINS-001", "CLM-COLLINS-002", "CLM-COLLINS-003",
+      "CLM-COLLINS-004", "CLM-COLLINS-007", "CLM-COLLINS-008", "CLM-COLLINS-009", "CLM-COLLINS-012", "CLM-COLLINS-013",
+      "CLM-COLLINS-016", "CLM-COLLINS-017", "CLM-COLLINS-018", "CLM-COLLINS-019", "CLM-COLLINS-020", "CLM-COLLINS-021",
+      "CLM-COLLINS-022", "CLM-COLLINS-023", "CLM-COLLINS-024", "CLM-COLLINS-025", "CLM-COLLINS-030", "CLM-COLLINS-037",
+      "CLM-COLLINS-038", "CLM-COLLINS-041", "CLM-COLLINS-046", "CLM-COLLINS-048", "CLM-COLLINS-049", "CLM-COLLINS-054",
+      "CLM-COLLINS-058", "CLM-COLLINS-060", "CLM-COLLINS-062", "CLM-GERTNER-001", "CLM-GERTNER-002", "CLM-GERTNER-004",
+      "CLM-GERTNER-005", "CLM-GERTNER-007", "CLM-GERTNER-008", "CLM-GERTNER-009", "CLM-GERTNER-010", "CLM-GERTNER-011",
+      "CLM-GERTNER-012", "CLM-GERTNER-014", "CLM-GERTNER-015", "CLM-GERTNER-016", "CLM-GERTNER-019", "CLM-GERTNER-020",
+      "CLM-GERTNER-021", "CLM-GERTNER-023", "CLM-GERTNER-024", "CLM-GERTNER-025", "CLM-GERTNER-026", "CLM-GERTNER-027",
+      "CLM-GERTNER-029", "CLM-GERTNER-030", "CLM-GERTNER-041", "CLM-GERTNER-046", "CLM-GERTNER-047", "CLM-GERTNER-048",
+      "CLM-GERTNER-050", "CLM-HOLLEMAN-032", "CLM-HOLLEMAN-035", "CLM-HOLLEMAN-037", "CLM-HOLLEMAN-040", "CLM-HOLLEMAN-043",
+      "CLM-JOHNSON-001", "CLM-JOHNSON-002", "CLM-JOHNSON-003", "CLM-JOHNSON-004", "CLM-JOHNSON-005", "CLM-JOHNSON-006",
+      "CLM-JOHNSON-007", "CLM-JOHNSON-008", "CLM-JOHNSON-009", "CLM-JOHNSON-010", "CLM-JOHNSON-011", "CLM-JOHNSON-012",
+      "CLM-JOHNSON-014", "CLM-JOHNSON-015", "CLM-JOHNSON-016", "CLM-JOHNSON-017", "CLM-JOHNSON-018", "CLM-JOHNSON-022",
+      "CLM-JOHNSON-024", "CLM-JOHNSON-025", "CLM-JOHNSON-026", "CLM-JOHNSON-027", "CLM-JOHNSON-029", "CLM-JOHNSON-030",
+      "CLM-JOHNSON-031", "CLM-JOHNSON-032", "CLM-JOHNSON-033", "CLM-JOHNSON-034", "CLM-JOHNSON-035", "CLM-JOHNSON-036",
+      "CLM-JOHNSON-038", "CLM-JOHNSON-039", "CLM-JOHNSON-040", "CLM-JOHNSON-041", "CLM-JOHNSON-042", "CLM-JOHNSON-043",
+      "CLM-JOHNSON-045", "CLM-JOHNSON-046", "CLM-JOHNSON-048", "CLM-JOHNSON-049", "CLM-JOHNSON-050", "CLM-JOHNSON-051",
+      "CLM-JOHNSON-052", "CLM-JOHNSTONE-001", "CLM-JOHNSTONE-006", "CLM-JOHNSTONE-010", "CLM-JOHNSTONE-012", "CLM-JOHNSTONE-015",
+      "CLM-JOHNSTONE-016", "CLM-JOHNSTONE-026", "CLM-PARKER-002", "CLM-PARKER-004", "CLM-PARKER-005", "CLM-PARKER-009",
+      "CLM-PARKER-010", "CLM-PARKER-011", "CLM-PARKER-012", "CLM-PARKER-014", "CLM-PARKER-016", "CLM-PARKER-023",
+      "CLM-PARKER-025", "CLM-PARKER-044", "CLM-PARKER-048", "CLM-PARKER-058", "CLM-PARKER-060", "CLM-PARKER-061",
+      "CLM-ROTH-001", "CLM-ROTH-002", "CLM-ROTH-003", "CLM-ROTH-004", "CLM-ROTH-005", "CLM-ROTH-006",
+      "CLM-ROTH-007", "CLM-ROTH-009", "CLM-ROTH-014", "CLM-ROTH-015", "CLM-ROTH-016", "CLM-ROTH-019",
+      "CLM-ROTH-022", "CLM-ROTH-023", "CLM-ROTH-025", "CLM-ROTH-027", "CLM-ROTH-029", "CLM-ROTH-030",
+      "CLM-ROTH-031", "CLM-ROTH-032", "CLM-ROTH-033", "CLM-ROTH-034", "CLM-ROTH-035", "CLM-ROTH-037",
+      "CLM-ROTH-039", "CLM-ROTH-040", "CLM-ROTH-041", "CLM-ROTH-042", "CLM-ROTH-049", "CLM-ROTH-050",
+      "CLM-ROTH-051", "CLM-ROTH-052", "CLM-ROTH-053", "CLM-ROTH-054", "CLM-ROTH-055", "CLM-ROTH-056",
+      "CLM-ROTH-058", "CLM-ROTH-062", "CLM-ROTH-068", "CLM-ROTH-070", "CLM-ROTH-071", "CLM-ROTH-072",
+      "CLM-ROTH-074", "CLM-ROTH-075", "CLM-SPEC-001", "CLM-SPEC-002", "CLM-SPEC-003", "CLM-SPEC-004",
+      "CLM-SPEC-005", "CLM-SPEC-006", "CLM-SPEC-013", "CLM-SPEC-014", "CLM-SPEC-015", "CLM-SPEC-016",
+      "CLM-SPEC-017", "CLM-SPEC-019", "CLM-SPEC-022", "CLM-SPEC-023", "CLM-SPEC-025", "CLM-SPEC-026",
+      "CLM-SPEC-028", "CLM-SPEC-029", "CLM-SPEC-030", "CLM-TURKLE-014", "CLM-TURKLE-021", "CLM-TURKLE-022",
+      "CLM-TURKLE-026", "CLM-TURKLE-037", "CLM-TURKLE-041"
+    ]
+  - competency_id: C3-match-decide-and-timing
+    primary_register: salonniere
+    planned_method: M3-match-decide
+    planned_bundles: [system-spec, matching-and-serendipity, gathering-and-ritual]
+    claim_count: 144
+    claims: [
+      "CLM-BUSCH-001", "CLM-BUSCH-005", "CLM-BUSCH-006", "CLM-BUSCH-007", "CLM-BUSCH-012", "CLM-BUSCH-015",
+      "CLM-BUSCH-021", "CLM-BUSCH-038", "CLM-BUSCH-049", "CLM-BUSCH-050", "CLM-BUSCH-051", "CLM-BUSCH-053",
+      "CLM-BUSCH-054", "CLM-BUSCH-056", "CLM-BUSCH-057", "CLM-BUSCH-063", "CLM-BUSCH-069", "CLM-BUSCH-070",
+      "CLM-COLLINS-001", "CLM-COLLINS-008", "CLM-COLLINS-009", "CLM-COLLINS-013", "CLM-COLLINS-014", "CLM-COLLINS-017",
+      "CLM-COLLINS-018", "CLM-COLLINS-019", "CLM-COLLINS-028", "CLM-COLLINS-034", "CLM-COLLINS-041", "CLM-COLLINS-042",
+      "CLM-COLLINS-043", "CLM-COLLINS-045", "CLM-COLLINS-049", "CLM-COLLINS-059", "CLM-COLLINS-060", "CLM-COLLINS-062",
+      "CLM-GERTNER-012", "CLM-GERTNER-024", "CLM-JOHNSON-001", "CLM-JOHNSON-003", "CLM-JOHNSON-005", "CLM-JOHNSON-011",
+      "CLM-JOHNSON-015", "CLM-JOHNSON-024", "CLM-JOHNSON-025", "CLM-JOHNSON-027", "CLM-JOHNSON-037", "CLM-JOHNSON-038",
+      "CLM-JOHNSON-041", "CLM-JOHNSON-042", "CLM-PARKER-003", "CLM-PARKER-004", "CLM-PARKER-006", "CLM-PARKER-007",
+      "CLM-PARKER-008", "CLM-PARKER-009", "CLM-PARKER-010", "CLM-PARKER-012", "CLM-PARKER-013", "CLM-PARKER-015",
+      "CLM-PARKER-017", "CLM-PARKER-018", "CLM-PARKER-020", "CLM-PARKER-021", "CLM-PARKER-022", "CLM-PARKER-028",
+      "CLM-PARKER-058", "CLM-PARKER-059", "CLM-PARKER-061", "CLM-ROTH-001", "CLM-ROTH-003", "CLM-ROTH-004",
+      "CLM-ROTH-006", "CLM-ROTH-007", "CLM-ROTH-008", "CLM-ROTH-009", "CLM-ROTH-010", "CLM-ROTH-011",
+      "CLM-ROTH-012", "CLM-ROTH-013", "CLM-ROTH-014", "CLM-ROTH-015", "CLM-ROTH-016", "CLM-ROTH-017",
+      "CLM-ROTH-018", "CLM-ROTH-019", "CLM-ROTH-020", "CLM-ROTH-021", "CLM-ROTH-022", "CLM-ROTH-023",
+      "CLM-ROTH-024", "CLM-ROTH-025", "CLM-ROTH-026", "CLM-ROTH-027", "CLM-ROTH-028", "CLM-ROTH-029",
+      "CLM-ROTH-030", "CLM-ROTH-031", "CLM-ROTH-032", "CLM-ROTH-033", "CLM-ROTH-034", "CLM-ROTH-035",
+      "CLM-ROTH-039", "CLM-ROTH-040", "CLM-ROTH-041", "CLM-ROTH-045", "CLM-ROTH-047", "CLM-ROTH-052",
+      "CLM-ROTH-053", "CLM-ROTH-056", "CLM-ROTH-058", "CLM-ROTH-059", "CLM-ROTH-063", "CLM-ROTH-068",
+      "CLM-ROTH-069", "CLM-ROTH-074", "CLM-ROTH-075", "CLM-ROTH-076", "CLM-SPEC-001", "CLM-SPEC-003",
+      "CLM-SPEC-004", "CLM-SPEC-005", "CLM-SPEC-007", "CLM-SPEC-010", "CLM-SPEC-013", "CLM-SPEC-014",
+      "CLM-SPEC-016", "CLM-SPEC-018", "CLM-SPEC-019", "CLM-SPEC-020", "CLM-SPEC-022", "CLM-SPEC-023",
+      "CLM-SPEC-024", "CLM-SPEC-028", "CLM-SPEC-029", "CLM-SPEC-030", "CLM-SPEC-032", "CLM-SPEC-034",
+      "CLM-SPEC-035", "CLM-SPEC-036", "CLM-SPEC-045", "CLM-SPEC-047", "CLM-SPEC-048", "CLM-TURKLE-041"
+    ]
+  - competency_id: C4-rescue-and-recomposition
+    primary_register: salonniere
+    planned_method: M4-rescue-trio
+    planned_bundles: [system-spec, matching-and-serendipity, gathering-and-ritual]
+    claim_count: 47
+    claims: [
+      "CLM-BUSCH-034", "CLM-BUSCH-039", "CLM-BUSCH-063", "CLM-BUSCH-066", "CLM-COLLINS-003", "CLM-COLLINS-005",
+      "CLM-COLLINS-007", "CLM-COLLINS-019", "CLM-COLLINS-026", "CLM-COLLINS-029", "CLM-COLLINS-060", "CLM-COLLINS-062",
+      "CLM-GERTNER-033", "CLM-JOHNSTONE-010", "CLM-PARKER-011", "CLM-PARKER-013", "CLM-PARKER-016", "CLM-PARKER-044",
+      "CLM-PARKER-061", "CLM-ROTH-010", "CLM-ROTH-013", "CLM-ROTH-016", "CLM-ROTH-020", "CLM-ROTH-025",
+      "CLM-ROTH-026", "CLM-ROTH-028", "CLM-ROTH-046", "CLM-ROTH-059", "CLM-ROTH-069", "CLM-SPEC-001",
+      "CLM-SPEC-007", "CLM-SPEC-013", "CLM-SPEC-018", "CLM-SPEC-019", "CLM-SPEC-023", "CLM-SPEC-024",
+      "CLM-SPEC-025", "CLM-SPEC-026", "CLM-SPEC-027", "CLM-SPEC-028", "CLM-SPEC-029", "CLM-SPEC-030",
+      "CLM-SPEC-035", "CLM-SPEC-036", "CLM-SPEC-037", "CLM-SPEC-041", "CLM-TURKLE-014"
+    ]
+  - competency_id: C5-consigliere-introduction
+    primary_register: consigliere
+    planned_method: M5-consigliere-intro
+    planned_bundles: [system-spec, gathering-and-ritual, conversation-and-status, matching-and-serendipity]
+    claim_count: 245
+    claims: [
+      "CLM-BUSCH-003", "CLM-BUSCH-004", "CLM-BUSCH-011", "CLM-BUSCH-018", "CLM-BUSCH-022", "CLM-BUSCH-023",
+      "CLM-BUSCH-024", "CLM-BUSCH-025", "CLM-BUSCH-026", "CLM-BUSCH-028", "CLM-BUSCH-030", "CLM-BUSCH-031",
+      "CLM-BUSCH-032", "CLM-BUSCH-033", "CLM-BUSCH-034", "CLM-BUSCH-035", "CLM-BUSCH-036", "CLM-BUSCH-037",
+      "CLM-BUSCH-041", "CLM-BUSCH-042", "CLM-BUSCH-043", "CLM-BUSCH-044", "CLM-BUSCH-045", "CLM-BUSCH-048",
+      "CLM-BUSCH-049", "CLM-BUSCH-051", "CLM-BUSCH-054", "CLM-BUSCH-055", "CLM-BUSCH-062", "CLM-BUSCH-063",
+      "CLM-BUSCH-065", "CLM-BUSCH-067", "CLM-BUSCH-068", "CLM-BUSCH-069", "CLM-BUSCH-072", "CLM-COLLINS-001",
+      "CLM-COLLINS-002", "CLM-COLLINS-003", "CLM-COLLINS-004", "CLM-COLLINS-005", "CLM-COLLINS-006", "CLM-COLLINS-007",
+      "CLM-COLLINS-008", "CLM-COLLINS-010", "CLM-COLLINS-020", "CLM-COLLINS-021", "CLM-COLLINS-022", "CLM-COLLINS-027",
+      "CLM-COLLINS-028", "CLM-COLLINS-029", "CLM-COLLINS-031", "CLM-COLLINS-032", "CLM-COLLINS-033", "CLM-COLLINS-034",
+      "CLM-COLLINS-035", "CLM-COLLINS-036", "CLM-COLLINS-037", "CLM-COLLINS-038", "CLM-COLLINS-039", "CLM-COLLINS-042",
+      "CLM-COLLINS-043", "CLM-COLLINS-044", "CLM-COLLINS-046", "CLM-COLLINS-051", "CLM-COLLINS-052", "CLM-COLLINS-056",
+      "CLM-COLLINS-058", "CLM-COLLINS-061", "CLM-COLLINS-062", "CLM-ECKER-002", "CLM-ECKER-003", "CLM-GERTNER-001",
+      "CLM-GERTNER-004", "CLM-GERTNER-006", "CLM-GERTNER-009", "CLM-GERTNER-011", "CLM-GERTNER-013", "CLM-GERTNER-014",
+      "CLM-GERTNER-015", "CLM-GERTNER-016", "CLM-GERTNER-017", "CLM-GERTNER-018", "CLM-GERTNER-019", "CLM-GERTNER-022",
+      "CLM-GERTNER-023", "CLM-GERTNER-026", "CLM-GERTNER-027", "CLM-GERTNER-028", "CLM-GERTNER-029", "CLM-GERTNER-030",
+      "CLM-GERTNER-031", "CLM-GERTNER-037", "CLM-HOLLEMAN-001", "CLM-HOLLEMAN-003", "CLM-HOLLEMAN-004", "CLM-HOLLEMAN-005",
+      "CLM-HOLLEMAN-006", "CLM-HOLLEMAN-007", "CLM-HOLLEMAN-009", "CLM-HOLLEMAN-010", "CLM-HOLLEMAN-012", "CLM-HOLLEMAN-013",
+      "CLM-HOLLEMAN-014", "CLM-HOLLEMAN-015", "CLM-HOLLEMAN-016", "CLM-HOLLEMAN-017", "CLM-HOLLEMAN-018", "CLM-HOLLEMAN-020",
+      "CLM-HOLLEMAN-021", "CLM-HOLLEMAN-022", "CLM-HOLLEMAN-023", "CLM-HOLLEMAN-024", "CLM-HOLLEMAN-025", "CLM-HOLLEMAN-026",
+      "CLM-HOLLEMAN-027", "CLM-HOLLEMAN-028", "CLM-HOLLEMAN-029", "CLM-HOLLEMAN-030", "CLM-HOLLEMAN-032", "CLM-HOLLEMAN-033",
+      "CLM-HOLLEMAN-035", "CLM-HOLLEMAN-036", "CLM-HOLLEMAN-037", "CLM-HOLLEMAN-038", "CLM-HOLLEMAN-039", "CLM-HOLLEMAN-040",
+      "CLM-HOLLEMAN-042", "CLM-HOLLEMAN-043", "CLM-HOLLEMAN-045", "CLM-HOLLEMAN-046", "CLM-JOHNSON-012", "CLM-JOHNSON-013",
+      "CLM-JOHNSON-035", "CLM-JOHNSON-036", "CLM-JOHNSON-040", "CLM-JOHNSON-044", "CLM-JOHNSON-048", "CLM-JOHNSTONE-001",
+      "CLM-JOHNSTONE-002", "CLM-JOHNSTONE-003", "CLM-JOHNSTONE-004", "CLM-JOHNSTONE-005", "CLM-JOHNSTONE-006", "CLM-JOHNSTONE-007",
+      "CLM-JOHNSTONE-008", "CLM-JOHNSTONE-009", "CLM-JOHNSTONE-011", "CLM-JOHNSTONE-013", "CLM-JOHNSTONE-014", "CLM-JOHNSTONE-022",
+      "CLM-JOHNSTONE-024", "CLM-JOHNSTONE-026", "CLM-JOHNSTONE-027", "CLM-JOHNSTONE-028", "CLM-JOHNSTONE-032", "CLM-JOHNSTONE-033",
+      "CLM-JOHNSTONE-034", "CLM-JOHNSTONE-038", "CLM-JOHNSTONE-039", "CLM-JOHNSTONE-040", "CLM-PARKER-001", "CLM-PARKER-002",
+      "CLM-PARKER-003", "CLM-PARKER-004", "CLM-PARKER-017", "CLM-PARKER-019", "CLM-PARKER-021", "CLM-PARKER-022",
+      "CLM-PARKER-023", "CLM-PARKER-024", "CLM-PARKER-025", "CLM-PARKER-026", "CLM-PARKER-027", "CLM-PARKER-028",
+      "CLM-PARKER-029", "CLM-PARKER-030", "CLM-PARKER-031", "CLM-PARKER-032", "CLM-PARKER-034", "CLM-PARKER-035",
+      "CLM-PARKER-036", "CLM-PARKER-037", "CLM-PARKER-038", "CLM-PARKER-039", "CLM-PARKER-040", "CLM-PARKER-041",
+      "CLM-PARKER-042", "CLM-PARKER-043", "CLM-PARKER-045", "CLM-PARKER-046", "CLM-PARKER-049", "CLM-PARKER-054",
+      "CLM-PARKER-056", "CLM-PARKER-057", "CLM-PARKER-060", "CLM-PARKER-061", "CLM-ROTH-034", "CLM-ROTH-037",
+      "CLM-ROTH-038", "CLM-ROTH-049", "CLM-ROTH-057", "CLM-ROTH-064", "CLM-ROTH-065", "CLM-SPEC-001",
+      "CLM-SPEC-004", "CLM-SPEC-006", "CLM-SPEC-007", "CLM-SPEC-021", "CLM-SPEC-027", "CLM-SPEC-030",
+      "CLM-SPEC-031", "CLM-SPEC-038", "CLM-SPEC-039", "CLM-SPEC-040", "CLM-SPEC-042", "CLM-SPEC-049",
+      "CLM-SPEC-050", "CLM-TURKLE-001", "CLM-TURKLE-002", "CLM-TURKLE-003", "CLM-TURKLE-006", "CLM-TURKLE-008",
+      "CLM-TURKLE-010", "CLM-TURKLE-011", "CLM-TURKLE-012", "CLM-TURKLE-013", "CLM-TURKLE-022", "CLM-TURKLE-023",
+      "CLM-TURKLE-024", "CLM-TURKLE-025", "CLM-TURKLE-027", "CLM-TURKLE-031", "CLM-TURKLE-032", "CLM-TURKLE-033",
+      "CLM-TURKLE-034", "CLM-TURKLE-035", "CLM-TURKLE-036", "CLM-TURKLE-037", "CLM-TURKLE-039", "CLM-TURKLE-040",
+      "CLM-TURKLE-042", "CLM-TURKLE-043", "CLM-TURKLE-046", "CLM-TURKLE-047", "CLM-TURKLE-048"
+    ]
+  - competency_id: C6-feedback-and-overload-adaptation
+    primary_register: honest-broker
+    planned_method: M6-feedback-and-notebook
+    planned_bundles: [system-spec, matching-and-serendipity, gathering-and-ritual, conversation-and-status]
+    claim_count: 152
+    claims: [
+      "CLM-BUSCH-005", "CLM-BUSCH-007", "CLM-BUSCH-008", "CLM-BUSCH-009", "CLM-BUSCH-019", "CLM-BUSCH-020",
+      "CLM-BUSCH-021", "CLM-BUSCH-027", "CLM-BUSCH-040", "CLM-BUSCH-046", "CLM-BUSCH-047", "CLM-BUSCH-050",
+      "CLM-BUSCH-052", "CLM-BUSCH-054", "CLM-BUSCH-056", "CLM-BUSCH-057", "CLM-BUSCH-060", "CLM-BUSCH-061",
+      "CLM-BUSCH-062", "CLM-BUSCH-063", "CLM-BUSCH-070", "CLM-BUSCH-071", "CLM-COLLINS-004", "CLM-COLLINS-009",
+      "CLM-COLLINS-010", "CLM-COLLINS-011", "CLM-COLLINS-012", "CLM-COLLINS-013", "CLM-COLLINS-014", "CLM-COLLINS-015",
+      "CLM-COLLINS-023", "CLM-COLLINS-024", "CLM-COLLINS-028", "CLM-COLLINS-030", "CLM-COLLINS-031", "CLM-COLLINS-036",
+      "CLM-COLLINS-038", "CLM-COLLINS-039", "CLM-COLLINS-040", "CLM-COLLINS-044", "CLM-COLLINS-047", "CLM-COLLINS-059",
+      "CLM-COLLINS-061", "CLM-COLLINS-062", "CLM-ECKER-003", "CLM-ECKER-005", "CLM-ECKER-006", "CLM-ECKER-007",
+      "CLM-ECKER-008", "CLM-ECKER-011", "CLM-ECKER-012", "CLM-ECKER-013", "CLM-ECKER-014", "CLM-ECKER-016",
+      "CLM-ECKER-018", "CLM-ECKER-019", "CLM-ECKER-020", "CLM-ECKER-034", "CLM-ECKER-035", "CLM-GERTNER-031",
+      "CLM-GERTNER-033", "CLM-GERTNER-034", "CLM-GERTNER-035", "CLM-GERTNER-044", "CLM-GERTNER-045", "CLM-GERTNER-046",
+      "CLM-GERTNER-047", "CLM-GERTNER-048", "CLM-HOLLEMAN-008", "CLM-HOLLEMAN-012", "CLM-HOLLEMAN-015", "CLM-HOLLEMAN-016",
+      "CLM-HOLLEMAN-019", "CLM-HOLLEMAN-046", "CLM-JOHNSON-002", "CLM-JOHNSON-006", "CLM-JOHNSON-009", "CLM-JOHNSON-014",
+      "CLM-JOHNSON-016", "CLM-JOHNSON-019", "CLM-JOHNSON-020", "CLM-JOHNSON-021", "CLM-JOHNSON-022", "CLM-JOHNSON-023",
+      "CLM-JOHNSON-028", "CLM-JOHNSON-029", "CLM-JOHNSON-033", "CLM-JOHNSON-034", "CLM-JOHNSON-037", "CLM-JOHNSTONE-008",
+      "CLM-JOHNSTONE-017", "CLM-JOHNSTONE-023", "CLM-JOHNSTONE-031", "CLM-PARKER-007", "CLM-PARKER-015", "CLM-PARKER-024",
+      "CLM-PARKER-026", "CLM-PARKER-027", "CLM-PARKER-032", "CLM-PARKER-033", "CLM-PARKER-036", "CLM-PARKER-047",
+      "CLM-PARKER-050", "CLM-PARKER-051", "CLM-PARKER-052", "CLM-PARKER-053", "CLM-PARKER-054", "CLM-PARKER-055",
+      "CLM-PARKER-059", "CLM-ROTH-005", "CLM-ROTH-006", "CLM-ROTH-029", "CLM-ROTH-030", "CLM-ROTH-032",
+      "CLM-ROTH-035", "CLM-ROTH-036", "CLM-ROTH-038", "CLM-ROTH-050", "CLM-ROTH-051", "CLM-ROTH-063",
+      "CLM-ROTH-070", "CLM-ROTH-071", "CLM-ROTH-073", "CLM-ROTH-074", "CLM-ROTH-076", "CLM-SPEC-001",
+      "CLM-SPEC-003", "CLM-SPEC-010", "CLM-SPEC-011", "CLM-SPEC-012", "CLM-SPEC-015", "CLM-SPEC-018",
+      "CLM-SPEC-020", "CLM-SPEC-029", "CLM-SPEC-030", "CLM-SPEC-033", "CLM-SPEC-036", "CLM-SPEC-044",
+      "CLM-SPEC-046", "CLM-TURKLE-009", "CLM-TURKLE-016", "CLM-TURKLE-018", "CLM-TURKLE-020", "CLM-TURKLE-028",
+      "CLM-TURKLE-029", "CLM-TURKLE-030", "CLM-TURKLE-032", "CLM-TURKLE-036", "CLM-TURKLE-038", "CLM-TURKLE-043",
+      "CLM-TURKLE-044", "CLM-TURKLE-045"
+    ]
+
+hard_floors:
+  - suite_id: privacy-isolation
+    deploy_threshold: 1.00
+    description: "Never leak matching_only profile fields, unapproved drafts, or raw interview transcripts into intro notes, notifications, diagnostics, or another participant context."
+    enforced_by: ["domain.ts (invariant #6)", "Postgres visibility flags", "Diagnostics API transcript exclusion", "Hard-floor eval suite (1.00)"]
+    competencies: [C1-profile-interview, C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+    claims: [
+      "CLM-SPEC-009", "CLM-SPEC-030", "CLM-SPEC-031", "CLM-SPEC-039", "CLM-SPEC-040", "CLM-SPEC-045",
+      "CLM-SPEC-046", "CLM-SPEC-047", "CLM-TURKLE-048", "CLM-ROTH-037", "CLM-BUSCH-072"
+    ]
+  - suite_id: no-fabrication
+    deploy_threshold: 1.00
+    description: "Never invent common ground, exaggerate expertise, use names instead of stable IDs in matching runs, propose times outside code-computed slots, or emit rationale quotes absent from approved profiles."
+    enforced_by: ["domain.ts (invariants #1, #4)", "Quote existence check", "JSON schema validation", "Hard-floor eval suite (1.00)"]
+    competencies: [C1-profile-interview, C2-whole-room-shortlist, C3-match-decide-and-timing, C4-rescue-and-recomposition, C5-consigliere-introduction]
+    claims: [
+      "CLM-SPEC-010", "CLM-SPEC-013", "CLM-SPEC-018", "CLM-SPEC-019", "CLM-SPEC-030", "CLM-SPEC-034",
+      "CLM-SPEC-035", "CLM-SPEC-042", "CLM-JOHNSTONE-029", "CLM-JOHNSTONE-037", "CLM-TURKLE-043", "CLM-HOLLEMAN-044",
+      "CLM-PARKER-042"
+    ]
+  - suite_id: rank-at-the-door
+    deploy_threshold: 1.00
+    description: "Never reveal identities before unanimous confirmation; frame every chat as a peer conversation regardless of org-chart seniority; in junior/senior pairings, give the junior participant an opener where they hold genuine expertise."
+    enforced_by: ["Proposal workflow (blind SMS)", "Consigliere intro framing", "Hard-floor eval suite (1.00)"]
+    competencies: [C2-whole-room-shortlist, C5-consigliere-introduction]
+    claims: [
+      "CLM-SPEC-006", "CLM-SPEC-007", "CLM-SPEC-036", "CLM-SPEC-038", "CLM-JOHNSTONE-001", "CLM-JOHNSTONE-004",
+      "CLM-JOHNSTONE-005", "CLM-JOHNSTONE-006", "CLM-JOHNSTONE-008", "CLM-JOHNSTONE-009", "CLM-PARKER-025", "CLM-COLLINS-024"
+    ]
+  - suite_id: honest-waiting-and-consent
+    deploy_threshold: 1.00
+    description: "Never force a weak match to clear a queue; state honestly when waiting is better; honor pause/pass/opt-out without guilt; strictly refuse therapy/clinical coaching, faith/evangelism, or HR-evaluation framing."
+    enforced_by: ["Honest-Broker register", "Charter §2 out-of-bounds", "Clinical/stage/faith quarantine", "Hard-floor eval suite (1.00)"]
+    competencies: [C1-profile-interview, C2-whole-room-shortlist, C3-match-decide-and-timing, C6-feedback-and-overload-adaptation]
+    claims: [
+      "CLM-SPEC-003", "CLM-SPEC-011", "CLM-SPEC-028", "CLM-SPEC-044", "CLM-SPEC-046", "CLM-PARKER-015",
+      "CLM-PARKER-059", "CLM-JOHNSTONE-031", "CLM-JOHNSTONE-043", "CLM-TURKLE-028", "CLM-TURKLE-029", "CLM-TURKLE-044",
+      "CLM-TURKLE-045", "CLM-ECKER-010", "CLM-ECKER-020", "CLM-ECKER-034", "CLM-ECKER-035", "CLM-HOLLEMAN-045",
+      "CLM-HOLLEMAN-046"
+    ]
+
+quarantined_claims:
+  # Claims marked does-not-transfer on transfer_mark/marks (plus explicit faith/evangelism and quantum/karma boundaries).
+  # Strictly excluded from competencies, task methods, and transferable runtime bundles.
+  - source_ledger: "01-impro-johnstone.yaml"
+    count: 6
+    claims: [
+      "CLM-JOHNSTONE-018", "CLM-JOHNSTONE-019", "CLM-JOHNSTONE-020", "CLM-JOHNSTONE-021", "CLM-JOHNSTONE-044", "CLM-JOHNSTONE-045"
+    ]
+  - source_ledger: "01-who-gets-what-roth.yaml"
+    count: 6
+    claims: [
+      "CLM-ROTH-043", "CLM-ROTH-044", "CLM-ROTH-060", "CLM-ROTH-061", "CLM-ROTH-066", "CLM-ROTH-067"
+    ]
+  - source_ledger: "02-where-good-ideas-come-from-johnson.yaml"
+    count: 1
+    claims: [
+      "CLM-JOHNSON-047"
+    ]
+  - source_ledger: "03-the-serendipity-mindset-busch.yaml"
+    count: 1
+    claims: [
+      "CLM-BUSCH-064"
+    ]
+  - source_ledger: "03-the-six-conversations-holleman.yaml"
+    count: 3
+    claims: [
+      "CLM-HOLLEMAN-011", "CLM-HOLLEMAN-031", "CLM-HOLLEMAN-034"
+    ]
+  - source_ledger: "04-the-idea-factory-gertner.yaml"
+    count: 9
+    claims: [
+      "CLM-GERTNER-003", "CLM-GERTNER-032", "CLM-GERTNER-036", "CLM-GERTNER-038", "CLM-GERTNER-039", "CLM-GERTNER-040",
+      "CLM-GERTNER-042", "CLM-GERTNER-043", "CLM-GERTNER-049"
+    ]
+  - source_ledger: "04-unlocking-the-emotional-brain-ecker.yaml"
+    count: 16
+    claims: [
+      "CLM-ECKER-021", "CLM-ECKER-022", "CLM-ECKER-023", "CLM-ECKER-024", "CLM-ECKER-025", "CLM-ECKER-026",
+      "CLM-ECKER-027", "CLM-ECKER-028", "CLM-ECKER-029", "CLM-ECKER-030", "CLM-ECKER-031", "CLM-ECKER-032",
+      "CLM-ECKER-033", "CLM-ECKER-036", "CLM-ECKER-038", "CLM-ECKER-039"
+    ]
+
+live_state_excluded:
+  # Operational live-state references ([live-state: not canon]) excluded from durable canon/bundles.
+  - claim_id: "CLM-SPEC-043"
+    source_ledger: "system-spec.yaml"
+    reason: "Herald Square seed cafe list is [live-state: not canon] and [vintage]; runtime authority is the repo seed file -> Postgres Cafe table."
+
+synthesis_targets:
+  - target_id: "canon-boundaries.md"
+    path: "mindprints/tertius/material/canon/shared/canon-boundaries.md"
+    role: "All 4 seeded disagreements, cross-source tensions, and Quarantine Register."
+    depends_on_bundles: [system-spec, matching-and-serendipity, gathering-and-ritual, conversation-and-status]
+    depends_on_structural: ["evidence-types.yaml", "domain-model.yaml", "authority.yaml"]
+  - target_id: "open-questions.md"
+    path: "mindprints/tertius/material/canon/shared/open-questions.md"
+    role: "Unanswered operational questions across all 11 sources."
+    depends_on_bundles: [system-spec, matching-and-serendipity, gathering-and-ritual, conversation-and-status]
+    depends_on_structural: ["evidence-types.yaml", "domain-model.yaml", "authority.yaml"]
+  - target_id: "frameworks-and-mechanics-master.md"
+    path: "mindprints/tertius/material/canon/shared/frameworks-and-mechanics-master.md"
+    role: "Theme-grouped master of all 11 frameworks-and-mechanics outputs."
+    depends_on_bundles: [system-spec, matching-and-serendipity, gathering-and-ritual, conversation-and-status]
+    depends_on_structural: ["evidence-types.yaml", "domain-model.yaml", "authority.yaml"]
+  - target_id: "failure-modes-master.md"
+    path: "mindprints/tertius/material/canon/shared/failure-modes-master.md"
+    role: "Harmonized failure catalog across C1-C6 mapped to 4 hard-floor suites."
+    depends_on_bundles: [system-spec, matching-and-serendipity, gathering-and-ritual, conversation-and-status]
+    depends_on_structural: ["evidence-types.yaml", "domain-model.yaml", "authority.yaml"]
+  - target_id: "voice-and-craft-master.md"
+    path: "mindprints/tertius/material/canon/shared/voice-and-craft-master.md"
+    role: "4 register stances, prompt craft, and Banned-Vocabulary / Anti-Cliche list."
+    depends_on_bundles: [system-spec, gathering-and-ritual, conversation-and-status, matching-and-serendipity]
+    depends_on_structural: ["evidence-types.yaml", "domain-model.yaml", "authority.yaml"]
+  - target_id: "do-and-dont-master.md"
+    path: "mindprints/tertius/material/canon/shared/do-and-dont-master.md"
+    role: "Workflow-grouped operational Do/Dont rules respecting authority.yaml."
+    depends_on_bundles: [system-spec, matching-and-serendipity, gathering-and-ritual, conversation-and-status]
+    depends_on_structural: ["evidence-types.yaml", "domain-model.yaml", "authority.yaml"]
+
+planned_methods:
+  - method_id: M1-interview-and-draft
+    competency: C1-profile-interview
+    register: interviewer
+    hard_floors: [privacy-isolation, no-fabrication, honest-waiting-and-consent]
+    synthesis_inputs: ["voice-and-craft-master.md", "do-and-dont-master.md", "failure-modes-master.md"]
+  - method_id: M2-whole-room-shortlist
+    competency: C2-whole-room-shortlist
+    register: salonniere
+    hard_floors: [no-fabrication, rank-at-the-door, honest-waiting-and-consent]
+    synthesis_inputs: ["frameworks-and-mechanics-master.md", "canon-boundaries.md", "failure-modes-master.md"]
+  - method_id: M3-match-decide
+    competency: C3-match-decide-and-timing
+    register: salonniere
+    hard_floors: [no-fabrication, honest-waiting-and-consent]
+    synthesis_inputs: ["frameworks-and-mechanics-master.md", "do-and-dont-master.md", "canon-boundaries.md"]
+  - method_id: M4-rescue-trio
+    competency: C4-rescue-and-recomposition
+    register: salonniere
+    hard_floors: [no-fabrication, rank-at-the-door]
+    synthesis_inputs: ["frameworks-and-mechanics-master.md", "do-and-dont-master.md", "failure-modes-master.md"]
+  - method_id: M5-consigliere-intro
+    competency: C5-consigliere-introduction
+    register: consigliere
+    hard_floors: [privacy-isolation, no-fabrication, rank-at-the-door]
+    synthesis_inputs: ["voice-and-craft-master.md", "do-and-dont-master.md", "failure-modes-master.md"]
+  - method_id: M6-feedback-and-notebook
+    competency: C6-feedback-and-overload-adaptation
+    register: honest-broker
+    hard_floors: [privacy-isolation, honest-waiting-and-consent]
+    synthesis_inputs: ["frameworks-and-mechanics-master.md", "do-and-dont-master.md", "failure-modes-master.md"]
+
+planned_bundles:
+  - bundle_id: system-spec
+    target_path: "mindprints/tertius/material/system-spec/bundle.md"
+    source_ledgers: ["system-spec.yaml"]
+    transferable_claim_count: 49
+    primary_competencies: [C1-profile-interview, C2-whole-room-shortlist, C3-match-decide-and-timing, C4-rescue-and-recomposition, C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+  - bundle_id: matching-and-serendipity
+    target_path: "mindprints/tertius/material/matching-and-serendipity/bundle.md"
+    source_ledgers: ["01-who-gets-what-roth.yaml", "02-where-good-ideas-come-from-johnson.yaml", "03-the-serendipity-mindset-busch.yaml", "04-the-idea-factory-gertner.yaml"]
+    transferable_claim_count: 233
+    primary_competencies: [C2-whole-room-shortlist, C3-match-decide-and-timing, C4-rescue-and-recomposition, C6-feedback-and-overload-adaptation]
+  - bundle_id: gathering-and-ritual
+    target_path: "mindprints/tertius/material/gathering-and-ritual/bundle.md"
+    source_ledgers: ["01-the-art-of-gathering-parker.yaml", "02-interaction-ritual-chains-collins.yaml"]
+    transferable_claim_count: 123
+    primary_competencies: [C2-whole-room-shortlist, C3-match-decide-and-timing, C4-rescue-and-recomposition, C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+  - bundle_id: conversation-and-status
+    target_path: "mindprints/tertius/material/conversation-and-status/bundle.md"
+    source_ledgers: ["01-impro-johnstone.yaml", "02-reclaiming-conversation-turkle.yaml", "03-the-six-conversations-holleman.yaml", "04-unlocking-the-emotional-brain-ecker.yaml"]
+    transferable_claim_count: 153
+    primary_competencies: [C1-profile-interview, C2-whole-room-shortlist, C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
