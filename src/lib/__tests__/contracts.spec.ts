@@ -1,0 +1,243 @@
+/**
+ * contracts.spec.ts — I/O Boundary Contract Tests
+ *
+ * Tests JSON schemas (Tertius Shortlist / Decide / MatchBrief / ProfileDraft)
+ * and the canonical `validateActionAgainstSnapshot` gate against adversarial
+ * or hallucinated model outputs.
+ */
+
+import { describe, it, expect } from "vitest";
+import {
+  ShortlistOutputSchema,
+  DecideOutputSchema,
+  MatchBriefOutputSchema,
+  ProfileDraftOutputSchema,
+  extractJsonFromModelText,
+} from "@/lib/tertius/schemas";
+import { validateActionAgainstSnapshot } from "@/lib/tertius/validate";
+import type { RoomSnapshot } from "@/lib/tertius/snapshot";
+
+const BASE_SNAPSHOT: RoomSnapshot = {
+  generatedAt: "2026-12-01T14:00:00.000Z",
+  snapshotHash: "test-hash",
+  estimatedTokens: 300,
+  counts: { totalActiveApproved: 3, needingAction: 3, inLiveProposal: 0 },
+  changesSinceLastRun: [],
+  peopleNeedingAction: [
+    {
+      id: "p_001",
+      team: "Product",
+      seniority: "mid",
+      ask: "Pricing usage-based plans",
+      obsession: "Fair monetization",
+      teachable: "WTP interviews",
+      tags: ["pricing"],
+      freeWindowsSummary: "Thu Dec 3 (2:00 PM–4:00 PM)",
+      freeSlotCount: 5,
+      availabilityBreadth: "moderate",
+      chatsThisWeek: 0,
+      hasLiveProposal: false,
+      waitingDays: 3,
+      slowResponder: false,
+      pastPartnerIds: [],
+      recentFeedbackSummary: null,
+    },
+    {
+      id: "p_002",
+      team: "Data",
+      seniority: "senior",
+      ask: "Visualizing forecast uncertainty",
+      obsession: "Simple heuristics",
+      teachable: "Airline revenue management",
+      tags: ["pricing", "data"],
+      freeWindowsSummary: "Thu Dec 3 (2:00 PM–4:00 PM)",
+      freeSlotCount: 5,
+      availabilityBreadth: "moderate",
+      chatsThisWeek: 0,
+      hasLiveProposal: false,
+      waitingDays: 2,
+      slowResponder: false,
+      pastPartnerIds: [],
+      recentFeedbackSummary: null,
+    },
+    {
+      id: "p_003",
+      team: "Product",
+      seniority: "senior",
+      ask: "Roadmap alignment",
+      obsession: "Onboarding",
+      teachable: "Activation funnels",
+      tags: ["product"],
+      freeWindowsSummary: "Thu Dec 3 (2:00 PM–4:00 PM)",
+      freeSlotCount: 5,
+      availabilityBreadth: "moderate",
+      chatsThisWeek: 0,
+      hasLiveProposal: false,
+      waitingDays: 1,
+      slowResponder: false,
+      pastPartnerIds: [],
+      recentFeedbackSummary: null,
+    },
+  ],
+  otherParticipants: [],
+  priorPairs: [],
+  notebook: { summary: null, entries: [] },
+};
+
+describe("I/O Boundary Contract Tests (Tertius JSON Schemas)", () => {
+  it("extracts JSON cleanly from fenced markdown model output", () => {
+    const raw = '```json\n{"actions":[{"type":"note","text":"Holding p_003 for next week"}]}\n```';
+    const parsed = DecideOutputSchema.parse(extractJsonFromModelText(raw));
+    expect(parsed.actions).toHaveLength(1);
+    expect(parsed.actions[0].type).toBe("note");
+  });
+
+  it("rejects names instead of stable IDs (p_xxx) in Shortlist and Decide schemas", () => {
+    expect(() =>
+      ShortlistOutputSchema.parse({
+        candidates: [
+          {
+            members: ["Maya Lin", "Raj Patel"],
+            handle: "Both care about pricing",
+            gap: "Product vs Data",
+            draftReasoning: "Strong offer-meets-ask alignment.",
+          },
+        ],
+      })
+    ).toThrow(/stable ID/i);
+
+    expect(() =>
+      DecideOutputSchema.parse({
+        actions: [
+          {
+            type: "hold",
+            personId: "Maya",
+            reason: "Waiting for a stronger match",
+          },
+        ],
+      })
+    ).toThrow(/stable ID/i);
+  });
+
+  it("validates MatchBrief and ProfileDraft contracts strictly", () => {
+    const brief = MatchBriefOutputSchema.parse({
+      whyThisGroup: "Maya's usage-based pricing ask meets Raj's airline yield management offer.",
+      openers: [
+        "Start with how airline seat-bucket rules translate to SaaS usage tiers.",
+        "Swap notes on where simple heuristics beat complex models.",
+      ],
+      deeperQuestion: "Where does math stop helping and human judgment have to take over?",
+    });
+    expect(brief.openers).toHaveLength(2);
+
+    expect(() =>
+      ProfileDraftOutputSchema.parse({
+        bio: "Too short",
+        tags: [],
+        fields: [],
+      })
+    ).toThrow();
+  });
+
+  it("canonical validator rejects hallucinated slots, fabricated quotes, same-team pairs, and double-proposals", () => {
+    const validSlot = "2026-12-03T19:30:00.000Z";
+    const hallucinatedSlot = "2026-12-04T15:00:00.000Z";
+
+    const slotsByPerson = {
+      p_001: [{ startUtc: validSlot }],
+      p_002: [{ startUtc: validSlot }],
+      p_003: [{ startUtc: validSlot }],
+    };
+
+    const fullProfilesByPerson = {
+      p_001: {
+        fields: [
+          { key: "ask", value: "Pricing usage-based plans for enterprise", visibility: "shareable" as const },
+        ],
+      },
+      p_002: {
+        fields: [
+          { key: "teachable", value: "Airline revenue management in 20 minutes", visibility: "shareable" as const },
+        ],
+      },
+    };
+
+    // 1. Valid proposal passes
+    const good = validateActionAgainstSnapshot(
+      {
+        type: "propose_match",
+        members: ["p_001", "p_002"],
+        trioOrigin: "pair",
+        slotsUtc: [validSlot],
+        rationale: "Offer meets ask on pricing.",
+        rationaleQuotes: [{ personId: "p_001", fieldKey: "ask", quote: "usage-based plans" }],
+      },
+      { snapshot: BASE_SNAPSHOT, slotsByPerson, fullProfilesByPerson }
+    );
+    expect(good.valid).toBe(true);
+
+    // 2. Hallucinated slot rejected
+    const badSlot = validateActionAgainstSnapshot(
+      {
+        type: "propose_match",
+        members: ["p_001", "p_002"],
+        trioOrigin: "pair",
+        slotsUtc: [hallucinatedSlot],
+        rationale: "Offer meets ask on pricing.",
+        rationaleQuotes: [{ personId: "p_001", fieldKey: "ask", quote: "usage-based plans" }],
+      },
+      { snapshot: BASE_SNAPSHOT, slotsByPerson, fullProfilesByPerson }
+    );
+    expect(badSlot.valid).toBe(false);
+    expect(badSlot.reason).toMatch(/not in code-computed free slots/i);
+
+    // 3. Fabricated quote rejected
+    const badQuote = validateActionAgainstSnapshot(
+      {
+        type: "propose_match",
+        members: ["p_001", "p_002"],
+        trioOrigin: "pair",
+        slotsUtc: [validSlot],
+        rationale: "Both love astrophysics.",
+        rationaleQuotes: [{ personId: "p_001", fieldKey: "ask", quote: "astrophysics" }],
+      },
+      { snapshot: BASE_SNAPSHOT, slotsByPerson, fullProfilesByPerson }
+    );
+    expect(badQuote.valid).toBe(false);
+    expect(badQuote.reason).toMatch(/not found/i);
+
+    // 4. Same-team pair rejected
+    const sameTeam = validateActionAgainstSnapshot(
+      {
+        type: "propose_match",
+        members: ["p_001", "p_003"],
+        trioOrigin: "pair",
+        slotsUtc: [validSlot],
+        rationale: "Both in Product.",
+        rationaleQuotes: [{ personId: "p_001", fieldKey: "ask", quote: "usage-based plans" }],
+      },
+      { snapshot: BASE_SNAPSHOT, slotsByPerson }
+    );
+    expect(sameTeam.valid).toBe(false);
+    expect(sameTeam.reason).toMatch(/share team/i);
+
+    // 5. Person already proposed earlier in the same run rejected
+    const doubleProp = validateActionAgainstSnapshot(
+      {
+        type: "propose_match",
+        members: ["p_001", "p_002"],
+        trioOrigin: "pair",
+        slotsUtc: [validSlot],
+        rationale: "Second proposal in same run.",
+        rationaleQuotes: [{ personId: "p_001", fieldKey: "ask", quote: "usage-based plans" }],
+      },
+      {
+        snapshot: BASE_SNAPSHOT,
+        slotsByPerson,
+        alreadyProposedInRun: new Set(["p_001"]),
+      }
+    );
+    expect(doubleProp.valid).toBe(false);
+    expect(doubleProp.reason).toMatch(/live proposal/i);
+  });
+});
