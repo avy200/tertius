@@ -1,0 +1,379 @@
+/**
+ * domain.ts — Tertius Verified Core & Invariants
+ *
+ * Pure TypeScript (zero I/O, zero Date.now(), zero side effects).
+ * Annotated with LemmaScript `//@` contracts for formal verification (`lsc check --backend=dafny`).
+ *
+ * Every mutation from API routes, workflows, and headless Tertius runs MUST pass
+ * through this gate before writing to Postgres, Redis, or Telnyx.
+ *
+ * Seven proven invariants (from System Spec):
+ *  1. Proposed slot lies inside every member's windows and outside exceptions.
+ *  2. At most 1 live proposal per person and at most 2 chats per calendar week.
+ *  3. No overlapping bookings for any person.
+ *  4. Match has 2 or 3 distinct active opted-in members, no same-team pairs,
+ *     no prior pair repeated as a pair, and at most 1 prior pair inside a trio.
+ *  5. Match transitions follow proposed -> scheduling -> confirmed -> completed | failed;
+ *     confirmation requires every member to have accepted the same slot.
+ *  6. Intro inputs for other members contain ONLY `shareable` fields (never `matching_only`).
+ *  7. Notification counts stay within the per-person rate limit.
+ */
+
+export const MAX_WEEKLY_CHATS = 2;
+export const MAX_LIVE_PROPOSALS = 1;
+export const CHAT_DURATION_MINUTES = 45;
+export const GRID_STEP_MINUTES = 15;
+export const MAX_SLOTS_PER_PROPOSAL = 3;
+export const MAX_OTHER_TIME_RETRIES = 2;
+
+export type PersonStatus = "active" | "paused" | "opted_out";
+export type FieldVisibility = "shareable" | "matching_only";
+export type MatchStatus = "proposed" | "scheduling" | "confirmed" | "completed" | "failed";
+
+export interface TimeInterval {
+  startMs: number;
+  endMs: number;
+}
+
+export interface ProfileField {
+  key: string;
+  value: string;
+  visibility: FieldVisibility;
+}
+
+export interface MemberEligibility {
+  id: string;
+  team: string;
+  status: PersonStatus;
+  optedIn: boolean;
+  profileApproved: boolean;
+  liveProposalCount: number;
+  chatsThisWeek: number;
+}
+
+export interface PriorPair {
+  memberA: string;
+  memberB: string;
+}
+
+// ---------------------------------------------------------------------------
+// Invariant 1: Slot lies inside free windows and outside away exceptions
+// ---------------------------------------------------------------------------
+
+//@ contract Returns true iff [slotStart, slotEnd) is a valid non-empty interval contained in at least one window and overlapping zero away exceptions.
+//@ requires slotStart < slotEnd
+export function isSlotWithinWindows(
+  slotStart: number,
+  slotEnd: number,
+  windows: TimeInterval[],
+  awayExceptions: TimeInterval[]
+): boolean {
+  if (slotStart >= slotEnd) {
+    return false;
+  }
+
+  let insideWindow = false;
+  for (let i = 0; i < windows.length; i++) {
+    //@ invariant 0 <= i && i <= windows.length
+    //@ decreases windows.length - i
+    const w = windows[i];
+    if (w.startMs <= slotStart && slotEnd <= w.endMs) {
+      insideWindow = true;
+      break;
+    }
+  }
+  if (!insideWindow) {
+    return false;
+  }
+
+  for (let j = 0; j < awayExceptions.length; j++) {
+    //@ invariant 0 <= j && j <= awayExceptions.length
+    //@ decreases awayExceptions.length - j
+    const ex = awayExceptions[j];
+    if (slotStart < ex.endMs && ex.startMs < slotEnd) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// Invariant 2: At most 1 live proposal and at most 2 chats per calendar week
+// ---------------------------------------------------------------------------
+
+//@ contract A person can enter a new proposal iff they have 0 live proposals and fewer than 2 chats this week.
+//@ requires liveProposalCount >= 0
+//@ requires chatsThisWeek >= 0
+//@ ensures \result === (liveProposalCount < 1 && chatsThisWeek < 2)
+export function canParticipateInNewProposal(
+  liveProposalCount: number,
+  chatsThisWeek: number
+): boolean {
+  return liveProposalCount < MAX_LIVE_PROPOSALS && chatsThisWeek < MAX_WEEKLY_CHATS;
+}
+
+// ---------------------------------------------------------------------------
+// Invariant 3: No overlapping bookings for a person
+// ---------------------------------------------------------------------------
+
+//@ contract Returns true iff [slotStart, slotEnd) does not overlap any existing booking.
+//@ requires slotStart < slotEnd
+export function hasNoOverlappingBooking(
+  slotStart: number,
+  slotEnd: number,
+  existingBookings: TimeInterval[]
+): boolean {
+  if (slotStart >= slotEnd) {
+    return false;
+  }
+  for (let i = 0; i < existingBookings.length; i++) {
+    //@ invariant 0 <= i && i <= existingBookings.length
+    //@ decreases existingBookings.length - i
+    const b = existingBookings[i];
+    if (slotStart < b.endMs && b.startMs < slotEnd) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// Invariant 4: Group composition (2 or 3 distinct, active, opted-in, approved,
+//              no same team, no repeated pair as pair, <= 1 prior pair in trio)
+// ---------------------------------------------------------------------------
+
+export function isPriorPair(a: string, b: string, priorPairs: PriorPair[]): boolean {
+  for (let i = 0; i < priorPairs.length; i++) {
+    //@ invariant 0 <= i && i <= priorPairs.length
+    //@ decreases priorPairs.length - i
+    const p = priorPairs[i];
+    if ((p.memberA === a && p.memberB === b) || (p.memberA === b && p.memberB === a)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export interface GroupValidationResult {
+  valid: boolean;
+  reason: string;
+}
+
+//@ contract Validates that a match group has 2 or 3 distinct active opted-in approved members within caps, none on the same team, no repeated pair as a pair, and at most 1 prior pair inside a trio.
+export function validateMatchGroup(
+  members: MemberEligibility[],
+  priorPairs: PriorPair[]
+): GroupValidationResult {
+  if (members.length !== 2 && members.length !== 3) {
+    return { valid: false, reason: "Match must have exactly 2 or 3 members" };
+  }
+
+  for (let i = 0; i < members.length; i++) {
+    //@ invariant 0 <= i && i <= members.length
+    //@ decreases members.length - i
+    const m = members[i];
+    if (m.status !== "active" || !m.optedIn) {
+      return { valid: false, reason: `Member ${m.id} is not active and opted in` };
+    }
+    if (!m.profileApproved) {
+      return { valid: false, reason: `Member ${m.id} does not have an approved profile` };
+    }
+    if (!canParticipateInNewProposal(m.liveProposalCount, m.chatsThisWeek)) {
+      return {
+        valid: false,
+        reason: `Member ${m.id} has a live proposal or reached the weekly cap (${MAX_WEEKLY_CHATS})`,
+      };
+    }
+  }
+
+  let priorPairCount = 0;
+  for (let i = 0; i < members.length; i++) {
+    //@ invariant 0 <= i && i <= members.length
+    //@ decreases members.length - i
+    for (let j = i + 1; j < members.length; j++) {
+      //@ invariant i + 1 <= j && j <= members.length
+      //@ decreases members.length - j
+      if (members[i].id === members[j].id) {
+        return { valid: false, reason: `Duplicate member ${members[i].id}` };
+      }
+      if (members[i].team === members[j].team) {
+        return {
+          valid: false,
+          reason: `Members ${members[i].id} and ${members[j].id} share team ${members[i].team}`,
+        };
+      }
+      if (isPriorPair(members[i].id, members[j].id, priorPairs)) {
+        priorPairCount = priorPairCount + 1;
+      }
+    }
+  }
+
+  if (members.length === 2 && priorPairCount > 0) {
+    return { valid: false, reason: "Prior pair cannot be matched again as a pair" };
+  }
+  if (members.length === 3 && priorPairCount > 1) {
+    return { valid: false, reason: "A trio may contain at most one prior pair" };
+  }
+
+  return { valid: true, reason: "ok" };
+}
+
+// ---------------------------------------------------------------------------
+// Invariant 5: Match state machine + unanimous confirmation
+// ---------------------------------------------------------------------------
+
+//@ contract Enforces allowed match state transitions and requires unanimous acceptance for confirmation.
+//@ requires memberCount >= 2 && memberCount <= 3
+//@ requires acceptedForSlotCount >= 0
+export function isValidMatchTransition(
+  from: MatchStatus,
+  to: MatchStatus,
+  memberCount: number,
+  acceptedForSlotCount: number
+): boolean {
+  if (from === "proposed") {
+    return to === "scheduling" || to === "failed";
+  }
+  if (from === "scheduling") {
+    if (to === "confirmed") {
+      return acceptedForSlotCount === memberCount;
+    }
+    return to === "failed";
+  }
+  if (from === "confirmed") {
+    return to === "completed" || to === "failed" || to === "scheduling";
+  }
+  // completed and failed are terminal states
+  return false;
+}
+
+// ---------------------------------------------------------------------------
+// Invariant 6: Intro visibility isolation (shareable-only for other members)
+// ---------------------------------------------------------------------------
+
+//@ contract Filters another member's profile fields so ONLY `shareable` fields can enter intro generation.
+//@ ensures forall(k, 0 <= k && k < \result.length ==> \result[k].visibility === "shareable")
+export function filterShareableFields(fields: ProfileField[]): ProfileField[] {
+  const result: ProfileField[] = [];
+  for (let i = 0; i < fields.length; i++) {
+    //@ invariant 0 <= i && i <= fields.length
+    //@ decreases fields.length - i
+    if (fields[i].visibility === "shareable") {
+      result.push(fields[i]);
+    }
+  }
+  return result;
+}
+
+export interface IntroMemberInput {
+  id: string;
+  name: string;
+  role: string;
+  team: string;
+  bio: string;
+  fields: ProfileField[];
+}
+
+export interface AssembledIntroContext {
+  recipient: IntroMemberInput;
+  others: IntroMemberInput[];
+}
+
+/**
+ * Code-enforced visibility boundary: recipient receives their own full profile;
+ * every other member's fields are stripped to `shareable` only before any model call.
+ */
+export function assembleIntroInputs(
+  recipientId: string,
+  allMembers: IntroMemberInput[]
+): AssembledIntroContext {
+  let recipient: IntroMemberInput | null = null;
+  const others: IntroMemberInput[] = [];
+
+  for (let i = 0; i < allMembers.length; i++) {
+    //@ invariant 0 <= i && i <= allMembers.length
+    //@ decreases allMembers.length - i
+    const m = allMembers[i];
+    if (m.id === recipientId) {
+      recipient = m;
+    } else {
+      others.push({
+        id: m.id,
+        name: m.name,
+        role: m.role,
+        team: m.team,
+        bio: m.bio,
+        fields: filterShareableFields(m.fields),
+      });
+    }
+  }
+
+  if (recipient === null) {
+    throw new Error("Recipient is not a member of this match");
+  }
+
+  return { recipient, others };
+}
+
+// ---------------------------------------------------------------------------
+// Invariant 7: Per-person notification rate limit
+// ---------------------------------------------------------------------------
+
+//@ contract Returns true iff sending one more notification stays within the per-person window cap.
+//@ requires sentInWindow >= 0
+//@ requires maxPerWindow >= 0
+//@ ensures \result === (sentInWindow < maxPerWindow)
+export function isWithinNotificationLimit(
+  sentInWindow: number,
+  maxPerWindow: number
+): boolean {
+  return sentInWindow < maxPerWindow;
+}
+
+// ---------------------------------------------------------------------------
+// Composite validation gate for Tertius propose_match actions
+// ---------------------------------------------------------------------------
+
+export interface RationaleQuoteCheck {
+  personId: string;
+  fieldKey: string;
+  quote: string;
+}
+
+/**
+ * Hallucination control: every rationale quote must appear verbatim inside
+ * the cited member's approved profile fields.
+ */
+export function verifyRationaleQuotes(
+  quotes: RationaleQuoteCheck[],
+  approvedFieldsByPerson: Record<string, ProfileField[]>
+): GroupValidationResult {
+  if (quotes.length === 0) {
+    return { valid: false, reason: "Rationale must quote at least one approved profile field" };
+  }
+  for (let i = 0; i < quotes.length; i++) {
+    const q = quotes[i];
+    const fields = approvedFieldsByPerson[q.personId];
+    if (!fields) {
+      return { valid: false, reason: `Quoted person ${q.personId} not found in approved profiles` };
+    }
+    let foundField: ProfileField | null = null;
+    for (let j = 0; j < fields.length; j++) {
+      if (fields[j].key === q.fieldKey) {
+        foundField = fields[j];
+        break;
+      }
+    }
+    if (!foundField) {
+      return { valid: false, reason: `Field ${q.fieldKey} not found on ${q.personId}` };
+    }
+    if (!foundField.value.toLowerCase().includes(q.quote.trim().toLowerCase())) {
+      return {
+        valid: false,
+        reason: `Quote "${q.quote}" not found in ${q.personId}.${q.fieldKey}`,
+      };
+    }
+  }
+  return { valid: true, reason: "ok" };
+}

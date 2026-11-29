@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+:root {
+  --bg-deep: #0c0618;
+  --neon-pink: #ff2e97;
+  --neon-cyan: #22d3ee;
+  --neon-violet: #a855f7;
+}
+
+.chrome-title {
+  background: linear-gradient(180deg, #ffffff 0%, #f0abfc 45%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.14em;
+}
+
+.vapor-card {
+  background: rgba(18, 10, 34, 0.84);
+  border: 1px solid rgba(232, 121, 249, 0.25);
+  box-shadow: 0 0 28px rgba(168, 85, 247, 0.12);
+  backdrop-filter: blur(12px);
+}
+
+.vapor-grid-fallback {
+  background-color: #0c0618;
+  background-image:
+    radial-gradient(circle at 50% 25%, rgba(255, 46, 151, 0.22), transparent 55%),
+    linear-gradient(rgba(34, 211, 238, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+}
+
+.scanlines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events: none;
+}

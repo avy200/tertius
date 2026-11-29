@@ -1,0 +1,75 @@
+import { NextResponse } from "next/server";
+import { getDb, schema } from "@/db";
+import { desc, eq } from "drizzle-orm";
+import { getSessionPersonId } from "@/lib/auth";
+import { formatSlot } from "@/lib/time";
+
+export async function GET(req: Request) {
+  const personId = await getSessionPersonId(req);
+  if (!personId) {
+    return NextResponse.json({ authenticated: false }, { status: 401 });
+  }
+
+  const db = getDb();
+  const [personRows, profileRows, rules, exceptions, allProposals, allMatches, allBookings, myIntros, allCafes] =
+    await Promise.all([
+      db.select().from(schema.persons).where(eq(schema.persons.id, personId)).limit(1),
+      db.select().from(schema.profiles).where(eq(schema.profiles.personId, personId)).orderBy(desc(schema.profiles.version)).limit(1),
+      db.select().from(schema.availabilityRules).where(eq(schema.availabilityRules.personId, personId)),
+      db.select().from(schema.availabilityExceptions).where(eq(schema.availabilityExceptions.personId, personId)),
+      db.select().from(schema.proposals).where(eq(schema.proposals.status, "active")),
+      db.select().from(schema.matches).orderBy(desc(schema.matches.createdAt)).limit(30),
+      db.select().from(schema.bookings).where(eq(schema.bookings.personId, personId)).orderBy(desc(schema.bookings.slotUtc)).limit(10),
+      db.select().from(schema.intros).where(eq(schema.intros.recipientId, personId)),
+      db.select().from(schema.cafes).where(eq(schema.cafes.active, true)),
+    ]);
+
+  const person = personRows[0];
+  if (!person) {
+    return NextResponse.json({ authenticated: false }, { status: 401 });
+  }
+
+  // Active proposal (NEVER reveal other members' names!)
+  const myProposal = allProposals.find((p) => Object.keys(p.responses).includes(personId)) ?? null;
+  const activeProposal = myProposal
+    ? {
+        id: myProposal.id,
+        matchId: myProposal.matchId,
+        slotUtc: myProposal.slotOptionsUtc[myProposal.currentSlotIndex],
+        slotLabel: formatSlot(Date.parse(myProposal.slotOptionsUtc[myProposal.currentSlotIndex])).labelNy,
+        myDecision: myProposal.responses[personId]?.decision ?? "pending",
+        otherTimeCount: myProposal.responses[personId]?.otherTimeCount ?? 0,
+        expiresAt: myProposal.expiresAt.toISOString(),
+      }
+    : null;
+
+  // Confirmed / completed matches for this person
+  const myMatches = allMatches
+    .filter((m) => m.members.includes(personId) && (m.status === "confirmed" || m.status === "completed"))
+    .map((m) => {
+      const booking = allBookings.find((b) => b.matchId === m.id);
+      const intro = myIntros.find((i) => i.matchId === m.id);
+      const cafe = allCafes.find((c) => c.id === m.cafeId) ?? null;
+      return {
+        id: m.id,
+        status: m.status,
+        trioOrigin: m.trioOrigin,
+        slotUtc: booking?.slotUtc.toISOString() ?? null,
+        slotLabel: booking ? formatSlot(booking.slotUtc.getTime()).labelNy : null,
+        cafe,
+        menuOrder: m.menuOrder,
+        introBody: intro?.body ?? null,
+      };
+    });
+
+  return NextResponse.json({
+    authenticated: true,
+    person,
+    profile: profileRows[0] ?? null,
+    availabilityRules: rules,
+    availabilityExceptions: exceptions,
+    activeProposal,
+    matches: myMatches,
+    cafes: allCafes,
+  });
+}

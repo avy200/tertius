@@ -29,3 +29,5 @@ mindprints/*/material/canon/**/source/clean/.stats.json
 # OS & editor
 .DS_Store
 *.log
+*.tsbuildinfo
+
