@@ -1,0 +1,981 @@
+# Atomic claim records — gathering-and-ritual/02-interaction-ritual-chains-collins
+# Source: Randall Collins, Interaction Ritual Chains (Princeton University Press, 2004).
+# Locators: exact `<chapter-filename>:L<line>` in
+#   mindprints/tertius/material/canon/gathering-and-ritual/02-interaction-ritual-chains-collins/source/clean/chapters/
+# All records: verification unreviewed_extraction, standing proposed (pending Gate G2).
+# Read depth: Preface (08) and all 9 body chapters (11–15, 17–20) read completely via 7 read-only evidence extractors;
+#   21-notes.md, 22-references.md, 23-index.md not read (inline endnote text not inspected).
+# Transfer marks:
+#   [event->chat: clean|contested|does-not-transfer] — whether crowd/macro/event IR mechanics transfer to 1:1/trio coffee chats.
+#   [secondhand] (secondhand: true) — relies on a third-party study/dataset relayed by Collins and not inspected here.
+#   [vintage] (vintage: true) — depends on 2004-era media/tech conditions (pre-smartphone, pre-video-call-norm, pre-social-media).
+# All `quote:` fields are script-verified verbatim substrings of the exact cited `<chapter-filename>:L<line>`.
+
+version: "0.1"
+track: gathering-and-ritual
+source_default: "Interaction Ritual Chains — Randall Collins (2004)"
+temporal: "2004 academic monograph (static microsociological theory; 2004-era media observations marked [vintage])"
+claims:
+
+  # --- Q1: IR Ingredients, Processes, and Outcomes ---
+
+  - claim_id: CLM-COLLINS-001
+    statement: "IR theory takes the momentary situation—not the isolated individual—as its analytical unit; individuals are precipitates of past IR chains and ingredients of new emergent situations."
+    knowledge_kind: domain
+    source: collins-interaction-ritual-chains
+    locator: "11-chapter-1.md:L23"
+    quote: "The individual is the precipitate of past interactional situations and an ingredient of each new situation. An ingredient, not the determinant, because a situation is an emergent property."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Foundational theoretical premise; [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-002]
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing, C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-002
+    statement: "An interaction ritual is defined as a mechanism of mutually focused emotion and attention producing a momentarily shared reality, which generates solidarity and group membership symbols."
+    knowledge_kind: domain
+    source: collins-interaction-ritual-chains
+    locator: "11-chapter-1.md:L35"
+    quote: "ritual is a mechanism of mutually focused emotion and attention producing a momentarily shared reality, which thereby generates solidarity and symbols of group membership."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Core theoretical definition spanning dyads to crowds; [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-003, CLM-COLLINS-004]
+    consumers: [C2-whole-room-shortlist, C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-003
+    statement: "The four initiating ingredients of an IR are (1) bodily co-presence of two or more people, (2) boundaries to outsiders, (3) mutual focus of attention communicated between participants, and (4) a shared mood; mutual focus and shared mood reciprocally amplify each other into collective effervescence."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L29"
+    quote: "Most importantly, number 3, the mutual focus of attention, and number 4, the common mood, reinforce each other. As the persons become more tightly focused on their common activity, more aware of what each other is doing and feeling, and more aware of each other’s awareness, they experience their shared emotion more intensely, as it comes to dominate their awareness."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Core causal model (Figure 2.1 omitted as [image: img] in clean text); scales to dyads and small groups (11-chapter-1.md:L187); [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-002, CLM-COLLINS-004, CLM-COLLINS-005]
+    consumers: [C2-whole-room-shortlist, C4-rescue-and-recomposition, C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-004
+    statement: "Successful IRs produce four main outcomes: (1) group solidarity/membership feelings, (2) individual emotional energy (EE), (3) group symbols ('sacred objects'), and (4) feelings of morality and righteous outrage against transgressors."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L39"
+    quote: "4. feelings of morality: the sense of rightness in adhering to the group, respecting its symbols, and defending both against transgressors. Along with this goes the sense of moral evil or impropriety in violating the group’s solidarity and its symbolic representations."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Outcomes 1–4 listed at 12-chapter-2.md:L33-L39; outcome 4 (righteous outrage) is strongest in tight/formal groups and softens to amusement/embarrassment in cosmopolitan networks (13-chapter-3.md:L105); [event->chat: contested]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-003, CLM-COLLINS-009, CLM-COLLINS-035]
+    consumers: [C2-whole-room-shortlist, C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-005
+    statement: "Maintaining a single focus of attention is the decisive bottleneck ('the eye of the needle') through which an interaction ritual produces its effects, and it must be actively upheld against rival definitions and breakdowns."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "11-chapter-1.md:L123"
+    quote: "And this definition needs to be upheld by active efforts, and defended against breakdowns and rival definitions. It is above all the single focus of attention that is the eye of the needle through which the power and the glory of interaction ritual must pass."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Applies directly to focused conversations and small tables; [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-003, CLM-COLLINS-029]
+    consumers: [C4-rescue-and-recomposition, C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-006
+    statement: "Collins distinguishes 'natural rituals' (which build mutual focus and entrainment without stereotyped procedures) from 'formal rituals' (initiated by recognized ceremonial apparatus); both share the same core mechanism, though formal rituals create sharper categorical boundaries."
+    knowledge_kind: domain
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L49"
+    quote: "We may refer to those interactions as “natural rituals” that build up mutual focus and emotional entrainment without formally stereotyped procedures; and to those that are initiated by a commonly recognized apparatus of ceremonial procedures as “formal rituals.”"
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "1:1 and trio coffee chats are natural/informal rituals; [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-007, CLM-COLLINS-021]
+    consumers: [C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-007
+    statement: "IR theory scales explicitly to small encounters—dyads stopping to talk, acquaintances nodding, and small groups eating and drinking around a table—and ritual ingredients are variables, so rituals can fail or succeed at different intensities."
+    knowledge_kind: domain
+    source: collins-interaction-ritual-chains
+    locator: "11-chapter-1.md:L187"
+    quote: "Through Goffman’s eyes, we can see that these gatherings can also be quite small scale: a couple of acquantainces stopping to talk, or merely nodding in passing, or even strangers avoiding each other’s glance on the street; or, at the intermediate level, a small group eating and drinking around a table."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Explicitly covers dyads and small tables (source typo 'acquantainces' preserved verbatim); [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-006, CLM-COLLINS-027]
+    consumers: [C2-whole-room-shortlist, C4-rescue-and-recomposition, C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-008
+    statement: "In a dyadic solidarity encounter, neither partner can free-ride: both gain solidarity payoffs only if both contribute to sustaining mutual focus and emotional buildup to equal lengths."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "14-chapter-4.md:L55"
+    quote: "Both A and B get solidarity payoffs only if both contribute to maintaining a mutual focus of attention and allow themselves to be drawn into the common emotional buildup; and the higher levels of payoff depend upon each sustaining the focus to equal lengths."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Game-theoretic formulation of dyadic IR (Figure 4.2 omitted as [image: img]); [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-003, CLM-COLLINS-028]
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing, C5-consigliere-introduction]
+
+  # --- Q2: Emotional Energy (EE) ---
+
+  - claim_id: CLM-COLLINS-009
+    statement: "Emotional energy (EE) is a long-term emotional outcome on a continuum from high confidence, enthusiasm, and initiative, through bland normalcy, down to depression, lack of initiative, and negative self-feelings."
+    knowledge_kind: domain
+    source: collins-interaction-ritual-chains
+    locator: "13-chapter-3.md:L47"
+    quote: "I refer to these long-term outcomes as “emotional energy” (EE). It is a continuum, ranging from a high end of confidence, enthusiasm, good self-feelings; down through a middle range of bland normalcy; and to a low end of depression, lack of initiative, and negative self-feelings."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Core construct of the book; Collins defends it against tautology by separating situational attunement from post-ritual EE (13-chapter-3.md:L205-L209); [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-010, CLM-COLLINS-011, CLM-COLLINS-047]
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-010
+    statement: "An IR operates as an emotion transformer: transient initiating emotions of any kind (even sadness or anger) are intensified through collective effervescence and converted into durable solidarity and EE."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "08-preface.md:L13"
+    quote: "An interaction ritual is an emotion transformer, taking some emotions as ingredients, and turning them into other emotions as outcomes. Short-term situational emotions carry across situations, in the form of emotional energy, with its hidden resonance of group membership, setting up chains of interaction rituals over time."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Theoretical mechanism; supported secondhand by Braithwaite's restorative justice (13-chapter-3.md:L63); [event->chat: contested]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-009, CLM-COLLINS-035]
+    consumers: [C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-011
+    statement: "Low EE manifests as lack of solidarity, feeling drained or depressed by a group, wanting to avoid it, and feeling alienated from its symbols; weak or failed rituals actively lower participants' EE."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "13-chapter-3.md:L49"
+    quote: "Low emotional energy is a lack of Durkheimian solidarity. One is not attracted to the group; one is drained or depressed by it; one wants to avoid it. One does not have a good self in the group. And one is not attached to the group’s purposes and symbols, but alienated from them."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Diagnostic model of social drain and withdrawal; [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-009, CLM-COLLINS-028, CLM-COLLINS-030]
+    consumers: [C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-012
+    statement: "EE is not a uniform global personality trait; it is specific to particular networks, groups, and kinds of situations (e.g., confident in professional gatherings, not in another domain)."
+    knowledge_kind: domain
+    source: collins-interaction-ritual-chains
+    locator: "13-chapter-3.md:L115"
+    quote: "Furthermore, these emotional energies tend to be specific to particular networks and groups, or to particular kinds of them: some persons feel full of confidence and initiative in a gathering of professional acquaintances, but not in a sexual situation; some feel confidence in a business negotiation, but not a political one"
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Important nuance against treating a person's energy as fixed; [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-009, CLM-COLLINS-023]
+    consumers: [C1-profile-interview, C2-whole-room-shortlist, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-013
+    statement: "Human behavior across encounters operates less by conscious cost-benefit calculation than by 'emotional energy tropism': people gravitate automatically toward situations exerting the strongest EE pull."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "14-chapter-4.md:L291"
+    quote: "Where I have used the term “choice” or “decision” in the preceding descriptions, it should in most instances be taken as metaphorical. Human behavior may be characterized as emotional energy tropism. Social sources of EE directly energize behavior; the strongest energizing situation exerts the strongest pull."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Theoretical model replacing conscious utility maximization; Collins concedes EE is at best ordinal with zones of indeterminacy (14-chapter-4.md:L275); [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-017, CLM-COLLINS-049]
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-014
+    statement: "Even successful IRs end in the short run due to physiological emotional satiation (diminishing marginal utility of arousal), and EE decays over time unless recharged—though Collins explicitly admits the decay rate is unmeasured and only guesses a half-life of hours to a few days."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "14-chapter-4.md:L69"
+    quote: "The time-decay of EE has not been measured; a reasonable approximation may be that it has a “half-life” between a few hours and a few days, although it may well be modified by experience in further IRs within that period."
+    canon_relation: Author-Contested
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Author explicitly flags decay rate as unmeasured (see also 13-chapter-3.md:L263); [event->chat: clean]"
+    standing: proposed
+    confidence: low
+    relations: [CLM-COLLINS-009, CLM-COLLINS-047]
+    consumers: [C3-match-decide-and-timing, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-015
+    statement: "Collins qualifies his IR model by conceding that EE is not solely determined by rituals: physiological conditions can influence low EE (depression), bodily inputs (alcohol, drugs) can briefly boost high EE, and work offers non-EE psychic benefits such as exercising a skill."
+    knowledge_kind: domain
+    source: collins-interaction-ritual-chains
+    locator: "14-chapter-4.md:L69"
+    quote: "EE is not solely determined by IRs; we should not rule out the possibility that low EE (depression) is influenced by physiological conditions; similarly high EE can be pumped up at least briefly by alcohol, drugs, and other bodily inputs."
+    canon_relation: Author-Contested
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Explicit boundary on IR determinism (see also 14-chapter-4.md:L167, 08-preface.md:L41); [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-009, CLM-COLLINS-014]
+    consumers: [C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-016
+    statement: "Collins relays Mazur and Lamb (1980) and Kemper (1991) showing that dominating an interaction has continuing effects on hormone levels (especially testosterone) as a tentative physiological substrate for medium-run EE, while noting absolute vs. relative effects remain unclear."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "13-chapter-3.md:L251"
+    quote: "Mazur and Lamb (1980; see also Kemper 1991) have shown that the experience of dominating an interaction has continuing effects upon hormone levels (especially testosterone). These hormones may provide a physiological substrate for medium-run flows of EE across situations."
+    canon_relation: Author-Explicit
+    evidence_mode: Empirical-study-relayed
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: "Relayed secondhand study; Collins marks the physiological substrate link as tentative ('may provide'); [event->chat: contested]"
+    standing: proposed
+    confidence: low
+    relations: [CLM-COLLINS-009, CLM-COLLINS-047]
+    consumers: [C2-whole-room-shortlist]
+
+  # --- Q3: Status, Power, and Interaction Markets ---
+
+  - claim_id: CLM-COLLINS-017
+    statement: "Partner selection and ritual intensity operate as an interaction market: who interacts with whom depends on encounter opportunities and how each person's stock of EE and membership symbols (cultural capital) meshes with the other's."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "14-chapter-4.md:L7"
+    quote: "Who each person will interact with and at what degree of ritual intensity depends on who he or she has the opportunity to encounter and what they have to offer each other that would attract them into carrying out an interaction ritual."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Core interaction-market model; Collins caveats that IR markets are imperfect local barter markets with ecological/social barriers and no clearing equilibrium (14-chapter-4.md:L121); [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-018, CLM-COLLINS-019, CLM-COLLINS-020]
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+
+  - claim_id: CLM-COLLINS-018
+    statement: "Interaction markets combine homophilous matching on membership symbols (similar cultural capital) with asymmetric complementarity on EE (high-EE leaders paired with moderate/low-EE followers)."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "14-chapter-4.md:L113"
+    quote: "In sum, the circulation of symbols takes place generally by matching up similar symbols among persons who are already primed to give them similar membership significance. EE also circulates and is reproduced, but via a pattern of complementarity rather than in direct matchups among persons of identical EE."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Key matching-mechanics proposition; [event->chat: contested]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-017, CLM-COLLINS-019, CLM-COLLINS-020]
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+
+  - claim_id: CLM-COLLINS-019
+    statement: "Two high-EE persons do not necessarily get along well because each is accustomed to occupying the limited center of attention and controlling the ritual; conversely, symbol-rich and EE-rich actors bore easily with unequal partners and move on."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "14-chapter-4.md:L103"
+    quote: "Two high-EE persons do not necessarily get along with each other well. Each is used to being in the center of attention, taking the initiative, dominating the conversation, controlling the ritual."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Paired with 14-chapter-4.md:L83 (unequals in symbolic possessions exchange little and move on); [event->chat: contested]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-018, CLM-COLLINS-029]
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing, C4-rescue-and-recomposition]
+
+  - claim_id: CLM-COLLINS-020
+    statement: "Collins separates micro-level 'power rituals' (order-giving vs. order-taking, which alienate subordinates and yield backstage cynicism) from 'status rituals' (inclusion vs. exclusion, centrality vs. periphery); power rituals generate less EE for dominators than status centrality while imposing steep EE losses on subordinates."
+    knowledge_kind: domain
+    source: collins-interaction-ritual-chains
+    locator: "13-chapter-3.md:L79"
+    quote: "Considered analytically, power rituals appear to be less effective than status rituals in generating large amounts of EE for dominant individuals; for subordinates, on the other hand, power rituals have serious emotional consequences."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Explicitly labeled a hypothesis at 13-chapter-3.md:L109; [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-021, CLM-COLLINS-022]
+    consumers: [C2-whole-room-shortlist, C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-021
+    statement: "Formal rituals generate broad categorical identities (clear insider/outsider rank), whereas informal rituals generate localized personal reputations; horizontal egalitarian encounters neutralize vertical power effects."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "18-chapter-7.md:L93"
+    quote: "formal rituals generate categorical identities; informal rituals generate merely personal reputations"
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Paired with 20-chapter-9.md:L35 (egalitarian encounters neutralize vertical power); [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-006, CLM-COLLINS-020, CLM-COLLINS-022]
+    consumers: [C2-whole-room-shortlist, C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-022
+    statement: "Collins distinguishes D-power (micro-situational deference/order-giving power) from E-power (trans-situational efficacy to make results happen) and relays Marcia Marx (1993) on administrative 'shadow hierarchies'; he explicitly flags as an untested hypothesis that concentrated E-power creates less identity resentment than unequal D-power."
+    knowledge_kind: domain
+    source: collins-interaction-ritual-chains
+    locator: "18-chapter-7.md:L145"
+    quote: "Concentration of E-power may well have no such effects: this is a hypothesis, awaiting empirical evidence. It is congruent with the historical trend of the late twentieth century: the disappearance of D-power, reinforced by lack of class-categorical identities, gives a superficial sense of egalitarianism."
+    canon_relation: Author-Contested
+    evidence_mode: Empirical-study-relayed
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: "Marcia Marx (1993) relayed secondhand at L155; E-power/D-power effect explicitly marked untested hypothesis; [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-020, CLM-COLLINS-021]
+    consumers: [C2-whole-room-shortlist, C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-023
+    statement: "Situational introversion is an interaction-market effect rather than a fixed trait: people appear shy or withdrawn when their stock of symbols and EE does not match those present, and become outgoing when it does."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "20-chapter-9.md:L73"
+    quote: "They give the impression of being shy, diffident, or withdrawn when they are in situations where their stock of symbols and their EE loadings do not match up well with those of other persons present. In other situations, where they do match up well, they become outgoing, spontaneous, full participants."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "One of seven introversion types in Ch. 9; theoretical/essayistic; [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-012, CLM-COLLINS-017]
+    consumers: [C1-profile-interview, C2-whole-room-shortlist, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-024
+    statement: "IR chains create a cumulative-advantage loop: actors who dominate or sit at the center of rituals gain EE (and an 'EE-halo'), which lets them convene and dominate future rituals, while peripheral/excluded actors lose EE and lack energy to form rival circles."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "13-chapter-3.md:L191"
+    quote: "IR chains often have a circular, self-perpetuating form. Persons who dominate rituals gain EE, which they can use to dominate future IRs. Persons who are at the center of attention gain EE, which they can use to convene and energize still further gatherings, thereby making themselves yet again the center of attention."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Paired with marginal dispersion at 14-chapter-4.md:L105 and Homans (1950) relayed at 20-chapter-9.md:L69; [event->chat: contested]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-019, CLM-COLLINS-020]
+    consumers: [C2-whole-room-shortlist, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-025
+    statement: "Economic and credential resources do not form a single homogeneous hierarchy; relaying Zelizer (1994), Collins argues currencies operate inside restricted circuits of exchange, and in work networks entrée requires particularized local knowledge (who did what, who is connected to whom) alongside generalized cultural capital."
+    knowledge_kind: domain
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L661"
+    quote: "Entrée into and success within a particular occupational network is not only a matter of having the generalized cultural capital of that group—that which is known widely among persons who may not be acquainted with each other—but also of having particular knowledge of who did what, who has what track record, who has been connected to whom"
+    canon_relation: Author-Explicit
+    evidence_mode: Empirical-study-relayed
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: "Zelizer (1994) relayed secondhand at 18-chapter-7.md:L13; generalized vs. particularized cultural capital at 12-chapter-2.md:L661; [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-017, CLM-COLLINS-037]
+    consumers: [C1-profile-interview, C2-whole-room-shortlist]
+
+  - claim_id: CLM-COLLINS-026
+    statement: "Relaying David Gibson (1999, 2001) on corporate management meetings, Collins highlights how structural turn-taking constraints on getting into a limited attention space determine how influence is situationally enacted even inside formal organizations."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L545"
+    quote: "As Gibson emphasizes (2001), the structural constraints on getting the floor—getting into a temporally limited attention space—are a major determinant on how influence is situationally enacted, even in formal organizations."
+    canon_relation: Author-Explicit
+    evidence_mode: Empirical-study-relayed
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: "Relayed secondhand study of multi-person corporate meetings; [event->chat: contested]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-027, CLM-COLLINS-029]
+    consumers: [C4-rescue-and-recomposition]
+
+  # --- Q4: Conversational Rhythm, Entrainment, and Flat/Failed Rituals ---
+
+  - claim_id: CLM-COLLINS-027
+    statement: "In successful English-language conversation, turn-taking exhibits split-second rhythmic entrainment—gaps or slight overlaps under ~0.1 second (relaying Sacks, Schegloff, and Jefferson 1974)—whereas a 1.0-second gap spans roughly five conscious 0.2-second beats and feels like a deafening silence."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L281"
+    quote: "Humans can perceive what happens in units down to about 0.2 seconds; below that they blur together and are unconscious. That means that a gap of 1.0 seconds is actually about 5 beats of consciousness, bam-bam-bam-bam-bam. If there is a gap in a conversation of 1.0 second, it tends to feel like a deafening silence;"
+    canon_relation: Author-Explicit
+    evidence_mode: Empirical-study-relayed
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: "Relays Sacks/Schegloff/Jefferson (1974) at L207; Collins explicitly caveats at L539 that 'no gap, no overlap' is based on US/UK English recordings and may be culturally variable; [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-028, CLM-COLLINS-029, CLM-COLLINS-033]
+    consumers: [C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-028
+    statement: "Failed rituals produce flat affect, boredom, constraint, interaction fatigue, and a desire to escape; forced rituals (overly self-conscious focus and entrainment, such as obligated hosting or job-talk visits) actively drain EE and create aversion to similar future encounters."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L65"
+    quote: "Forced rituals are energy draining, not EE creating, and the experience of going through many forced rituals will tend to make individuals averse to those kinds of ritual situations, even creating what appear to be anti-sociable personalities. But forced rituals differ from successful IRs precisely by having an unnatural, overly self-conscious, mutual focus and emotional entrainment."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Core diagnostic of forced sociability and failed rituals (see also L57); [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-011, CLM-COLLINS-029, CLM-COLLINS-030]
+    consumers: [C3-match-decide-and-timing, C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-029
+    statement: "Dyadic conversational solidarity breaks down in two opposite ways: evaporation of focus (awkward 1.0–1.5s pauses when neither wants to talk) or contested focus (prolonged overlapping speech disputing who holds the floor)."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L323"
+    quote: "Ritual solidarity breaks down when no one wants to talk; the focus of attention evaporates into thin air. It also breaks down when the participants want to maintain a focus of attention, but they dispute who is going to be in the focus"
+    canon_relation: Author-Explicit
+    evidence_mode: Empirical-study-relayed
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: "Draws secondhand on Heritage (1984) and Schegloff (1992) transcripts; [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-005, CLM-COLLINS-027, CLM-COLLINS-030]
+    consumers: [C4-rescue-and-recomposition, C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-030
+    statement: "Dominant 'energy drainers' lower another person's EE by breaking micro-rhythm—refusing to respond to conversational signals—and relaying Scheff & Retzinger (1991), broken attunement produces shame, which if bypassed converts into anger and recurring failed encounters."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "13-chapter-3.md:L131"
+    quote: "Some persons act as energy drainers, bringing other persons down while dominating the situation. Consider the micro-mechanisms of an interaction ritual: the common focus of attention, the rhythmic coordination that intensifies emotions. Persons who control the situation can frustrate this process. They can break the micro-rhythm, by not responding to the signals the other person is putting out"
+    canon_relation: Author-Explicit
+    evidence_mode: Empirical-study-relayed
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: "Combines Collins's energy-drainer proposition with Scheff & Retzinger (1991) at L57-L59 (which Collins caveats at L187 as a marital-counseling sample); [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-011, CLM-COLLINS-028, CLM-COLLINS-048]
+    consumers: [C2-whole-room-shortlist, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-031
+    statement: "Relaying Erickson & Schultz (1982) on counselor-student dyads and Gregory (1993, 1994) on acoustic voice-frequency convergence below 0.5 kHz, Collins argues that rhythmic synchronization operates below conscious awareness: participants take sync for granted and consciously notice only breakdowns."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "13-chapter-3.md:L147"
+    quote: "In follow-up interviews where the subjects were shown tapes of themselves and asked to describe what was going on, they tended to comment on the “uncomfortable moments” where the rhythmic coordination broke down, but not on the moments when their rhythms were in sync. It appears that the participants took solidarity for granted, and only noted its absence."
+    canon_relation: Author-Explicit
+    evidence_mode: Empirical-study-relayed
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: "Relayed secondhand micro-observational studies (also Gregory at 12-chapter-2.md:L605, 13-chapter-3.md:L243); Collins admits links across timescales remain uninvestigated (13-chapter-3.md:L245); [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-027, CLM-COLLINS-047]
+    consumers: [C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-032
+    statement: "Relaying Kendon (1980), Condon & Sander (1974), and Hatfield et al. (1994), Collins notes synchronized micro-gestures occur in ~21 milliseconds—faster than conscious 0.4–0.5s reaction time—indicating unconscious rhythmic anticipation, while admitting evidence is thin on when contagion happens more, less, or not at all."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L609"
+    quote: "Synchronized gestures occur within time segments as rapid as 21 milliseconds (0.02 seconds), but humans are capable of overtly reacting to a stimulus only in 0.4 or 0.5 seconds, with some athletes capable of responding in 0.250 ms. (Kendon 1980; Hatfield et al. 1994, 38)."
+    canon_relation: Author-Explicit
+    evidence_mode: Empirical-study-relayed
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: "Relayed secondhand studies (source typo '0.250 ms.' preserved verbatim); caveat on conditional triggers at L603; [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-031, CLM-COLLINS-048]
+    consumers: [C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-033
+    statement: "In sociable conversation, verbal content is often selected instrumentally to keep up the shared rhythmic flow rather than for its propositional importance; conversely, technical experts can entrain deeply around a shared physical object or problem rather than small talk."
+    knowledge_kind: heuristic
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L615"
+    quote: "If the key process is to keep up the conversational flow, then what one says is chosen in order to keep up one’s expected participation, not because one necessarily believes it, thinks it important, or has anything worthwhile to say."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Paired with technical-expert object-focused entrainment at 20-chapter-9.md:L65 and wordless pipe focus at 19-chapter-8.md:L63; [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-027, CLM-COLLINS-038]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-034
+    statement: "Meeting for coffee or a drink functions as an informal ingestion ritual that frames a colleague encounter as backstage with role distance, loosening the rigid commitments of formal office bargaining."
+    knowledge_kind: heuristic
+    source: collins-interaction-ritual-chains
+    locator: "19-chapter-8.md:L75"
+    quote: "Even today, when one wants to talk with a professional colleague, not in a formal way but in a setting that is defined as backstage, one suggests “meeting for coffee” or, with a connotation of even greater role distance, “meeting for a drink.”"
+    canon_relation: Author-Explicit
+    evidence_mode: Author-observation
+    verification: unreviewed_extraction
+    scope: "Directly describes 1:1 colleague coffee chats; [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-006, CLM-COLLINS-021]
+    consumers: [C3-match-decide-and-timing, C5-consigliere-introduction]
+
+  # --- Q5: Membership, Symbols, Sacred Objects, and IR Chains ---
+
+  - claim_id: CLM-COLLINS-035
+    statement: "Ephemeral collective effervescence is prolonged across time by being stored in symbols ('sacred objects')—words, topics, phrases, icons, or persons—that reinvoke the group's solidarity in later encounters."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L637"
+    quote: "High levels of emotional entrainment—collective effervescence—are ephemeral. How long will the solidarity and the emotional mood last? This depends on the transformation of short-term emotions into longterm emotions, which is to say, the extent to which they are stored in symbols that reinvoke them."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Core mechanism connecting isolated encounters into chains; [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-004, CLM-COLLINS-036, CLM-COLLINS-037]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-036
+    statement: "Symbols circulate in three orders: first-order creation in face-to-face IRs, second-order recirculation through conversational networks (or mass media), and third-order internalization as solitary thought; all three ultimately depend on periodic renewal in first-order encounters or their emotional charge fades."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "08-preface.md:L11"
+    quote: "Rituals create symbols in first-order, face-to-face interaction, which constitutes the starting point in an array of further second- and third-order circuits in which symbols can be recirculated. Once infused with situational emotion, symbols can be circulated through networks of conversation, and internalized as thinking within the individual circuits of the mind."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Collins admits third-order circulation is largely unattainable with current research methods (12-chapter-2.md:L745); [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-035, CLM-COLLINS-040]
+    consumers: [C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-037
+    statement: "Shared membership symbols lower the barrier to mutual focus in a new encounter by giving participants ready conversational content; mismatched symbols yield low-intensity, low-EE rituals that motivate participants to exit."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "14-chapter-4.md:L75"
+    quote: "When several individuals value the same collective symbol, it is easy for them to evoke it in an interaction and achieve a high degree of focus around it. It provides a content to talk about or a focus for action."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Paired with mismatch exit at 14-chapter-4.md:L79; [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-017, CLM-COLLINS-018, CLM-COLLINS-025]
+    consumers: [C1-profile-interview, C2-whole-room-shortlist, C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-038
+    statement: "Highly entrained conversations can collectively mint brand-new membership symbols—new ideas, insights, buzzwords, or recirculable jokes—that participants carry into subsequent IRs."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "14-chapter-4.md:L93"
+    quote: "New symbols are also sometimes created collectively within a conversational interaction. This usually comes from a very successful IR, reaching a high level of mutual focus and emotional entrainment. Here the converation may generate new ideas and insights, or coin a new phrase and launch a buzzword, a witticism worth remembering, jokes worth recirculating."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Source typo 'converation' preserved verbatim; [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-035, CLM-COLLINS-037]
+    consumers: [C2-whole-room-shortlist, C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-039
+    statement: "Everyday greeting and departure rituals ('Hello, Bob') function as transition links that remember, resume, and project personal relationships across separate encounters; omitting them in an established relationship feels like a social snub that downgrades the tie."
+    knowledge_kind: heuristic
+    source: collins-interaction-ritual-chains
+    locator: "11-chapter-1.md:L95"
+    quote: "But if they are omitted when there is a personal relationship of friendly acquaintanceship, the feeling is a social snub; failure to greet someone one knows, or not to ceremonially mark their departure, conveys the sense that the personal relationship is being ignored or downgraded."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-observation
+    verification: unreviewed_extraction
+    scope: "Goffmanian micro-ritual observation; [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-035, CLM-COLLINS-044]
+    consumers: [C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-040
+    statement: "Socialization, belief, and network ties are not permanently fixed once formed: relaying Stark & Bainbridge (1985) and Bromley (1988) / Richardson (1978), Collins argues social ties drive ritual participation, which sustains belief, and both fade when encounters stop."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L725"
+    quote: "In mainstream churches as well, those who have the strongest adherence to its doctrines are those who have the most personal friends who are also members; social ties brings ritual participation, and this brings belief. And those without close ties in a cult or church tend to drop out, and their belief fades away."
+    canon_relation: Author-Explicit
+    evidence_mode: Empirical-study-relayed
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: "Relayed secondhand religious-commitment studies (source typo 'social ties brings' preserved verbatim); [event->chat: contested]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-036]
+    consumers: [C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-041
+    statement: "Even in print-saturated eras, Collins's own historical network study of philosophers (Collins 1998) finds that creative intellectual breakthroughs remain structured around face-to-face chains of intense personal contact (teachers, peer bull sessions, coffee houses)."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "15-chapter-5.md:L65"
+    quote: "Although modern intellectuals make their reputations as writers of texts, the social process that goes into making these individuals creative in this way is still structured around face-to-face interactions."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-empirical-study
+    verification: unreviewed_extraction
+    scope: "Summarizes Collins's own 1998 historical network study (The Sociology of Philosophies); [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-042, CLM-COLLINS-043]
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+
+  # --- Q6: Mediated / Remote Interaction ---
+
+  - claim_id: CLM-COLLINS-042
+    statement: "Collins explicitly concedes that his entire analysis of remote and mediated interaction (telephone, conference calls, TV, videoconferencing, email) is offered 'in lieu of systematic evidence' as provisional hypotheses."
+    knowledge_kind: domain
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L71"
+    quote: "In principle, these are empirical matters that can be studied experimentally: we could compare the amount of shared attention and emotion generated by these various interactional media, and their outcomes in level of solidarity, respect for symbolism, and individual EE. In lieu of systematic evidence, I suggest the following patterns."
+    canon_relation: Author-Contested
+    evidence_mode: Theory-proposition
+    vintage: true
+    verification: unreviewed_extraction
+    scope: "Explicit evidentiary caveat for all of Q6; 2004 pre-smartphone/Zoom era; [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-043, CLM-COLLINS-044, CLM-COLLINS-045]
+    consumers: [C3-match-decide-and-timing, C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-043
+    statement: "Collins predicts that remote hookups (conference calls, videoconferencing) remain weak substitutes for in-person sociable gatherings because they omit contagious bodily micro-details, and that small-scale natural rituals suffer more from remote mediation than large formal rituals backed by established symbols."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L113"
+    quote: "My prediction is that parties and visits will not go away; that remote hookups however vivid will always be considered weak substitutes for the solidarity of actual bodily presence (Turner 2002 reaches similar conclusions)."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    vintage: true
+    verification: unreviewed_extraction
+    scope: "Unverified 2004 prediction (see CLM-COLLINS-042; paired with L73 conference calls and L115 formal vs. natural scale); [event->chat: clean]"
+    standing: proposed
+    confidence: low
+    relations: [CLM-COLLINS-042, CLM-COLLINS-045]
+    consumers: [C3-match-decide-and-timing, C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-044
+    statement: "Collins hypothesizes that email lowers solidarity and degrades relationships because it lacks both face-to-face nonverbal presence and telephone vocal rhythm, and tends to drop ritual greetings and departing salutations."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L119"
+    quote: "My main hypothesis is to the contrary: the tendency to drop ceremonious forms in email—greetings, addressing the target by name, departing salutations—implies a lowering of solidarity. Email settles into bare utilitarian communication, degrading relations, precisely because it drops the ritual aspects."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    vintage: true
+    verification: unreviewed_extraction
+    scope: "Unverified 2004 hypothesis (see also 15-chapter-5.md:L235); [event->chat: clean]"
+    standing: proposed
+    confidence: low
+    relations: [CLM-COLLINS-039, CLM-COLLINS-042]
+    consumers: [C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-045
+    statement: "The underlying mechanism of bodily co-presence is mutual attunement of human nervous systems (with vocal rhythm and visual monitoring of other participants doing key work); if nervous systems could be directly entrained at a distance, Collins states the effects would match bodily presence."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L129"
+    quote: "The key is that human nervous systems become mutually attuned; the comparison of various distance media shows the importance of the vocal modality, and that visual focus operates above all through monitoring other audience participants. If nervous systems could become directly entrained at long distance, the effects would be the same as bodily presence."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    vintage: true
+    verification: unreviewed_extraction
+    scope: "Theoretical mechanism qualifying bodily co-presence; [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-003, CLM-COLLINS-042, CLM-COLLINS-043]
+    consumers: [C3-match-decide-and-timing]
+
+  # --- Q7: Empirical Status, Theory vs. Evidence, and Author Caveats ---
+
+  - claim_id: CLM-COLLINS-046
+    statement: "Collins discloses that his empirical support from ethnomethodology, sociolinguistics, and psychology relies on taking secondary findings out of their original theoretical contexts and reinterpreting them for IR theory."
+    knowledge_kind: domain
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L133"
+    quote: "These research schools have their own theoretical agendas, and thus for my purposes it has been necessary to take their findings out of the theoretical context in which they were presented, and reinterpret them in the light of how they fit or modify (or possibly reject) IR theory."
+    canon_relation: Author-Contested
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Methodological disclosure governing how to weight his relayed micro-interactional studies; [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-047, CLM-COLLINS-048]
+    consumers: [C2-whole-room-shortlist, C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-047
+    statement: "Collins acknowledges that EE is criticized as a hypothetical construct or tautology, argues it is an empirical variable distinct from in-ritual attunement, yet admits major measurement gaps: unlinked rhythmic timescales, unmeasured EE decay, and unclear hormone/facial correlates."
+    knowledge_kind: domain
+    source: collins-interaction-ritual-chains
+    locator: "13-chapter-3.md:L245"
+    quote: "The relationships among these different time-orders are yet to be investigated, as well as their connection with IR ingredients and outcomes."
+    canon_relation: Author-Contested
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Ch. 3 Appendix (L205, L209, L245, L263); [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-009, CLM-COLLINS-014, CLM-COLLINS-031]
+    consumers: [C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-048
+    statement: "Collins admits his micro-situational stratification claims rest on piecemeal ethnographies rather than systematic situational sampling across society, and that empirical conclusions on power concentration remain premature."
+    knowledge_kind: domain
+    source: collins-interaction-ritual-chains
+    locator: "18-chapter-7.md:L11"
+    quote: "Our trouble is that ethnographies are piecemeal; we have yet to survey situations widely through systematic sampling, so that it could be argued with confidence what is the general distribution of the experiences of everyday life across an entire society."
+    canon_relation: Author-Contested
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Reiterated at 18-chapter-7.md:L161; [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-022, CLM-COLLINS-046]
+    consumers: [C2-whole-room-shortlist]
+
+  - claim_id: CLM-COLLINS-049
+    statement: "Collins explicitly notes that his interaction-market model is only a micro-economics (macro-economics unstudied), that IR markets have ecological/social barriers and do not produce clearing equilibria, and that his inner-dialogue chapters are 'necessarily essayistic' due to lack of systematic introspection data."
+    knowledge_kind: domain
+    source: collins-interaction-ritual-chains
+    locator: "14-chapter-4.md:L121"
+    quote: "From an economic point of view, there are numerous imperfections in the market for IRs. Many or most individuals are prevented from trying out a wide range of alternative interactions, by ecological or social barriers. There is no implication that IR markets produce a social optimum or a market-clearing price."
+    canon_relation: Author-Contested
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Paired with 14-chapter-4.md:L149 (macro unstudied) and 15-chapter-5.md:L23, L47 (inner thought essayistic); [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-017, CLM-COLLINS-046]
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+
+  - claim_id: CLM-COLLINS-050
+    statement: "Collins's strongest firsthand empirical observation in this book is his documentary analysis of 9/11 footage (Naudet & Naudet 2002), contrasting high-solidarity firefighters drawing quiet EE from focused joint action against low-solidarity street crowds showing shock and fear."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L695"
+    quote: "The contrast between the firefighters and the street crowds shows a highly focused, high-solidarity group drawing emotional strength—not blatant enthusiasm, but a quiet form of EE—from going on together with a difficult task; while less focused, low-solidarity crowds show shock, and in the thinnest parts of the crowd, fear."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-empirical-study
+    verification: unreviewed_extraction
+    scope: "Qualitative documentary observation of an extreme crisis; [event->chat: does-not-transfer]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-009, CLM-COLLINS-035]
+    consumers: []
+
+  - claim_id: CLM-COLLINS-051
+    statement: "Relaying Tomasello (1999) on infant 'nine-month revolution' joint attention, Collins grounds the emergence of shared symbols in three-component interaction (two persons plus a jointly attended object)."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L623"
+    quote: "Now the child is able to engage in joint attention with an adult, a scene in which both point to or carry out an action toward an object. This is a three-component interaction, involving two persons and the object to which they are jointly paying attention."
+    canon_relation: Author-Explicit
+    evidence_mode: Empirical-study-relayed
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: "Developmental psychology study relayed secondhand; [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-003, CLM-COLLINS-035]
+    consumers: [C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-052
+    statement: "Relaying Garfinkel (1967) breaching experiments, Collins argues that mundane conversational conventions operate as Durkheimian sacred objects whose violation triggers intense negative emotion, and that interactants normally rely on conservative ritual repairs rather than rational calculation."
+    knowledge_kind: causal
+    source: collins-interaction-ritual-chains
+    locator: "13-chapter-3.md:L17"
+    quote: "Garfinkel demonstrated this most dramatically in his breaching experiments, in which he forced people into situations that caused them to recognize indexicality (i.e., that they rely on tacit acceptance of what things mean contextually) and reflexivity (that there are infinite regresses of justifying one’s interpretations). Interestingly enough, the reactions of his subjects were always intensely emotional."
+    canon_relation: Author-Explicit
+    evidence_mode: Empirical-study-relayed
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: "Relayed secondhand classic experiments (also 14-chapter-4.md:L25); [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-004, CLM-COLLINS-039]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-053
+    statement: "In Part II applications, Collins extends IR theory to dyadic sexual intercourse (rhythmic intensification, entrainment, synchronization; partner's body as sacred object) and tobacco rituals (carousing, elegance, relaxation/withdrawal, paraphernalia as sacred objects); these domain-specific mechanics do not transfer to workplace coffee chats."
+    knowledge_kind: domain
+    source: collins-interaction-ritual-chains
+    locator: "17-chapter-6.md:L113"
+    quote: "In erotic IRs, the focus of attention is not just tacitly upon the bodily coordination but takes it as its explicit object. The other’s body becomes the sacred object of the ritual; it is invested with high value, becoming something to be admired, caressed, protected, as well as exclusively possessed."
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Quarantined Part II application domains (Ch. 6 erotic IRs, Ch. 8 tobacco/substance addiction); [event->chat: does-not-transfer]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-003]
+    consumers: []
+
+  - claim_id: CLM-COLLINS-054
+    statement: "Collins clarifies that IR theory is a situational analytical tool that diagnoses whatever configuration of ritual ingredients exists at a moment, carrying no built-in claim about historical trends."
+    knowledge_kind: domain
+    source: collins-interaction-ritual-chains
+    locator: "20-chapter-9.md:L203"
+    quote: "IR theory is an analytical model, which can be dropped down into any historical period, to examine just what configuration of ingredients for carrying out rituals happen to exist in a particular moment. It carries no connotations of trends in those ingredients and hence in their outcomes"
+    canon_relation: Author-Explicit
+    evidence_mode: Theory-proposition
+    verification: unreviewed_extraction
+    scope: "Meta-theoretical scope limit; [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-001]
+    consumers: [C2-whole-room-shortlist]
+
+  - claim_id: CLM-COLLINS-055
+    statement: "Collins critiques interview-based boundary-work studies (Lamont 1992, 2000) as artifacts of the interview micro-situation itself, which elicits idealized self-presentations rather than observed everyday interactional behavior."
+    knowledge_kind: method
+    source: collins-interaction-ritual-chains
+    locator: "18-chapter-7.md:L69"
+    quote: "Consider, however, Lamont’s findings: these arise from the microsituation of talking with an interviewer who brings up the question of group identity and its relationship with outsiders, and brings this up in a much more explicit manner than generally occurs in ordinary conversations."
+    canon_relation: Author-Explicit
+    evidence_mode: Empirical-study-relayed
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: "Methodological critique of interview data (source spelling 'microsituation' preserved verbatim); [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-048, CLM-COLLINS-057]
+    consumers: [C1-profile-interview]
+
+  # --- Agent-Inferred Tertius Implications & Agent-Original Scope Observations ---
+
+  - claim_id: CLM-COLLINS-056
+    statement: "[Tertius implication] Giving two colleagues a shared concrete third object (a specific question, obsession, or problem) operationalizes Collins's 'mutual focus of attention' bottleneck and Tomasello's three-component joint attention, lowering the barrier to rhythmic conversational entrainment."
+    knowledge_kind: heuristic
+    source: collins-interaction-ritual-chains
+    locator: "14-chapter-4.md:L75"
+    quote: "When several individuals value the same collective symbol, it is easy for them to evoke it in an interaction and achieve a high degree of focus around it. It provides a content to talk about or a focus for action."
+    canon_relation: Agent-Inferred
+    evidence_mode: Agent-inference
+    verification: unreviewed_extraction
+    scope: "Distiller's inference from CLM-COLLINS-005, -037, -051 to Tertius Match Brief openers; Collins never discusses matchmaking software or Match Briefs; [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-005, CLM-COLLINS-037, CLM-COLLINS-051]
+    consumers: [C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-057
+    statement: "[Tertius implication] Because interviews elicit idealized self-presentations (CLM-COLLINS-055) and cultural capital includes particularized local/lived symbols rather than just generalized job titles (CLM-COLLINS-025), onboarding interviews should elicit concrete charged symbols—obsessions, problems, past lives—that can actually anchor mutual focus."
+    knowledge_kind: heuristic
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L661"
+    quote: "Entrée into and success within a particular occupational network is not only a matter of having the generalized cultural capital of that group—that which is known widely among persons who may not be acquainted with each other—but also of having particular knowledge of who did what, who has what track record, who has been connected to whom"
+    canon_relation: Agent-Inferred
+    evidence_mode: Agent-inference
+    verification: unreviewed_extraction
+    scope: "Distiller's inference to C1 profile elicitation; [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-025, CLM-COLLINS-037, CLM-COLLINS-055]
+    consumers: [C1-profile-interview]
+
+  - claim_id: CLM-COLLINS-058
+    statement: "[Tertius implication] Collins's distinction between power rituals (order-giving/taking, which alienate) and horizontal egalitarian encounters (which neutralize vertical power), plus 'meeting for coffee' as a backstage role-distance frame, supports pairing across hierarchy only when the encounter is framed horizontally without D-power."
+    knowledge_kind: heuristic
+    source: collins-interaction-ritual-chains
+    locator: "20-chapter-9.md:L35"
+    quote: "One kind is an egalitarian situation, where persons neither give nor take orders, but interact horizontally. This position neutralizes the power dimension; personalities located here are neither frontstage formalists identifying with the vertical hierarchy nor backstage cynics withholding themselves from it, but merely embody the symbolic culture of the immediate local group."
+    canon_relation: Agent-Inferred
+    evidence_mode: Agent-inference
+    verification: unreviewed_extraction
+    scope: "Distiller's inference to C2/C5 status-aware matching and rank-at-the-door framing; [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-020, CLM-COLLINS-021, CLM-COLLINS-034]
+    consumers: [C2-whole-room-shortlist, C5-consigliere-introduction]
+
+  - claim_id: CLM-COLLINS-059
+    statement: "[Tertius implication] Collins's warning that forced rituals drain EE and create aversion to future encounters implies that pressuring an overloaded or reluctant participant into a weak match is actively destructive to their future participation in the IR chain."
+    knowledge_kind: policy
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L65"
+    quote: "Forced rituals are energy draining, not EE creating, and the experience of going through many forced rituals will tend to make individuals averse to those kinds of ritual situations, even creating what appear to be anti-sociable personalities."
+    canon_relation: Agent-Inferred
+    evidence_mode: Agent-inference
+    verification: unreviewed_extraction
+    scope: "Distiller's inference to C3 wait judgment and C6 overload/pause handling; [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-011, CLM-COLLINS-028]
+    consumers: [C3-match-decide-and-timing, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-060
+    statement: "[Tertius implication] Because Collins argues two high-EE actors may compete for the floor while symbol-mismatched pairs bore each other and exit, whole-room matching should look for at least one shared charged symbol (handle) and avoid pairing two known conversational dominators without a balancing structure."
+    knowledge_kind: heuristic
+    source: collins-interaction-ritual-chains
+    locator: "14-chapter-4.md:L79"
+    quote: "Since membership symbols are specific to particular groups, some forms of cultural capital do not match up well in some interactions: the interaction ritual does not reach a high level of intensity, and the EE payoff is low. Individuals are motivated to move away from such interactions."
+    canon_relation: Agent-Inferred
+    evidence_mode: Agent-inference
+    verification: unreviewed_extraction
+    scope: "Distiller's inference to C2/C3 matching judgment; whether Collins's EE-complementarity claim holds in peer 1:1 coffee chats is contested; [event->chat: contested]"
+    standing: proposed
+    confidence: low
+    relations: [CLM-COLLINS-018, CLM-COLLINS-019, CLM-COLLINS-037]
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing, C4-rescue-and-recomposition]
+
+  - claim_id: CLM-COLLINS-061
+    statement: "[Tertius implication] Because participants take smooth sync for granted and consciously notice breakdowns (CLM-COLLINS-031), and because omitted greetings/departures feel like snubs (CLM-COLLINS-039) while bare utilitarian email lowers solidarity (CLM-COLLINS-044), written intro notes and follow-ups should keep warm personal salutations and post-chat feedback should probe for specific spark or drag."
+    knowledge_kind: heuristic
+    source: collins-interaction-ritual-chains
+    locator: "11-chapter-1.md:L99"
+    quote: "The friendly “Hello, Bob” (or whatever marker is chosen) says that we have had a friendly relationship of personal recognition beyond institutional roles before, and that we remember and resume that relationship, linking past situations with the present into a chain."
+    canon_relation: Agent-Inferred
+    evidence_mode: Agent-inference
+    verification: unreviewed_extraction
+    scope: "Distiller's inference to C5 intro notes and C6 post-chat feedback; [event->chat: clean]"
+    standing: proposed
+    confidence: medium
+    relations: [CLM-COLLINS-031, CLM-COLLINS-039, CLM-COLLINS-044]
+    consumers: [C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-COLLINS-062
+    statement: "Scope observation: Collins provides a descriptive micro-sociological theory of how encounters succeed or fail—not a prescriptive facilitation or matchmaking manual—and almost all empirical backing in the book is either secondhand reinterpretation (CLM-COLLINS-046) or unmeasured theoretical propositions, with 31 figures (including the core IR diagrams 2.1, 4.1–4.4, 7.1, 9.1–9.2) omitted as [image: img] in the clean text."
+    knowledge_kind: domain
+    source: collins-interaction-ritual-chains
+    locator: "12-chapter-2.md:L133"
+    quote: "These research schools have their own theoretical agendas, and thus for my purposes it has been necessary to take their findings out of the theoretical context in which they were presented, and reinterpret them in the light of how they fit or modify (or possibly reject) IR theory."
+    canon_relation: Agent-Original
+    evidence_mode: Agent-inference
+    verification: unreviewed_extraction
+    scope: "Structural scope & integrity caveat for the entire source; [event->chat: clean]"
+    standing: proposed
+    confidence: high
+    relations: [CLM-COLLINS-046, CLM-COLLINS-047, CLM-COLLINS-048, CLM-COLLINS-049]
+    consumers: [C1-profile-interview, C2-whole-room-shortlist, C3-match-decide-and-timing, C4-rescue-and-recomposition, C5-consigliere-introduction, C6-feedback-and-overload-adaptation]

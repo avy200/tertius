@@ -1,0 +1,779 @@
+# Atomic claim records — conversation-and-status/02-reclaiming-conversation-turkle
+# Source: Sherry Turkle, Reclaiming Conversation: The Power of Talk in a Digital Age (2015).
+# Locators = chapter file in source/clean/chapters/ + exact line number + section heading.
+# Every `quote` is machine-verified as a verbatim substring of the exact cited line (italic asterisks avoided by span choice).
+# All records: verification unreviewed_extraction, standing proposed (pending Gate G2).
+# Marks: [secondhand] on relayed studies not inspected by distiller; [vintage] on 2015 tech/workplace specifics.
+# No transfer mark is registered for Turkle in docs/MINDPRINT-PROCESS.md §3. Tertius implications are Agent-Inferred.
+
+version: "0.1"
+track: conversation-and-status
+source_default: "conversation-and-status/02-reclaiming-conversation-turkle"
+claims:
+  - claim_id: CLM-TURKLE-001
+    statement: "Face-to-face conversation is where people learn to listen, develop empathy, experience being heard, and advance self-reflection."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "09-the-empathy-diaries.md:L11 § The Empathy Diaries"
+    quote: "Face-to-face conversation is the most human—and humanizing—thing we do. Fully present to one another, we learn to listen. It’s where we develop the capacity for empathy."
+    canon_relation: Author-Explicit
+    evidence_mode: "Thesis statement / qualitative synthesis"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "core thesis of the book; Tertius use (Agent-Inferred): justifies optimizing for in-person coffee chats rather than replacing them with text"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-002", "CLM-TURKLE-003"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-002
+    statement: "Open-ended, spontaneous conversation—where people play with ideas and allow themselves to be present and vulnerable—is where empathy, intimacy, and creative collaboration thrive."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "09-the-empathy-diaries.md:L19 § The Empathy Diaries"
+    quote: "at least from conversation that is open-ended and spontaneous, conversation in which we play with ideas, in which we allow ourselves to be fully present and vulnerable."
+    canon_relation: Author-Explicit
+    evidence_mode: "Definition / thesis"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "distinguishes worth-having conversation from scripted or purely transactional exchanges"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-001", "CLM-TURKLE-011"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-003
+    statement: "Even a silent, turned-off phone on the table shifts topics toward the trivial and lowers feelings of empathic connection between people talking."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "10-the-flight-from-conversation.md:L31 § Even a Silent Phone Disconnects Us"
+    quote: "Studies show that the mere presence of a phone on the table (even a phone turned off) changes what people talk about."
+    canon_relation: Author-Explicit
+    evidence_mode: "Relayed empirical studies (Przybylski & Weinstein 2012; Misra et al. 2014, cited in 27-notes.md:L57-59)"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "two relayed experiments; Tertius implication (Agent-Inferred): cannot police phones at coffee, only suggest norms lightly"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-TURKLE-004", "CLM-TURKLE-034"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-004
+    statement: "Turkle cites a 40 percent decline in empathy markers among U.S. college students over twenty years (steepest in the last ten), linked by researchers to digital communication."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "10-the-flight-from-conversation.md:L33 § Even a Silent Phone Disconnects Us"
+    quote: "in the past twenty years we’ve seen a 40 percent decline in the markers for empathy among college students, most of it within the past ten years."
+    canon_relation: Author-Explicit
+    evidence_mode: "Relayed meta-analysis (Konrath, O’Brien, & Hsing 2011, 72 studies, cited in 27-notes.md:L61)"
+    marks: ["[secondhand]", "[vintage]"]
+    verification: unreviewed_extraction
+    scope: "meta-analysis covers U.S. college students up to ~2009; causal link to digital communication is explicitly noted in 27-notes.md:L61 as researcher speculation"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-TURKLE-003", "CLM-TURKLE-005"]
+    consumers: []
+
+  - claim_id: CLM-TURKLE-005
+    statement: "Empathic capacity is resilient: after five days at a device-free camp, children showed improved ability to read emotions from faces and videos."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "09-the-empathy-diaries.md:L93 § The Virtuous Circle"
+    quote: "in only five days at a summer camp that bans all electronic devices, children show an increased capacity for empathy as measured by their ability to identify the feelings of others"
+    canon_relation: Author-Explicit
+    evidence_mode: "Relayed empirical study (Uhls et al. 2014, cited in 27-notes.md:L659) plus Turkle's camp observation"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "children in a 5-day residential camp; generalizability to adult 45-minute chats is not established"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-TURKLE-004"]
+    consumers: []
+
+  - claim_id: CLM-TURKLE-006
+    statement: "In a study comparing face-to-face, video chat, audio chat, and instant messaging among friends, in-person conversation produced the strongest emotional bonding and online messaging the least."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "10-the-flight-from-conversation.md:L53 § I’d Rather Text than Talk"
+    quote: "In-person conversation led to the most emotional connection and online messaging led to the least."
+    canon_relation: Author-Explicit
+    evidence_mode: "Relayed empirical study (Sherman, Michikyan, & Greenfield 2013, cited in 27-notes.md:L65)"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "college-aged friends; video ranked second, audio third"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-TURKLE-001", "CLM-TURKLE-011"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-007
+    statement: "Heavy social-media use and frequent media multitasking are associated with depression, social anxiety, and reduced ability to read human emotions (including one's own)."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "10-the-flight-from-conversation.md:L237 § Technology Does Not Provide a Sentimental Education"
+    quote: "Frequent multitasking is associated with depression, social anxiety, and trouble reading human emotions."
+    canon_relation: Author-Explicit
+    evidence_mode: "Relayed empirical studies (Becker et al. 2012; Nass/Pea et al. 2012; Ophir, Nass, & Wagner 2009, cited in 27-notes.md:L73-77)"
+    marks: ["[secondhand]", "[vintage]"]
+    verification: unreviewed_extraction
+    scope: "correlational associations ('associated with') in 2009-2012 media cohorts"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-TURKLE-008"]
+    consumers: []
+
+  - claim_id: CLM-TURKLE-008
+    statement: "Multitasking degrades performance while making people feel more productive, and open screens degrade the performance of everyone who can see them."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "10-the-flight-from-conversation.md:L237 § Technology Does Not Provide a Sentimental Education"
+    quote: "Multitasking degrades our performance at everything we do, all the while giving us the feeling that we are doing better at everything."
+    canon_relation: Author-Explicit
+    evidence_mode: "Relayed studies (Ophir et al. 2009; Sana et al. on open laptops in class)"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "also stated for meetings in 20-work-a-day-in-the-life.md:L75 ('contagious')"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-TURKLE-007", "CLM-TURKLE-022"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-009
+    statement: "The Goldilocks effect: people use digital communication to keep others at a controllable distance—not too close, not too far—replacing messy conversation with efficient connection."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "10-the-flight-from-conversation.md:L37 § Even a Silent Phone Disconnects Us"
+    quote: "I call it the Goldilocks effect: We can’t get enough of each other if we can have each other at a digital distance—not too close, not too far, just right."
+    canon_relation: Author-Explicit
+    evidence_mode: "Authorial concept from qualitative interviews"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "explains why people prefer texting/email even when they want connection"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-010", "CLM-TURKLE-011"]
+    consumers: ["C1-profile-interview", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-TURKLE-010
+    statement: "Many 'sips' of online connection do not add up to a 'gulp' of real conversation; sips work for discrete facts or quick check-ins, not for empathy, apologies, or seeing another's point of view."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "10-the-flight-from-conversation.md:L163 § “I Would Never Do This Face-to-Face. It’s Too Emotional.”"
+    quote: "Many sips of connection don’t add up to a gulp of conversation."
+    canon_relation: Author-Explicit
+    evidence_mode: "Authorial argument"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "distinguishes connection-without-conversation from conversation worth having"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-009", "CLM-TURKLE-011"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-011
+    statement: "Conversation worth having unfolds slowly in real time, allows tangents and silences, and lets people be surprised by what emerges ('the gradual completion of thoughts while speaking')."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "10-the-flight-from-conversation.md:L51 § I’d Rather Text than Talk"
+    quote: "where a discussion can go off on a tangent and circle back; where something unexpected can be discovered about a person or an idea."
+    canon_relation: Author-Explicit
+    evidence_mode: "Definition / qualitative synthesis (citing von Kleist at L181)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "Tertius use (Agent-Inferred): Match Brief openers should invite open tangents, not quiz-style short answers"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-002", "CLM-TURKLE-012"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-012
+    statement: "Silences, hesitations, and 'boring bits' are not dead air to escape; they are where people reveal themselves and where new ideas surface."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "10-the-flight-from-conversation.md:L59 § I’d Rather Text than Talk"
+    quote: "But it is often when we hesitate, or stutter, or fall silent, that we reveal ourselves most to each other. And to ourselves."
+    canon_relation: Author-Explicit
+    evidence_mode: "Authorial observation"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "repeated at 23-the-nick-of-time.md:L69; supports tolerating lulls"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-011", "CLM-TURKLE-035"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-013
+    statement: "Online speed and volume train people to expect immediate answers, which pushes them to ask simpler questions and dumb down communication."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "10-the-flight-from-conversation.md:L167 § “I Would Never Do This Face-to-Face. It’s Too Emotional.”"
+    quote: "In order to get them, we ask simpler questions; we dumb down our communications, even on the most important matters."
+    canon_relation: Author-Explicit
+    evidence_mode: "Authorial observation"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "Tertius use (Agent-Inferred): avoid rapid-fire checklist interviewing; ask questions that deserve thought"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-011"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-014
+    statement: "The 'rule of three' (keeping two or three heads up in a group while others check phones) fragments conversation and forces topics to stay light."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "10-the-flight-from-conversation.md:L21 § The Flight from Conversation"
+    quote: "The effect of the rule of three is what you might expect. As Eleanor says, conversation is fragmented. And everyone tries to keep it light."
+    canon_relation: Author-Explicit
+    evidence_mode: "Qualitative interview (college students; echoed in workplace meetings at 20-work:L49)"
+    marks: ["[vintage]"]
+    verification: unreviewed_extraction
+    scope: "group dynamics; Tertius implication (Agent-Inferred): relevant to trios vs pairs"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-TURKLE-003", "CLM-TURKLE-023"]
+    consumers: ["C2-whole-room-shortlist", "C4-rescue-and-recomposition"]
+
+  - claim_id: CLM-TURKLE-015
+    statement: "When people fear making a 'slip' in real-time talk, they retreat to edited text and curated images, which prevents declaring oneself or testing ideas."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "10-the-flight-from-conversation.md:L183 § Interruptions? “This Is My Life.”"
+    quote: "He sees this as a good thing because you can’t be hurt if you haven’t declared yourself. But if you haven’t declared yourself, you haven’t tried out an idea."
+    canon_relation: Author-Explicit
+    evidence_mode: "Qualitative interview (Boston focus group, Ivy senior at L341-343)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "Tertius use (Agent-Inferred): onboarding interview should lower perfectionism so participants share real, unpolished hooks"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-009"]
+    consumers: ["C1-profile-interview"]
+
+  - claim_id: CLM-TURKLE-016
+    statement: "Thoreau's three chairs map a virtuous circle: solitude builds a secure self, which enables real listening and empathy in conversation, which in turn enriches self-reflection."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "09-the-empathy-diaries.md:L77 § The Virtuous Circle"
+    quote: "In solitude we find ourselves; we prepare ourselves to come to conversation with something to say that is authentic, ours. When we are secure in ourselves we are able to listen to other people and really hear what they have to say."
+    canon_relation: Author-Explicit
+    evidence_mode: "Conceptual framework (explicitly labelled 'an ideal type' at L79)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "ideal-type model, not a tested causal chain"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-017", "CLM-TURKLE-018"]
+    consumers: ["C1-profile-interview", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-TURKLE-017
+    statement: "Without the capacity for solitude, people turn to others as 'spare parts' to support a fragile sense of self, making it impossible to hear others as separate people."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "10-the-flight-from-conversation.md:L275 § The Three Chairs"
+    quote: "We take what we need from them in bits and pieces; it is as though we use them as spare parts to support our fragile selves."
+    canon_relation: Author-Explicit
+    evidence_mode: "Psychoanalytic / developmental argument"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "theoretical mechanism linking solitude to listening capacity"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-TURKLE-016", "CLM-TURKLE-018"]
+    consumers: ["C1-profile-interview"]
+
+  - claim_id: CLM-TURKLE-018
+    statement: "Solitude is distinct from loneliness; it is a conscious gathering of the self (not merely being alone), and if people cannot be alone, they only know how to be lonely."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "10-the-flight-from-conversation.md:L57 § I’d Rather Text than Talk"
+    quote: "If we are unable to be alone, we will be more lonely. And if we don’t teach our children to be alone, they will only know how to be lonely."
+    canon_relation: Author-Explicit
+    evidence_mode: "Developmental theory (drawing on Winnicott and Tillich, 12-solitude:L69-71)"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "conceptual distinction; also connects to workplace 'isolated and frantic' at 20-work:L347"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-016", "CLM-TURKLE-019"]
+    consumers: ["C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-TURKLE-019
+    statement: "People are so uncomfortable alone with their thoughts that in a 15-minute lab experiment, many chose to administer electric shocks to themselves after just six minutes."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "09-the-empathy-diaries.md:L83 § The Virtuous Circle"
+    quote: "But after just six minutes alone, a good number of them were doing just that."
+    canon_relation: Author-Explicit
+    evidence_mode: "Relayed empirical study (Wilson et al. 2014, Science, cited in 27-notes.md:L27)"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "lab experiment in an empty room; Turkle uses it to illustrate disconnection anxiety"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-TURKLE-018", "CLM-TURKLE-020"]
+    consumers: []
+
+  - claim_id: CLM-TURKLE-020
+    statement: "Creative ideas and stable autobiographical identity depend on unstimulated time alone (mind wandering / default mode network), not on constant connectivity or group brainstorming."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "12-solitude-the-virtues-of-solitude.md:L35 § The Virtues of Solitude"
+    quote: "New ideas are more likely to emerge from people thinking on their own. Solitude is where we learn to trust our imaginations."
+    canon_relation: Author-Explicit
+    evidence_mode: "Relayed psychology/neuroscience (Schooler, DMN, Coding War Games via Cain at L85)"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "counterweight to forced sociability; Tertius implication (Agent-Inferred): respect quiet/focus time and overload signals"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-TURKLE-016", "CLM-TURKLE-030"]
+    consumers: ["C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-TURKLE-021
+    statement: "Sociometric-badge studies (Waber/Pentland) found that face-to-face workplace conversation raises productivity and lowers stress, and that email does not replicate this 'conversation effect.'"
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "20-work-a-day-in-the-life.md:L33 § A Day in the Life"
+    quote: "face-to-face conversation leads to higher productivity and is also associated with reduced stress."
+    canon_relation: Author-Explicit
+    evidence_mode: "Relayed empirical studies (Waber 2013; Wu, Waber, Aral et al., cited in 27-notes.md:L519)"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "workplace studies (call centers, software teams); Tertius use (Agent-Inferred): supports organizational case for voluntary coffee chats"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-TURKLE-026", "CLM-TURKLE-027"]
+    consumers: ["C2-whole-room-shortlist"]
+
+  - claim_id: CLM-TURKLE-022
+    statement: "Workplace 'pilots in their cockpits' isolate behind screens and headphones in the name of efficiency, losing informal mentoring, nuance, and community."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "20-work-a-day-in-the-life.md:L7 § Work"
+    quote: "They turn their desks into cockpits. And then they are isolated. You wouldn’t want to disturb the pilot in his cockpit."
+    canon_relation: Author-Explicit
+    evidence_mode: "Qualitative interviews (Boston law firm partner, Chicago law firm partner, financial services)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "knowledge-work office settings; also notes senior staff catch the habit too (10-flight:L111)"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-023", "CLM-TURKLE-025"]
+    consumers: ["C2-whole-room-shortlist", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-023
+    statement: "When laptops and phones stay open in meetings, participants drop in and out, speak 'for the record,' and leave presenters demoralized ('meetings that are not quite meetings')."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "20-work-a-day-in-the-life.md:L55 § Meetings That Aren’t: The Hansel and Gretel Experience"
+    quote: "When people speak for the record, they usually don’t listen to what comes before or after. Meetings are performances of what meetings used to be."
+    canon_relation: Author-Explicit
+    evidence_mode: "Qualitative interviews + relayed conference-call survey (L51: 65% other work, 63% email)"
+    marks: ["[secondhand]", "[vintage]"]
+    verification: unreviewed_extraction
+    scope: "meetings and conference calls; survey details are secondhand"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-008", "CLM-TURKLE-014"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-024
+    statement: "Prearranged agenda meetings do not replicate open-ended impromptu chats; once an agenda locks the talk, people are less likely to play with ideas."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "20-work-a-day-in-the-life.md:L13 § Work"
+    quote: "Once you have an agenda, she thinks, you are not as likely to play with ideas. For that, she says, “You need a conversation that is truly open-ended.”"
+    canon_relation: Author-Explicit
+    evidence_mode: "Qualitative interview (law partner Audrey Lister)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "single interviewee's view endorsed by Turkle; Tertius use (Agent-Inferred): Match Brief prompts should be light sparks, never a rigid meeting agenda"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-TURKLE-002", "CLM-TURKLE-027"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-025
+    statement: "Email trends toward the transactional and multiplies misunderstandings in negotiation or conflict; face-to-face talk is needed to build trust, repair relationships, and get to root causes."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "20-work-a-day-in-the-life.md:L133 § “Breathing the Same Air Matters”"
+    quote: "Email conversations, no matter how efficient, trend toward the transactional. Emails pose questions and get answers—most of the time, emails boil down to an exchange of information."
+    canon_relation: Author-Explicit
+    evidence_mode: "Qualitative interviews across law, tech, theater, appellate judges, consulting (L115-161, L363)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "workplace communication; Turkle concedes email is essential for clear instrumental purposes (L151)"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-010", "CLM-TURKLE-036"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-026
+    statement: "Dispersed work and 'hoteling' strip offices of regular colleagues and spontaneous talk; internal social networks alone cannot replace physical presence."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "10-the-flight-from-conversation.md:L299 § The Three Chairs"
+    quote: "Last week I was sitting there and I finished doing something and I looked around and you could hear a pin drop. And I’m, like, this is ghastly."
+    canon_relation: Author-Explicit
+    evidence_mode: "Qualitative interviews (Howard Chen; Victor Tripp at 20-work:L175-185)"
+    marks: ["[vintage]"]
+    verification: unreviewed_extraction
+    scope: "2010s hoteling/telecommuting debate (e.g., Marissa Mayer/Yahoo); predates post-2020 hybrid tooling"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-TURKLE-021", "CLM-TURKLE-028"]
+    consumers: ["C2-whole-room-shortlist"]
+
+  - claim_id: CLM-TURKLE-027
+    statement: "Unstructured 'conversation dates'—such as weekly agenda-free leadership breakfasts—cut scheduled meetings (by 20% at Stoddard) and free time for spontaneous problem-solving."
+    knowledge_kind: method
+    source: reclaiming-conversation-turkle
+    locator: "20-work-a-day-in-the-life.md:L221 § Conversation Dates"
+    quote: "Within months, scheduled meetings dropped by 20 percent. That meant that senior management had 20 percent more time for spontaneous conversations"
+    canon_relation: Author-Explicit
+    evidence_mode: "Case report (Stoddard design firm, unverified firm-reported figure)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "single corporate anecdote; Tertius implication (Agent-Inferred): supports light, agenda-free coffee dates"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-TURKLE-024", "CLM-TURKLE-028"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-028
+    statement: "Designing physical spaces for conversation fails unless culture and leadership model it; without permission to be offline, cafeterias and micro-kitchens become unused amenities ('HeartTech' lesson)."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "20-work-a-day-in-the-life.md:L275 § HeartTech: Build It, but They May Not Come"
+    quote: "If you think conversation is important for your organization, you can’t just say so or design beautiful kitchens and cafeterias to facilitate it. You have to leave time and space. Most of all, senior management has to model it, leading by daily example."
+    canon_relation: Author-Explicit
+    evidence_mode: "Qualitative focus groups (HeartTech) contrasted with Hammond/Castell/Radnor"
+    marks: ["[vintage]"]
+    verification: unreviewed_extraction
+    scope: "always-on messaging status ('green heart') creates hidden pressure; Tertius implication (Agent-Inferred): never pressure overloaded users who can't step away"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-029", "CLM-TURKLE-030"]
+    consumers: ["C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-TURKLE-029
+    statement: "Open floor plans destroy privacy needed for deep thinking, forcing workers to 'hide out,' wear signal headphones, or fake sick days to do complex work."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "20-work-a-day-in-the-life.md:L341 § Next Steps: Inventions and Interventions"
+    quote: "At HeartTech, most people work in an open floor plan that allows for little privacy. They say that to do their “real” work they have to stay at home, take sick days, stay late at night, or “hide out” on the job."
+    canon_relation: Author-Explicit
+    evidence_mode: "Qualitative interviews + relayed Coding War Games study (12-solitude:L85) and Mark interruption study (L345: 3 min / 23 min)"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "reconciles conversation and solitude: workplaces need BOTH protected privacy and sociable spaces"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-020", "CLM-TURKLE-030"]
+    consumers: ["C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-TURKLE-030
+    statement: "Structured disconnection (like BCG's Predictable Time Off) works best when paired with regular face-to-face team check-ins so people can process disconnection anxiety together."
+    knowledge_kind: method
+    source: reclaiming-conversation-turkle
+    locator: "20-work-a-day-in-the-life.md:L351 § Next Steps: Inventions and Interventions"
+    quote: "But the time off was coupled with weekly face-to-face meetings. There, the case team discussed its progress toward its business goals as well as any personal or professional effects of the time-off program."
+    canon_relation: Author-Explicit
+    evidence_mode: "Relayed organizational study (Leslie Perlow / BCG, cited in 27-notes.md:L567)"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "consulting team intervention; demonstrates solitude and sociability reinforce each other"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-TURKLE-028", "CLM-TURKLE-029"]
+    consumers: ["C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-TURKLE-031
+    statement: "Over-relying on data profiles turns people into 'iPatients'—a sum of data points—substituting data review for real conversation."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "20-work-a-day-in-the-life.md:L307 § Dialogue in Medicine"
+    quote: "medicine has moved away from treating the patient to treating the “iPatient,” the sum of the data we have collected about a person."
+    canon_relation: Author-Explicit
+    evidence_mode: "Relayed clinical critique (Abraham Verghese) + physician interviews"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "medical context; Tertius use (Agent-Inferred): a profile is a starting point for a human chat, never a substitute for meeting the person"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-TURKLE-042", "CLM-TURKLE-043"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-032
+    statement: "Design for vulnerability rather than willpower: admit the pull of devices and build concrete boundaries (device parking lots, Wi-Fi-free blocks, sacred spaces, scheduled breaks)."
+    knowledge_kind: method
+    source: reclaiming-conversation-turkle
+    locator: "20-work-a-day-in-the-life.md:L109 § Another Meeting That Is Not Quite a Meeting"
+    quote: "Designing for vulnerability means avoiding what undermines your attention. That can mean a “parking lot” for smartphones and tablets before you start a meeting"
+    canon_relation: Author-Explicit
+    evidence_mode: "Authorial design principle from qualitative cases (Rattan, Castell, inventor at 10-flight:L249)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "frames tech habits as affordances + vulnerabilities rather than addiction (10-flight:L247)"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-033", "CLM-TURKLE-034"]
+    consumers: ["C5-consigliere-introduction", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-TURKLE-033
+    statement: "Create 'sacred spaces'—specific device-free places and times—because physical places sustain recurring conversation over time in a way ad-hoc rules do not."
+    knowledge_kind: method
+    source: reclaiming-conversation-turkle
+    locator: "23-the-nick-of-time.md:L141 § Places"
+    quote: "the importance of focusing on the places where conversation can happen, and reclaiming them—as opposed to just saying, “Put down your phone”—is that the places themselves propose a sustained conversation"
+    canon_relation: Author-Explicit
+    evidence_mode: "Authorial prescription"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "homes, schools, workplaces; Tertius implication (Agent-Inferred): real neighborhood cafes as recurring conversation places"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-032", "CLM-TURKLE-034"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-034
+    statement: "Put phones completely away (not merely face-down or silent on the table) to clear a path for rich conversation."
+    knowledge_kind: method
+    source: reclaiming-conversation-turkle
+    locator: "23-the-nick-of-time.md:L35 § Guideposts"
+    quote: "Rich conversations have difficulty competing with even a silent phone. To clear a path for conversation, set aside laptops and tablets. Put away your phone."
+    canon_relation: Author-Explicit
+    evidence_mode: "Prescription grounded in CLM-TURKLE-003"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "face-to-face conversation"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-003"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-035
+    statement: "Obey the 'seven-minute rule': stay with a conversation for at least seven minutes without reaching for a phone, letting lulls unfold into real talk."
+    knowledge_kind: method
+    source: reclaiming-conversation-turkle
+    locator: "23-the-nick-of-time.md:L67 § Guideposts"
+    quote: "it takes at least seven minutes to see how a conversation is going to unfold. The rule is that you have to let it unfold and not go to your phone before those seven minutes pass."
+    canon_relation: Author-Explicit
+    evidence_mode: "Heuristic from a single college-junior interviewee, endorsed by Turkle"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "informal heuristic, not an empirical threshold"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-TURKLE-012"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-036
+    statement: "Choose the right tool for the job: Turkle is pro-conversation, not anti-technology; texting and email are fine for instrumental tasks, but having the whole person before you is the best way to begin."
+    knowledge_kind: method
+    source: reclaiming-conversation-turkle
+    locator: "10-the-flight-from-conversation.md:L359 § Paths Forward"
+    quote: "Sometimes face-to-face conversation is not the right tool for a particular job. But having the whole person before you is reliably the best way to begin."
+    canon_relation: Author-Explicit
+    evidence_mode: "Authorial principle (echoed at 23-the-nick-of-time.md:L85-87 and L125)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "explicitly rejects all-or-nothing anti-tech stances"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-025", "CLM-TURKLE-037"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-TURKLE-037
+    statement: "Talk to people with whom you disagree: social media fosters a 'spiral of silence' and echo chambers that spill offline; starting with causes, reasons, and values nurtures cross-difference talk."
+    knowledge_kind: method
+    source: reclaiming-conversation-turkle
+    locator: "23-the-nick-of-time.md:L65 § Guideposts"
+    quote: "We can show them that it helps to begin by talking about how you see causes, reasons, values. Even a small amount of common ground can nurture a conversation."
+    canon_relation: Author-Explicit
+    evidence_mode: "Prescription + relayed Pew 'spiral of silence' study (Hampton et al. 2014, cited in 27-notes.md:L573)"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "political/public square; Tertius use (Agent-Inferred): frame cross-disciplinary pairs with a small concrete common ground"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-TURKLE-011"]
+    consumers: ["C2-whole-room-shortlist", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-038
+    statement: "Slow down and claim time to think: responding 'I'm thinking' rather than instant-replying resists the machine pace that flattens complex questions."
+    knowledge_kind: method
+    source: reclaiming-conversation-turkle
+    locator: "23-the-nick-of-time.md:L43 § Guideposts"
+    quote: "To respond to an email by saying “I’m thinking” says that you value reflection and you don’t let yourself be rushed just because technology can rush you."
+    canon_relation: Author-Explicit
+    evidence_mode: "Authorial prescription"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "Tertius use (Agent-Inferred): Honest-Broker patience when holding for a better match or giving space to reply"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-013"]
+    consumers: ["C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-TURKLE-039
+    statement: "Good technology for human connection should let people attend to their business and then release them into face-to-face life, rather than keeping them mesmerized in the app."
+    knowledge_kind: method
+    source: reclaiming-conversation-turkle
+    locator: "10-the-flight-from-conversation.md:L249 § Technology Does Not Provide a Sentimental Education"
+    quote: "we may want to build a phone that lets us attend to our business and then gradually releases us because that is what is best for us"
+    canon_relation: Author-Explicit
+    evidence_mode: "Design principle (from an inventor interview, endorsed at 25-end-of-forgetting.md:L255)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "Tertius use (Agent-Inferred): core design test for Tertius — arrange the coffee chat and get out of the way"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-040", "CLM-TURKLE-044"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-040
+    statement: "Technology that mediates or arranges connection succeeds when it acts as a starting point that sparks real human conversation, not an ending point that replaces it."
+    knowledge_kind: method
+    source: reclaiming-conversation-turkle
+    locator: "13-self-reflection.md:L141 § Numbers and Narration"
+    quote: "To the extent that these technologies have an impact, it is because they spark conversations along the way."
+    canon_relation: Author-Explicit
+    evidence_mode: "Interview with Intel psychologist Margaret E. Morris, endorsed by Turkle"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "health/mood apps; Tertius use (Agent-Inferred): Tertius's intro brief is a starting point, never the conversation itself"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-039", "CLM-TURKLE-042"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-041
+    statement: "Dating and matching apps that promise 'friction-free' infinite choice foster a maximizer psychology ('nexting', treating people as commodities in recruitment interviews) that undermines commitment and empathy."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "17-romance-the-nothing-gambit.md:L41 § Friction-Free"
+    quote: "Without an app, it would not be possible to reject hundreds, even thousands of potential mates with no awkwardness. It has never been easier to think of potential romantic partners as commodities in abundance."
+    canon_relation: Author-Explicit
+    evidence_mode: "Qualitative interviews (Tinder users) + relayed paradox-of-choice studies (Schwartz, Simon, Myers, Lane at L67-75)"
+    marks: ["[secondhand]", "[vintage]"]
+    verification: unreviewed_extraction
+    scope: "romance/dating apps (2015 Tinder); Tertius use (Agent-Inferred): argues for curated, bounded matches over swipeable catalogs"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-TURKLE-042"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-TURKLE-042
+    statement: "Algorithmic readouts reduce narratives to numbers and leave people with no interlocutor; users either defer blindly to the score or game what they write to please the algorithm."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "13-self-reflection.md:L147 § Performing for and Deferring to the Algorithm"
+    quote: "She now writes what she thinks the program would like to hear."
+    canon_relation: Author-Explicit
+    evidence_mode: "Qualitative interviews (750 Words, Happiness Tracker) + Morozov/Schüll"
+    marks: ["[vintage]"]
+    verification: unreviewed_extraction
+    scope: "self-tracking apps; Tertius use (Agent-Inferred): never show opaque compatibility scores or judge participant answers"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-031", "CLM-TURKLE-040"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-043
+    statement: "An AI can know schedules, literal text, and preferences, but it cannot understand what those things mean to a human life; simulated empathy is a performance, not empathy."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "25-the-end-of-forgetting.md:L55 § Simple Salvations"
+    quote: "What an artificial intelligence *can* know is your schedule, the literal content of your email, your preferences in film, TV, and food."
+    canon_relation: Author-Explicit
+    evidence_mode: "Authorial argument (continued in same paragraph: 'But it won’t understand what any of these things *mean* to you.')"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "AI companions and assistants; Tertius use (Agent-Inferred): Tertius must never pretend to be a friend, confidant, or therapist"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-044", "CLM-TURKLE-045"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-TURKLE-044
+    statement: "The ELIZA effect: humans project understanding and confide in conversational programs even when they know the machine cannot understand; humanlike speech and empathy cues intensify this vulnerability."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "25-the-end-of-forgetting.md:L61 § Vulnerability Games"
+    quote: "We want to talk to machines even when we know they do not deserve our confidences. I call this the “ELIZA effect.”"
+    canon_relation: Author-Explicit
+    evidence_mode: "Historical case (Weizenbaum's ELIZA) + Turkle's MIT Kismet lab observations (L63-88)"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "ELIZA is secondhand history, Kismet is Turkle's own observation; Tertius use (Agent-Inferred): keep onboarding warm and clear, never solicit clinical/intimate confession"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-043", "CLM-TURKLE-045"]
+    consumers: ["C1-profile-interview", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-TURKLE-045
+    statement: "Automated psychotherapy and 'caring machines' replace human presence with 'as-if' performance, sliding 'from better than nothing to better than anything' and turning humans into spectators."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "25-the-end-of-forgetting.md:L205 § From Better than Nothing to Better than Anything"
+    quote: "We begin with resignation, with the idea that machine companionship is better than nothing, as in “there are no people for these jobs.”"
+    canon_relation: Author-Explicit
+    evidence_mode: "Authorial critique + Turkle's nursing-home robotics research (L225-233)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "directly reinforces Tertius Charter §2 boundary: never act as a therapist or substitute for human peers"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-043", "CLM-TURKLE-044", "CLM-TURKLE-046"]
+    consumers: ["C1-profile-interview", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-TURKLE-046
+    statement: "Turkle rejects technological fixes ('empathy apps') for an empathy deficit caused by missing human talk: apps for sociability increase sociability on apps, not ease face-to-face."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "10-the-flight-from-conversation.md:L351 § Paths Forward"
+    quote: "Apps for sociability may increase sociability on apps; what children are missing, however, is an ease with each other face-to-face, the context in which empathy is born."
+    canon_relation: Author-Explicit
+    evidence_mode: "Authorial critique (echoed at 25-end-of-forgetting.md:L253-259)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "Tertius use (Agent-Inferred): Tertius's success metric is real offline coffee chats, never chat-time with Tertius"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-039", "CLM-TURKLE-045"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-047
+    statement: "Getting to know someone is not enhanced by efficiency: people do not reveal themselves deeply on a tight script; understanding requires backtracking, repetition, and time."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "17-romance-the-nothing-gambit.md:L201 § Who Are You? Imposing Order"
+    quote: "But getting to know other people, appreciating them, is not necessarily a task enhanced by efficiency. This is because people don’t reveal themselves, deeply, in efficient ways."
+    canon_relation: Author-Explicit
+    evidence_mode: "Authorial observation (romance chapter)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "Tertius use (Agent-Inferred): do not over-pack a 45-minute coffee brief with 10 bullet points; leave space for slow discovery"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-011", "CLM-TURKLE-024"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-TURKLE-048
+    statement: "Privacy is a precondition for candid conversation and self-reflection; when users know communications are tracked or commodified, they self-censor and conform."
+    knowledge_kind: domain
+    source: reclaiming-conversation-turkle
+    locator: "10-the-flight-from-conversation.md:L309 § The Three Chairs"
+    quote: "The boundaries have blurred between private communication and routine surveillance, between private communication and its repackaging as a commodity."
+    canon_relation: Author-Explicit
+    evidence_mode: "Authorial argument (expanded in 22-the-public-square.md and 23-the-nick-of-time.md:L109-121)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "Tertius use (Agent-Inferred): aligns with privacy-isolation floor and explicit visibility flags"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-TURKLE-037"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]

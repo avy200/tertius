@@ -1,0 +1,147 @@
+# Tertius — Controlled Evidence Vocabulary & Orthogonal Marks (Stage 4)
+# Grounded in Mindprinting v2, docs/MINDPRINT-PROCESS.md (§3–§4), charter.md, and accepted system-spec.
+# Rule: evidence_mode governs CONFIDENCE/SUPPORT; orthogonal marks govern USE/TRANSFERABILITY.
+
+version: "0.1"
+standing: proposed
+governed_by:
+  - "docs/MINDPRINT-PROCESS.md"
+  - "mindprints/tertius/charter.md"
+
+evidence_types:
+  - id: "Spec/standard"
+    label: "Operational Specification or Formal Contract"
+    description: "Authoritative system policy, architectural specification, or machine-verified contract (e.g., Tertius System Spec, domain.ts LemmaScript invariants, Postgres constraints)."
+    typical_confidence: high
+    error_exposure:
+      - "Spec drift if implementation diverges from the document."
+      - "Unspecified edge cases (e.g., rescue-failure branch) must not be silently invented as spec-stated."
+    use_rules:
+      - "Wins over craft canon on any system, invariant, or policy fact."
+      - "Distinguish explicitly between proven invariants (domain.ts) and non-proven runtime properties (races, DST, judgment quality)."
+
+  - id: controlled_test
+    label: "Controlled Experiment or Quasi-Experiment"
+    description: "Empirical claim backed by a randomized, lab, or controlled intervention study (e.g., lab phone-presence experiment, randomized market experiment)."
+    typical_confidence: high
+    error_exposure:
+      - "External-validity gap between lab/student cohorts and a ~100-person workplace coffee-chat room."
+      - "Replication uncertainty when cited secondhand without inspecting the primary paper."
+    use_rules:
+      - "Attach [secondhand] whenever the primary paper was not inspected by the distiller."
+      - "Apply domain transfer marks ([market->small-room], [clinical->salon], etc.) before converting into operational rules."
+
+  - id: field_study
+    label: "Field Study, Meta-Analysis, or Observational Dataset"
+    description: "Empirical finding from real-world organizational, market, or longitudinal data (e.g., sociometric-badge workplace studies, clearinghouse data, multi-study meta-analyses)."
+    typical_confidence: high
+    error_exposure:
+      - "Confounding variables and correlation mistaken for causation."
+      - "Scale or era mismatch (large clearinghouse or 2010s workplace vs. current ~100-person internal room)."
+    use_rules:
+      - "Preserve author caveats about correlation vs. causation."
+      - "Attach [secondhand] if relayed through a canon book and [vintage] if era-bound."
+
+  - id: case
+    label: "Worked Case, Historical Account, or Qualitative Interview"
+    description: "Concrete organizational case, historical episode, clinical vignette, or structured qualitative interview reported by an author."
+    typical_confidence: medium
+    error_exposure:
+      - "Selection bias, survivor bias, and anecdotal over-generalization."
+      - "Unverified self-reported outcomes (e.g., single-firm anecdotes)."
+    use_rules:
+      - "Use to illustrate mechanisms, surface failure modes, or form hypotheses—never as universal statistical law."
+      - "Keep context boundaries explicit (scale, culture, stakes)."
+
+  - id: mechanism
+    label: "Theoretical or Structural Mechanism"
+    description: "Causal, behavioral, or structural model explaining how an interaction, market, or cognitive process works (e.g., see-saw principle, offer/block/accept, virtuous circle of solitude, congestion)."
+    typical_confidence: medium
+    error_exposure:
+      - "Ideal-type models treated as exceptionless laws."
+      - "Mechanism valid in its native domain (stage, clinic, clearinghouse) failing on transfer to coffee chats."
+    use_rules:
+      - "Always pair with explicit scope limits and applicable transfer marks."
+      - "Preserve Author-Contested counter-mechanisms rather than flattening."
+
+  - id: traceable_author_statement
+    label: "Traceable Author Definition, Principle, or Prescription"
+    description: "Direct normative rule, conceptual definition, or craft prescription stated explicitly by a canon author with a verbatim source locator."
+    typical_confidence: medium
+    error_exposure:
+      - "Author advocacy or personal style mistaken for empirical proof."
+      - "Tension with another canon author or with Tertius's voluntary workplace constraints."
+    use_rules:
+      - "Quote verbatim with chapter:line locator or paraphrase without quotes."
+      - "Cross-source disagreements remain preserved in canon-boundaries.md; never flatten into false consensus."
+
+  - id: expert_judgment
+    label: "Practitioner Heuristic or Studio/Clinical Craft Judgment"
+    description: "Tacit craft rule or heuristic derived from extended domain practice (teaching, directing, hosting, clinical interviewing) without formal empirical testing."
+    typical_confidence: medium
+    error_exposure:
+      - "Domain-specific pedagogy (e.g., actor training, therapy) leaking into Tertius's non-coaching, non-clinical remit."
+    use_rules:
+      - "Gate through transfer marks and Charter §2 out-of-bounds checks (never therapist, clinical coach, or HR proxy)."
+
+  - id: agent_inference
+    label: "Agent-Inferred Implication"
+    description: "Operational implication for Tertius synthesized by the distiller or compiler from canon or spec, not explicitly stated by the source author."
+    typical_confidence: low
+    error_exposure:
+      - "Over-extrapolation beyond source warrant or silent policy invention."
+    use_rules:
+      - "MUST be explicitly marked Agent-Inferred in all outputs and claim records."
+      - "Cannot override domain.ts invariants, system-spec policy, or Trust Floor suites."
+
+orthogonal_marks:
+  # Marks govern USE and TRANSFERABILITY, orthogonal to confidence/evidence_mode.
+  - mark: "[market->small-room]"
+    values: ["clean", "contested", "does-not-transfer"]
+    scope: "Large-scale matching-market or institutional-lab mechanisms (e.g., Roth, Gertner) transferred into a ~100-person voluntary internal coffee-chat room."
+    use_rules:
+      clean: "Safe to operationalize in Salonnière matching judgment (C2, C3, C4)."
+      contested: "Use only as a tentative hypothesis or weigh against opposing canon in Stage 4."
+      does-not-transfer: "Quarantined; do NOT operationalize in Tertius runtime bundles."
+
+  - mark: "[clinical->salon]"
+    values: ["clean", "contested", "does-not-transfer"]
+    scope: "Mandatory on clinical/therapeutic sources (e.g., Ecker): separates transferable insights about implicit emotional coherence and non-defensive curiosity from clinical reconsolidation techniques."
+    use_rules:
+      clean: "Permitted as background craft stance for curious, non-judgmental interviewing (C1) without therapeutic framing."
+      contested: "Requires explicit workplace-safety guardrail before any use."
+      does-not-transfer: "Strictly forbidden for Tertius (Charter §2: never a therapist or clinical coach)."
+
+  - mark: "[stage->coffee]"
+    values: ["clean", "contested", "does-not-transfer"]
+    scope: "Theatrical improvisation sources (e.g., Johnstone): separates conversational status/offer mechanics from performance exercises."
+    use_rules:
+      clean: "Safe to operationalize in conversational framing, interviewing, and intro writing (C1, C5)."
+      contested: "Apply cautiously; verify text-channel applicability and honesty/consent boundaries."
+      does-not-transfer: "Quarantined; never use stage games, insult drills, masks, or actor coaching."
+
+  - mark: "[event->chat]"
+    values: ["clean", "contested", "does-not-transfer"]
+    scope: "Multi-person gathering craft (e.g., Parker): separates hosting/framing mechanics that transfer to 1:1 or trio coffee chats from large-group event facilitation."
+    use_rules:
+      clean: "Safe to operationalize in Consigliere intros, framing, and peer-equalizing norms (C5)."
+      contested: "Weigh against open-inclusion voluntary workplace norms in Stage 4."
+      does-not-transfer: "Quarantined; do not import large-room facilitation rituals or venue-control assumptions."
+
+  - mark: "[vintage]"
+    values: ["bare_mark"]
+    scope: "Warrant depends on era-contingent workplace, cultural, or technology conditions (e.g., 1960s British theatre class norms, 2015 device/platform landscape, mid-20th-century Bell Labs monopoly, unverified cafe listings)."
+    use_rules:
+      default: "Do not cite era-specific examples as current empirical facts; extract only the underlying mechanism if independently defensible."
+
+  - mark: "[secondhand]"
+    values: ["bare_mark"]
+    scope: "Claim rests on a third-party study, experiment, or statistic summarized by the canon author that the distiller has not independently inspected."
+    use_rules:
+      default: "Cap confidence appropriately; preserve author caveats; never present secondhand figures as independently verified primary data."
+
+  - mark: "[live-state: not canon]"
+    values: ["bare_mark"]
+    scope: "Mutable operational data mentioned in the spec or snapshots (e.g., Herald Square cafe list, active roster, live schedules, current prompt version)."
+    use_rules:
+      default: "Never bake into compiled mindprint canon as timeless truth; always read at runtime from the authoritative system (repo seed file, Postgres, Redis, Edge Config)."

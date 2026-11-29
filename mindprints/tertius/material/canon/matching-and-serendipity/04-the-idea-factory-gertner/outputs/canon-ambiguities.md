@@ -1,0 +1,46 @@
+# Canon Ambiguities — Gertner, *The Idea Factory*
+
+Internal tensions, evidence limits, and silences in Jon Gertner's *The Idea Factory* (2012). Cross-source tensions are isolated to the mandatory closing section and explicitly labeled where they reference unread canon sources.
+
+## A. Internal tensions preserved in Gertner (do not flatten)
+
+**A1. Planned organization vs. accidental serendipity.** Mervin Kelly insisted on deliberate institutional planning—connected buildings, July 1945 mixed-discipline groups, critical mass (`14-five-solid-state.md:L13, L23`; `18-nine-formula.md:L27`). Yet Gertner directly undercuts a purely planned reading: "it was hard to deny that wholly unscientific factors—serendipity and chance, for example—played a part in the Labs’ innovations. Hadn’t Bardeen been out of luck in finding an office, for instance, and then just happened to camp out in Brattain’s laboratory?" (`15-six-house-of-magic.md:L137`; CLM-GERTNER-007). Gertner preserves both without quantifying their relative share.
+
+**A2. Open-door collaboration vs. solitary genius.** Bell Labs' unwritten rule forbade closed doors (`15-six-house-of-magic.md:L81`; CLM-GERTNER-029), yet Claude Shannon worked with his door closed and produced information theory largely solo—while still crediting Bell Labs' environment and problems (`16-seven-the-informationist.md:L95, L111`; CLM-GERTNER-035). Meanwhile, selective exceptions for Shannon bred quiet peer envy and made his freedom feel like a "special favor" (`17-eight-man-and-machine.md:L69`).
+
+**A3. Unsparing idea critique vs. psychological rapport.** Walter Brattain credited the solid-state group's breakthroughs to high rapport and discussing things "freely" (`14-five-solid-state.md:L69`; CLM-GERTNER-022), and Jim Fisk relaxed rooms with slapstick (`13-four-war.md:L51`). Yet Kelly and Pierce routinely frightened subordinates by raking through their ideas "ruthlessly and without regard to their feelings" (`22-twelve-an-instigator.md:L43`; CLM-GERTNER-036), and Bill Baker demolished premature certainty with Socratic interrogation (`24-fourteen-futures-real-and-imagined.md:L63`). John Mayo argued "you cannot manage ideas and manage people the same way" (`30-twenty-echoes.md:L45`). Gertner does not resolve which style is superior; both coexisted inside Bell Labs.
+
+**A4. Monopoly shelter as enabler vs. monopoly as sedative.** AT&T's regulated monopoly provided patient 5-to-20-year funding and captive markets (`18-nine-formula.md:L31-L33`; CLM-GERTNER-038), yet the same monopoly made AT&T "conservative and non-competitive" (`13-four-war.md:L55`; `19-ten-silicon.md:L13`; CLM-GERTNER-049), slowed transistor deployment, bred Picturephone groupthink (`25-fifteen-mistakes.md:L71`), and left executives unable to compete after 1984 (`29-nineteen-inheritance.md:L21`).
+
+**A5. Freedom vs. direction ("circumscribed freedom").** Harold Arnold warned that "invention is not to be scheduled nor coerced" (`11-two-west-to-east.md:L13`), yet John Pierce found total freedom disorienting ("Too much freedom is horrible", `22-twelve-an-instigator.md:L31`; CLM-GERTNER-028), and Morry Tanenbaum praised Bell Labs' "circumscribed freedom" anchored to AT&T's 60-year mission (`30-twenty-echoes.md:L63`; CLM-GERTNER-041). Where helpful constraint ends and stultifying control (like Kelly vetoing Echo, CLM-GERTNER-046) begins is an unresolved tension throughout the book.
+
+**A6. Universal principles vs. unrepeatable era.** In the Introduction, Gertner claims "the principles of innovation largely have not" changed (`08-introduction-wicked-problems.md:L19`). Yet in Chapter 20 he quotes Pierce that "Bell Labs functioned in a world not ours" (`30-twenty-echoes.md:L51`; CLM-GERTNER-043) and concludes that expecting modern firms like Google or Apple to behave like Bell Labs is "misplaced, if not naive" (`30-twenty-echoes.md:L75`; CLM-GERTNER-042).
+
+**A7. Insular campus focus vs. urban cultural variety.** Moving from Manhattan's West Street to suburban Murray Hill gave Bell Labs its legendary connected campus, yet Betty Shannon lamented that it replaced Greenwich Village lunches and bookstores with cafeteria monotony (`17-eight-man-and-machine.md:L67`; CLM-GERTNER-006).
+
+## B. Evidence limits and provenance
+
+- **Genre:** Narrative institutional history built from archival memos, AT&T/Bell Labs records, and retrospective oral histories/interviews (many conducted decades after the events—e.g., Nyquist's lunch-and-patents story at `16-seven-the-informationist.md:L109` is an informal internal recollection with no statistical table reproduced).
+- **Explicit archival gap:** Gertner notes that no private papers fully explain Mervin Kelly's rationale for the July 1945 reorganization beyond Case 38139 (`14-five-solid-state.md:L25`).
+- **Survivorship and prestige bias:** The book tracks six extraordinary men (Kelly, Fisk, Shockley, Shannon, Pierce, Baker) at a 15,000-person monopoly lab. Non-star staff appear mainly as background (the technical assistants' lunch subculture is an important exception, `18-nine-formula.md:L29`).
+- **Era-bound (`[vintage]`):** 1920s–1984 regulated monopoly, mid-century corporate gender/racial norms (including pre-war anti-Semitism, `13-four-war.md:L21`, and "never to seduce the secretaries", `15-six-house-of-magic.md:L81`), and physical paper/hallway/cafeteria workflows.
+
+## C. Silences on questions Tertius must answer
+
+1. **Small-room scale (~100 people):** Bell Labs relied on "critical mass" inside a 15,000-person, 1,200-PhD institution (`08-introduction-wicked-problems.md:L7`; `18-nine-formula.md:L27`). Gertner says nothing about how cross-disciplinary matching behaves in a 100-person voluntary pool.
+2. **Matching mechanics, timing, and scheduling:** No guidance on how to pair strangers, weigh wait times, manage availability scarcity, or rescue disrupted meetings.
+3. **Privacy and consent:** Bell Labs' culture assumed open doors, witnessed notebooks, and day-one IP assignment. Voluntary opt-in, matching-only privacy flags, and reason-free passing are completely outside Gertner's scope.
+4. **Intro-note craft and 45-minute structure:** Gertner documents hallway drop-ins and lunches, not how a third-party consigliere writes personalized introductions or manages a 45-minute first meeting.
+5. **Pre-confirmation anonymity:** Bell Labs' brokering was explicitly reputation-driven (sending a new hire to "the guy who wrote the definitive book", `18-nine-formula.md:L15`). Gertner never considers blind-until-confirmed matching.
+
+## Cross-source tensions to carry to Stage 4
+
+*Items 1–4 map to the seeded disagreements in `docs/MINDPRINT-PROCESS.md` §5. Any characterization of unread canon sources is a hypothesis, not a Stage-3 conclusion.*
+
+1. **Matching optimization vs. engineered serendipity (seeded).** Gertner preserves an internal tension between Kelly's deliberate interdisciplinary planning (CLM-GERTNER-001, -020) and accidental proximity (Bardeen camping in Brattain's lab, CLM-GERTNER-007; informal lunches, CLM-GERTNER-026). How much structure vs. chance should Tertius engineer?
+2. **Match sooner vs. wait for a thicker market (seeded).** Bell Labs' "critical mass" (`18-nine-formula.md:L27`) and 5-to-20-year horizons (CLM-GERTNER-038) depended on massive thickness and patience—the opposite of Tertius's spec rule ("a chat this week beats a slightly better one next month").
+3. **Curated exclusion vs. open inclusion (seeded).** Bell Labs combined extreme hiring selectivity (~1,200 PhDs; plus historical pre-war exclusion, CLM-GERTNER-050) with radical internal openness ("not to refuse help to a colleague, regardless of his rank", CLM-GERTNER-029). Compare with a company-wide voluntary opt-in room and Parker's purposeful narrowing.
+4. **Emotional depth vs. workplace safety (seeded).** Bell Labs tolerated blunt, frightening intellectual critique (Kelly/Pierce, CLM-GERTNER-036) alongside warm rapport (Brattain, CLM-GERTNER-022). Stage 4 must keep ruthless critique quarantined (`does-not-transfer`) while preserving curious questioning (Nyquist, CLM-GERTNER-014).
+5. **Prestige-led brokering vs. "rank stays at the door" (spec tension).** Bell Labs supervisors sent junior hires to famous experts specifically because of their stature (`18-nine-formula.md:L15`; `30-twenty-echoes.md:L91`), whereas Tertius hides identities until confirmation and gives the junior an expert opener.
+6. **Shared unifying mission vs. heterogeneous personal asks (hypothesis).** Pierce argued Bell Labs' informal exchanges worked because "People cared about everything" around one unifying communications mission (`28-eighteen-afterlives.md:L95`; CLM-GERTNER-041). In a modern ~100-person company, how much shared mission exists—and how should Tertius handle people with divergent personal obsessions?
+7. **Spatial proximity vs. scheduled mediation (hypothesis).** Kelly insisted "Physical proximity ... was everything. People had to be near one another. Phone calls alone wouldn’t do" (`18-nine-formula.md:L17`). This aligns with Tertius's in-person Herald Square coffee chats, while leaving open how scheduled 45-minute meetings compare to unscheduled hallway/cafeteria collisions (compare Johnson/Collins at Stage 4).

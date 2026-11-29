@@ -1,0 +1,717 @@
+# Atomic claim records — conversation-and-status/03-the-six-conversations-holleman
+# Source: Heather Holleman, The Six Conversations: Pathways to Connecting in an Age of Isolation
+#   and Incivility (Moody Publishers, 2022).
+# Locators = exact `chapter.md:Lnn` against:
+#   mindprints/tertius/material/canon/conversation-and-status/03-the-six-conversations-holleman/source/clean/chapters/
+# All records: verification unreviewed_extraction, standing proposed (pending Gate G2).
+# canon_relation: Author-Explicit | Author-Consistent | Author-Contested | Agent-Inferred | Agent-Original
+# evidence_mode: Author-assertion | Practitioner-anecdote | Third-party-data [secondhand] | Agent-inference
+# Scope discipline: every claim explicitly marks whether it is secularly portable vs. faith/Christian-specific
+#   or setting-specific (classroom, ministry, in-person).
+# `secondhand: true` = bare mark [secondhand] per docs/MINDPRINT-PROCESS.md §3.
+
+version: "0.1"
+track: conversation-and-status
+source_default: "The Six Conversations — Heather Holleman"
+claims:
+
+  - claim_id: CLM-HOLLEMAN-001
+    statement: "Holleman frames the book's central intervention around moving from knowing someone's name to warm relationships via good questions rooted in interpersonal curiosity and three companion mindsets."
+    knowledge_kind: domain
+    source: holleman-six-conversations
+    locator: "08-a-conversation-revival.md:L55"
+    quote: "It offers the missing ingredients—how we move from knowing someone’s name to vital warm relationships—by presenting the linchpin: good questions, stemming from interpersonal curiosity (along with three other mindsets you’ll learn in chapter 1), designed to foster intimacy."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: secularly portable core thesis (though Holleman's origin story for the 6 categories in the same paragraph is Christian evangelism training)
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-004, CLM-HOLLEMAN-022]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-002
+    statement: "Holleman cites the Harvard Grant Study (George Vaillant) and the 2018 Cigna loneliness survey (46% sometimes/always alone, 43% relationships not meaningful, Gen Z loneliest) as empirical motivation for building conversational connection."
+    knowledge_kind: empirical
+    source: holleman-six-conversations
+    locator: "08-a-conversation-revival.md:L21"
+    quote: "Dr. George Vaillant reports, “Warm, intimate relationships are the most important prologue to a good life.”1"
+    canon_relation: Author-Explicit
+    evidence_mode: Third-party-data [secondhand]
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: secularly portable background motivation; US/college-heavy survey context (2018-2021 pre/post-COVID)
+    standing: proposed
+    confidence: medium
+    relations: [CLM-HOLLEMAN-001]
+    consumers: [C1-profile-interview]
+
+  - claim_id: CLM-HOLLEMAN-003
+    statement: "Holleman defines the Six Conversations as six dimensions of human experience—Social, Emotional, Physical, Cognitive, Volitional, and Spiritual—serving as a mental framework for what to ask to start, where to pivot when stuck, and where to linger when energy rises."
+    knowledge_kind: framework
+    source: holleman-six-conversations
+    locator: "08-a-conversation-revival.md:L61"
+    quote: "They allow you to run through a mental framework to know *what to ask* when launching into a conversation, *where to go next* when you feel stuck, and *where to linger* as you sense your conversation partner enjoying and responding to your category of questions."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: 5 of 6 categories (Social, Emotional, Physical, Cognitive, Volitional) are fully secularly portable; Spiritual category requires secular scoping (meaning/wonder/values) or exclusion in a secular workplace salon
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-026, CLM-HOLLEMAN-031, CLM-HOLLEMAN-032]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-004
+    statement: "Holleman identifies Four Mindsets of a Loving Conversation required for warm connection: Be Curious (interpersonal curiosity), Believe the Best (positive regard), Express Concern (investment), and Share Your Life (mutual sharing); great conversations fail if any one is absent."
+    knowledge_kind: framework
+    source: holleman-six-conversations
+    locator: "10-the-four-mindsets-of-a-loving-conversation.md:L23"
+    quote: "Great conversations involve these essential elements of interest, liking, caring, and sharing. Great conversations cannot happen in the absence of one of these elements."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: secularly portable conversational framework (draws on Mirivel and Hess et al.; later chapters add Christian theological grounding)
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-005, CLM-HOLLEMAN-007, CLM-HOLLEMAN-008, CLM-HOLLEMAN-009]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-005
+    statement: "Holleman cites Todd Kashdan's curiosity research to argue that interpersonal curiosity expands knowledge, strengthens social relationships, improves well-being, and helps people handle rejection with less aggression."
+    knowledge_kind: empirical
+    source: holleman-six-conversations
+    locator: "10-the-four-mindsets-of-a-loving-conversation.md:L75"
+    quote: "In the longer term, consistently acting on curious feelings functions to expand knowledge, build competencies, strengthen social relationships, and increase intellectual and creative capacities.8"
+    canon_relation: Author-Explicit
+    evidence_mode: Third-party-data [secondhand]
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: secularly portable psychology claim
+    standing: proposed
+    confidence: medium
+    relations: [CLM-HOLLEMAN-004, CLM-HOLLEMAN-006]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-006
+    statement: "When curiosity does not come naturally, Holleman recommends role-playing curiosity via Roger Schwarz's prompt 'What would I say if I were curious?' and notes that curiosity defuses anger because it is hard to be mad and curious at the same time."
+    knowledge_kind: heuristic
+    source: holleman-six-conversations
+    locator: "10-the-four-mindsets-of-a-loving-conversation.md:L83"
+    quote: "She began to ask herself this question: “What would I say *if* I were curious?” This single question helped her build her curiosity.12"
+    canon_relation: Author-Explicit
+    evidence_mode: Third-party-data [secondhand]
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: secularly portable workplace and interpersonal technique
+    standing: proposed
+    confidence: medium
+    relations: [CLM-HOLLEMAN-005, CLM-HOLLEMAN-012]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-007
+    statement: "Curiosity without positive regard (believing the best) fails: when people ask questions out of duty, gossip-hunting, or argument-trapping rather than genuine liking and respect, conversation partners stay guarded."
+    knowledge_kind: causal
+    source: holleman-six-conversations
+    locator: "10-the-four-mindsets-of-a-loving-conversation.md:L101"
+    quote: "Without positive regard (believing the best), our attempts at curiosity won’t make much difference."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: secularly portable (borrows Carl Rogers's positive regard; later in L111 Holleman adds a Christian grace framing that is faith-specific)
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-004, CLM-HOLLEMAN-022]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-008
+    statement: "Investment (expressing concern) goes beyond curiosity and liking by caring about the outcome of what someone shares—following up on their challenges and celebrations—without taking on everyone's problems as one's own."
+    knowledge_kind: domain
+    source: holleman-six-conversations
+    locator: "10-the-four-mindsets-of-a-loving-conversation.md:L137"
+    quote: "Investment doesn’t mean to take on everyone’s problems as your own, but it does mean you position yourself to support others as you can, to care about them, and to imagine an interconnectedness with their lives."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: secularly portable interpersonal boundary (note: Tertius as an AI matchmaker expresses investment via follow-up/memory, not personal burden-bearing)
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-004, CLM-HOLLEMAN-019]
+    consumers: [C1-profile-interview, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-HOLLEMAN-009
+    statement: "Without mutual sharing (self-disclosure), asking curious, warm, concerned questions makes the interaction feel like an interview or therapy session rather than a warm peer relationship."
+    knowledge_kind: causal
+    source: holleman-six-conversations
+    locator: "10-the-four-mindsets-of-a-loving-conversation.md:L149"
+    quote: "You can ask questions rooted in interpersonal curiosity, from a position of positive regard, and express great concern, but at that point, you might feel more like an interviewer or even a therapist."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: secularly portable for peer-to-peer coffee chats (note: asymmetrically applies to Tertius itself during C1 onboarding, where Tertius IS an interviewer and must not fabricate personal life stories)
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-004, CLM-HOLLEMAN-044]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-010
+    statement: "Before shifting to share one's own related story, Holleman advises waiting until the other person has shared thoroughly—even asking 'Is there more to that story?'—so mutual sharing does not hijack the floor."
+    knowledge_kind: heuristic
+    source: holleman-six-conversations
+    locator: "10-the-four-mindsets-of-a-loving-conversation.md:L165"
+    quote: "Instead of interrupting to immediately discuss your life, wait until they have shared thoroughly. You might even ask, “Is there more to that story?” to make sure others have finished sharing what they want and need to share."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: secularly portable conversational craft
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-009, CLM-HOLLEMAN-016]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-011
+    statement: "Holleman explicitly grounds her theology of loving conversation in Christian Scripture (Philippians 2:3-7, Romans 12, 1 Thessalonians 2:8, John 17) and treats the person in front of her as a VIP/honored guest; while she invites non-Christians to read the Bible as wisdom literature, the theological warrant is faith-specific."
+    knowledge_kind: domain
+    source: holleman-six-conversations
+    locator: "11-a-theology-of-a-loving-conversation.md:L15"
+    quote: "My Christian tradition provides the perfect framework for how I approach what it means to care for, include, and ultimately love others, especially at the basic level of conversation. We can learn from this tradition even if we come from a different religious position."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: faith/Christian-specific framing (Ch. 2 & Ch. 11); do NOT import biblical/Holy Spirit/prayer framing into a secular workplace salon; only the secularized humility/honored-guest stance is portable
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-034, CLM-HOLLEMAN-046]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-012
+    statement: "Citing Rick Hanson and Sobieraj & Berry's 'outrage industry' research, Holleman argues that rage, mockery, and shaming put the brain into a narrow reactive mode that blocks complex thinking and openness, whereas positive emotion enables a broad responsive mode capable of learning and connection."
+    knowledge_kind: causal
+    source: holleman-six-conversations
+    locator: "12-our-current-climate.md:L23"
+    quote: "Psychologist and UC Berkeley research fellow Dr. Rick Hanson explains, “When people are in their reactive mode, their perceptual world narrows.”"
+    canon_relation: Author-Explicit
+    evidence_mode: Third-party-data [secondhand]
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: secularly portable communication psychology (note: Holleman concedes at L19 that public protest/outrage has a place in systemic justice, distinguishing systemic protest from interpersonal persuasion)
+    standing: proposed
+    confidence: medium
+    relations: [CLM-HOLLEMAN-013, CLM-HOLLEMAN-006]
+    consumers: [C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-HOLLEMAN-013
+    statement: "For dialoguing across disagreement, Holleman teaches a four-part rhetorical strategy: listen, find common ground, summarize the other person's viewpoint, and connect over core values rather than verbal jousting."
+    knowledge_kind: heuristic
+    source: holleman-six-conversations
+    locator: "12-our-current-climate.md:L33"
+    quote: "I tell my students the key to dialoguing effectively in important conversations involves listening, finding common ground, summarizing your conversation partner’s viewpoint, and showing how your position ultimately benefits them. It’s about connecting over core values."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: secularly portable rhetoric and workplace dialogue craft (note: later in Ch. 3 L49-L52 Holleman shifts to spiritual-warfare/Satan-as-divider framing, which is strictly faith-specific)
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-012]
+    consumers: [C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-014
+    statement: "Holleman proposes Three Fresh Goals for Conversation: to mutually encourage, to aid personal growth, and to marvel (experience awe)—framing awe as a prosocial 'small self' state that reduces self-focus and increases connection."
+    knowledge_kind: framework
+    source: holleman-six-conversations
+    locator: "13-whats-a-conversation-for.md:L147"
+    quote: "I liked what I studied about how awe “reduces self-focus, promotes social connection, and fosters prosocial actions by encouraging a ‘small self.’”5"
+    canon_relation: Author-Explicit
+    evidence_mode: Third-party-data [secondhand]
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: partially secularly portable: encouragement (noticing strengths/care), personal growth (goals/projects), and intellectual/natural awe ('what fascinates you to the point of awe?') are secularly portable; Holleman's prayer/God-nearness/worship prescriptions (L39-L55, L179-L213) are faith-specific
+    standing: proposed
+    confidence: medium
+    relations: [CLM-HOLLEMAN-015, CLM-HOLLEMAN-035]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-015
+    statement: "Holleman catalogs Ten Pitfalls that sabotage the Three Fresh Goals: criticizing, complaining, and unsolicited advice-giving (discouragement); self-absorption, divisiveness, flattery, manipulation, and codependence (thwarting growth); gossip and arrogance (sabotaging awe)."
+    knowledge_kind: framework
+    source: holleman-six-conversations
+    locator: "14-what-goes-wrong-in-conversation.md:L11"
+    quote: "As I set out to study the literature regarding toxic conversational behaviors, as well as gathering the opinions of others, I discovered ten poor conversational attitudes and behaviors—what I call the Ten Pitfalls to Avoid in Conversation."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: secularly portable diagnostic taxonomy for workplace and personal conversations
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-014, CLM-HOLLEMAN-036, CLM-HOLLEMAN-037]
+    consumers: [C1-profile-interview, C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-HOLLEMAN-016
+    statement: "Holleman distills conversational basics into the Four Ls: Letting others speak (two-minute turn-taking, avoiding interrupting/'breaking someone's voice'), Listening (for transformation, surprise, and core values), Limiting distractions (phone away + keeping a memory notebook), and Loving through your face (attunement)."
+    knowledge_kind: framework
+    source: holleman-six-conversations
+    locator: "16-revisiting-the-basics.md:L29"
+    quote: "I learned the art of *conversational turn-taking* and practiced not speaking for more than a few minutes at a time."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: secularly portable; 'Loving through your face' applies to in-person coffee chats only (not Tertius's text/SMS turns); 'Limiting distractions' notebook practice maps directly to Tertius's notebook
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-017, CLM-HOLLEMAN-018, CLM-HOLLEMAN-019, CLM-HOLLEMAN-020]
+    consumers: [C1-profile-interview, C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-HOLLEMAN-017
+    statement: "Listening well is not passive attention; it requires listening for three specific signals: stories of change/transformation, what surprises or disturbs you (Margaret Wheatley), and recurring core values (Tim Irwin) that you can name back to the speaker."
+    knowledge_kind: heuristic
+    source: holleman-six-conversations
+    locator: "16-revisiting-the-basics.md:L89"
+    quote: "Supportive listening involves *listening for a whole narrative and interpreting the information someone gives you to make a larger story about their lives*."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: secularly portable listening craft; directly transferable to C1 onboarding interviews
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-016, CLM-HOLLEMAN-041]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-018
+    statement: "Citing Thornton et al. (2014), Holleman notes that even the mere presence of a cellphone on a table creates distraction and undermines focus during conversation."
+    knowledge_kind: empirical
+    source: holleman-six-conversations
+    locator: "16-revisiting-the-basics.md:L143"
+    quote: "Even having the cellphone present on a table during a meal, for example, creates the illusion of distraction and lack of focus.8"
+    canon_relation: Author-Explicit
+    evidence_mode: Third-party-data [secondhand]
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: secularly portable in-person meeting hygiene
+    standing: proposed
+    confidence: medium
+    relations: [CLM-HOLLEMAN-016]
+    consumers: [C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-019
+    statement: "Keeping a private post-conversation notebook of upcoming events, milestones, and interests—rather than looking clinical—builds deep relational warmth when you follow up later."
+    knowledge_kind: heuristic
+    source: holleman-six-conversations
+    locator: "16-revisiting-the-basics.md:L145"
+    quote: "While this may sound clinical and too robotic to you, I can assure you that taking notes—like you’re a student of your new friend—will serve you well in conversation and immediately form a special bond."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: secularly portable (Holleman uses a prayer journal; the secularized note-taking/follow-up mechanic is directly portable to Tertius's notebook, subject to privacy-isolation rules)
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-008, CLM-HOLLEMAN-016]
+    consumers: [C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-HOLLEMAN-020
+    statement: "Citing Boothby et al. (2018) on the 'liking gap,' Holleman argues that people systematically underestimate how much conversation partners like them—an illusion that is even stronger among shyer speakers."
+    knowledge_kind: empirical
+    source: holleman-six-conversations
+    locator: "17-handling-fear-and-self-consciousness.md:L25"
+    quote: "We found that following interactions, people systematically underestimated how much their conversation partners liked them and enjoyed their company, an illusion we call the *liking gap*."
+    canon_relation: Author-Explicit
+    evidence_mode: Third-party-data [secondhand]
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: secularly portable social psychology finding explaining awkwardness and introvert hesitation
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-021, CLM-HOLLEMAN-038]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-021
+    statement: "Citing Hart, VanEpps, and Schweitzer (2021), Holleman reports that people overestimate the awkwardness and negative impression of asking sensitive or personal questions; respondents generally welcome them and feel closer afterward."
+    knowledge_kind: empirical
+    source: holleman-six-conversations
+    locator: "17-handling-fear-and-self-consciousness.md:L39"
+    quote: "Whether talking with a friend or with a new acquaintance, people do not mind answering sensitive questions nearly as much as those contemplating asking the sensitive questions anticipate,” and these questions do not create a negative impression in the mind of the respondent.10"
+    canon_relation: Author-Explicit
+    evidence_mode: Third-party-data [secondhand]
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: secularly portable (with workplace appropriateness limits: Holleman herself notes cultural/regional norms against nosiness at L37 and advises respecting when someone says they aren't ready to talk at 18-the-six-conversations.md:L145)
+    standing: proposed
+    confidence: medium
+    relations: [CLM-HOLLEMAN-020, CLM-HOLLEMAN-024]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-022
+    statement: "Questions alone do not create connection: without the underlying Four Mindsets and Three Fresh Goals, asking great questions comes off as rapid-fire interrogation that drops like rocks into a pond."
+    knowledge_kind: causal
+    source: holleman-six-conversations
+    locator: "18-the-six-conversations.md:L15"
+    quote: "if you have all the great questions without the foundational mindsets that undergird these questions, you’ll come off as some kind of rapid-fire interviewer. You’ll carry around questions like rocks you throw into the pond of someone’s heart; you might get some ripples of a conversation, but ultimately, the question will land at the bottom of the water with no lasting impact."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: secularly portable core warning against checklist-style interviewing and generic icebreakers
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-004, CLM-HOLLEMAN-007]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-023
+    statement: "Citing Karen Huang et al. (2017) via Joe Keohane, Holleman emphasizes that people who ask more questions—especially follow-up questions—are better liked and perceived as more caring and understanding."
+    knowledge_kind: empirical
+    source: holleman-six-conversations
+    locator: "18-the-six-conversations.md:L37"
+    quote: "We read how psychologist Karen Huang and her colleagues realized that “people who ask more questions, particularly follow-up questions, are better liked by their conversation partners.”10"
+    canon_relation: Author-Explicit
+    evidence_mode: Third-party-data [secondhand]
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: secularly portable interpersonal communication finding
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-022, CLM-HOLLEMAN-024]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-024
+    statement: "To open conversations smoothly and bypass dead-end small talk, Holleman recommends three concrete opener techniques: 'spark' questions (topics that trigger joy/excitement, e.g., passion projects, highlights), 'numbers' questions (low-friction factual anchors like 'How long...?' or 1-to-10 scale + 'What would get you to a 10?'), and 'How 'bout you?' bounce-backs."
+    knowledge_kind: heuristic
+    source: holleman-six-conversations
+    locator: "18-the-six-conversations.md:L33"
+    quote: "Questions with numbers for the answer help people get into a conversation if they are nervous. *How long have you lived here? How long did it take you to get here? How many years have you been in your career?*8"
+    canon_relation: Author-Explicit
+    evidence_mode: Third-party-data [secondhand]
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: secularly portable (relays Vanessa Van Edwards, Jerry Seinfeld, and Georgie Nightingall via Joe Keohane)
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-023, CLM-HOLLEMAN-025]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-025
+    statement: "Weak state-of-being verbs ('How are you?', 'How was your weekend?') produce automatic 'fine/good' answers because the brain lacks a concrete retrieval category; replacing them with a strong, specific verb ('Did anything surprise/excite/confuse you about...?') reliably unlocks real stories."
+    knowledge_kind: heuristic
+    source: holleman-six-conversations
+    locator: "18-the-six-conversations.md:L147"
+    quote: "If you notice, the weak verbs (are and was) reflect existential states of being. The brain cannot easily find a category to answer that question, so we’ll always hear “fine” or “good.” But if you add a precise, strong verb, in that question, you’ll find your conversation partner opens up."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: secularly portable rhetoric/craft rule; directly applicable to Tertius's interview turns and Match Brief openers
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-024, CLM-HOLLEMAN-033]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-026
+    statement: "The Social conversation explores the people in someone's life (friends, mentors, collaborators, who seeks their advice); its signature move is using the word 'story' ('What's the story behind how you met...?') or asking 'Who else was there?'—and with withdrawn people, asking what they wish people would ask them about."
+    knowledge_kind: framework
+    source: holleman-six-conversations
+    locator: "18-the-six-conversations.md:L109"
+    quote: "Best Tip for asking questions about people: Use the word “story” in your question. “What’s the story behind how you met your [roommate, spouse, best friend]?” Our brains love narrative, and we are naturally drawn to storytelling in the social category."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: secularly portable (note: Social follow-up #8 'Did this change how you viewed God?' at L129 is faith-specific)
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-003, CLM-HOLLEMAN-039]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-027
+    statement: "The Emotional conversation explores feelings—gratitude, stress, joy, longing, surprise—using strong-verb openers and reflective follow-ups ('What did that feel like to you?'), while trusting adults to set their own boundary if they are not ready to discuss something."
+    knowledge_kind: framework
+    source: holleman-six-conversations
+    locator: "18-the-six-conversations.md:L145"
+    quote: "We also think that people will be offended or won’t have the maturity to simply say, “I’m not ready to talk about this right now.”"
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: secularly portable with workplace moderation (avoid clinical/therapy depth in a 45-min colleague coffee chat)
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-003, CLM-HOLLEMAN-025]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-028
+    statement: "The Physical conversation explores bodies, physical spaces, sensory experiences, routines, food, music, and craft/making; it often unlocks reserved or technical people who give one-word answers to social or emotional questions."
+    knowledge_kind: framework
+    source: holleman-six-conversations
+    locator: "18-the-six-conversations.md:L211"
+    quote: "Most people forget the power of asking about how others are doing *physically*. People love to talk about their bodies, their physical spaces, and their physical experiences."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: secularly portable (focus on spaces, craft, food, music, routines in workplace settings; avoid intrusive body/medical questions with new colleagues)
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-003, CLM-HOLLEMAN-032]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-029
+    statement: "The Cognitive conversation explores what someone is thinking about, learning, or trying to make sense of—explicitly named 'cognitive' rather than 'intellectual' so it welcomes everyone rather than feeling academic or bookish."
+    knowledge_kind: framework
+    source: holleman-six-conversations
+    locator: "18-the-six-conversations.md:L319"
+    quote: "I name this the cognitive category (rather than intellectual) because this isn’t about being smart, academic, or bookish. It’s about connecting over what we’re thinking about."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: secularly portable; high-fit for cross-disciplinary workplace coffee chats
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-003]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-030
+    statement: "The Volitional conversation explores agency, choices, decisions, and next steps ('What are your choices?', 'How did you decide to do that?', 'What's next for you?'); it empowers people rather than imposing advice, though asking 'Where do you feel you have no choices?' requires readiness and support resources."
+    knowledge_kind: framework
+    source: holleman-six-conversations
+    locator: "18-the-six-conversations.md:L405"
+    quote: "What I love about the volitional category of conversation is how it empowers my friends. It gives them a real sense of agency."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: secularly portable; high-fit for work/career/project chats, with Holleman's own boundary caveat at L407 not to open deep powerlessness/crisis topics without capacity to help
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-003, CLM-HOLLEMAN-036]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-031
+    statement: "The Spiritual conversation in Holleman's framework is explicitly Christian and evangelism-adjacent (asking about God, prayer, the Bible, church), though she also cites Longhurst & Brown framing spiritual matters more broadly as hopes, fears, dreams, regrets, and wonder."
+    knowledge_kind: framework
+    source: holleman-six-conversations
+    locator: "18-the-six-conversations.md:L491"
+    quote: "When I meet you, I want to know your spiritual background, your current thoughts about God, and what you think about the soul, eternity, and supernatural things."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: faith/Christian-specific in its explicit religious questions (L505-L547); DO NOT use religious/prayer/God questions in a secular workplace salon—only the secularized Longhurst & Brown layer (hopes, meaning, wonder at L549) is portable if volunteered by a participant
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-003, CLM-HOLLEMAN-011, CLM-HOLLEMAN-046]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-032
+    statement: "Everyone has a 'default conversation' (the category they habit-ask and enjoy most), and imposing one's own default category on a partner who needs another category stalls connection; skilled conversationalists read energy cues (eye widening, posture shift, faster/louder speech) and pivot across categories until the partner comes alive."
+    knowledge_kind: heuristic
+    source: holleman-six-conversations
+    locator: "21-discovering-another-persons-preferred-conversati.md:L21"
+    quote: "We could have kept pushing our agenda—based on our default conversational modes—and missed an opportunity to deeply and warmly connect with our friends over their emotions."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: secularly portable adaptive-interviewing principle (exemplified by the New Year's Eve bonfire doctors story and knee-surgery neighbor story)
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-003, CLM-HOLLEMAN-033]
+    consumers: [C1-profile-interview, C2-whole-room-shortlist, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-033
+    statement: "Three practical probes reveal another person's preferred conversation category: (1) open-ended 'Tell me the story about how...' (notice which dimension they narrate), (2) revised stand-bys that invite justification ('Are you a snow person?', 'What feels good today?', 'What are your game day rituals?'), and (3) lightly cycling through the six categories until one sparks elaboration."
+    knowledge_kind: heuristic
+    source: holleman-six-conversations
+    locator: "21-discovering-another-persons-preferred-conversati.md:L47"
+    quote: "Asking, “Are you a snow person?” invited a response with a justification or defense of the answer. I loved the responses in all six categories of being human:"
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: secularly portable opener design and adaptive elicitation technique
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-025, CLM-HOLLEMAN-032]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-034
+    statement: "Holleman's 'conversations by faith' (praying for the right question, treating conversation as sacred space / holy ground, and Ch. 11's 'greatest conversation' with God through Scripture and prayer) is an explicitly devotional Christian practice."
+    knowledge_kind: domain
+    source: holleman-six-conversations
+    locator: "17-handling-fear-and-self-consciousness.md:L111"
+    quote: "My friend taught me to have *conversations by faith*. When I’m afraid and self-conscious, I pray and ask God to lead me."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: faith/Christian-specific; does NOT transfer to a secular workplace AI matchmaker
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-011, CLM-HOLLEMAN-031, CLM-HOLLEMAN-046]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-035
+    statement: "Asking technical or reticent people what fascinates them to the point of awe—what feels mysterious or unexplained in their work—dissolves disciplinary silos and sparks spontaneous cross-field collaboration."
+    knowledge_kind: heuristic
+    source: holleman-six-conversations
+    locator: "13-whats-a-conversation-for.md:L159"
+    quote: "As each student shared what deeply fascinates them to the point of awe, other students began asking them questions. People began connecting over shared awe."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: secularly portable (Penn State STEM/honors classroom anecdote; directly transfers to cross-disciplinary workplace coffee chats and C1 onboarding 'current obsession' elicitation)
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-014, CLM-HOLLEMAN-042]
+    consumers: [C1-profile-interview, C2-whole-room-shortlist, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-036
+    statement: "Unsolicited advice-giving diminishes peer connection by casting the speaker as a counselor or parent rather than an equal; Holleman recommends asking 'Do you want advice, or do you like it when I ask questions to help you think of different options?'—finding people almost always prefer empowering questions."
+    knowledge_kind: heuristic
+    source: holleman-six-conversations
+    locator: "14-what-goes-wrong-in-conversation.md:L49"
+    quote: "Advice-giving diminishes loving connection because it positions you as a counselor or parent rather than a friend."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: secularly portable; directly supports peer-level framing and non-therapeutic boundaries
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-015, CLM-HOLLEMAN-030]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-037
+    statement: "Citing Tiberius & Walker (1998), Holleman identifies arrogance—believing one's status makes others unable to enrich one's life—as establishing 'hierarchical and nonreciprocal relationships' that destroy curiosity, mutual enrichment, and awe."
+    knowledge_kind: causal
+    source: holleman-six-conversations
+    locator: "14-what-goes-wrong-in-conversation.md:L63"
+    quote: "He therefore establishes hierarchical and nonreciprocal relationships with his fellow human beings. These relationships are marked by a lack of the mutual enrichment that is … an essential component of true friendship.3"
+    canon_relation: Author-Explicit
+    evidence_mode: Third-party-data [secondhand]
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: secularly portable analysis of status asymmetry in conversation; directly supports rank-at-the-door peer framing
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-015, CLM-HOLLEMAN-043]
+    consumers: [C2-whole-room-shortlist, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-038
+    statement: "To overcome conversational fear and self-consciousness, Holleman combines four secular reframes: (1) acknowledge awkwardness aloud, (2) reinterpret nervousness as focusing adrenaline rather than danger, (3) change the metaphor from 'performance/job review' to 'teaching/joyful exploration' where the topic—not your ego—is the center, and (4) remember that modest vulnerability/shame-disclosure creates 'What? You too?' bonds."
+    knowledge_kind: heuristic
+    source: holleman-six-conversations
+    locator: "17-handling-fear-and-self-consciousness.md:L61"
+    quote: "Talking to other people involves this reframing. It’s not a performance or a job review. It’s not a make-or-break thing. It’s joyful exploration."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: secularly portable reframing for awkwardness and introverts (note: Holleman's L15 claim that 'the more weakness, failure, vulnerability, and shortcomings you display in conversation, the more close conversation partners become' is overstated for a first-time workplace coffee chat and must be bounded to appropriate workplace vulnerability)
+    standing: proposed
+    confidence: medium
+    relations: [CLM-HOLLEMAN-020, CLM-HOLLEMAN-021]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-039
+    statement: "With extremely reserved, introverted, or withdrawn people, asking 'What would you wish people would talk about?' or 'What's a question you like people to ask you?' hands them conversational control and unlocks genuine enthusiasm (as in the Pokémon student anecdote)."
+    knowledge_kind: heuristic
+    source: holleman-six-conversations
+    locator: "18-the-six-conversations.md:L95"
+    quote: "I said, “Well, if you *had* to talk about something—if you had to be social and talk to friends—what would you wish people would talk about?”"
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: secularly portable; maps directly to Tertius's onboarding question ('a question they wish people asked')
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-026, CLM-HOLLEMAN-032]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-040
+    statement: "In fast-talking or domineering group conversations, quieter speakers can be crowded out and unable to 'find their space to talk'; loving conversationalists pause, curb interrupting, and actively create room for quieter voices."
+    knowledge_kind: heuristic
+    source: holleman-six-conversations
+    locator: "16-revisiting-the-basics.md:L57"
+    quote: "I’m learning that loving conversationalists limit interrupting. They wait. They’re patient. They let others talk. Instead of interrupting, *they become better listeners.* Think of a conversation like a space to fill. Let others take up space too."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: secularly portable; directly relevant to trio dynamics and junior/senior pairings
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-016, CLM-HOLLEMAN-037]
+    consumers: [C2-whole-room-shortlist, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-041
+    statement: "In Tertius's C1 onboarding interview, Holleman's 'listen for transformation, surprise, and core values' + 5 secular conversation dimensions (Social, Emotional, Physical, Cognitive, Volitional) give Tertius concrete follow-up pivots when a participant gives brief, resume-like answers—without sounding like a rapid-fire checklist."
+    knowledge_kind: heuristic
+    source: holleman-six-conversations
+    locator: "16-revisiting-the-basics.md:L89"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: Agent-inference
+    verification: unreviewed_extraction
+    scope: Tertius C1-profile-interview application; secularly scoped (excludes Spiritual/evangelistic probes unless participant volunteers them)
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-017, CLM-HOLLEMAN-022, CLM-HOLLEMAN-025, CLM-HOLLEMAN-032]
+    consumers: [C1-profile-interview]
+
+  - claim_id: CLM-HOLLEMAN-042
+    statement: "For Tertius's C5 Match Briefs, Holleman's strong-verb framing, spark/numbers openers, 'Tell me the story about...' prompts, and 'what fascinates you to the point of awe?' questions translate directly into concrete, dialogic, non-debate openers that bypass 'How was your week?' small talk."
+    knowledge_kind: heuristic
+    source: holleman-six-conversations
+    locator: "18-the-six-conversations.md:L147"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: Agent-inference
+    verification: unreviewed_extraction
+    scope: Tertius C5-consigliere-introduction application; secularly scoped
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-024, CLM-HOLLEMAN-025, CLM-HOLLEMAN-033, CLM-HOLLEMAN-035]
+    consumers: [C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-043
+    statement: "Holleman's critique of arrogance ('hierarchical and nonreciprocal relationships') and her honored-guest humility principle reinforce Tertius's rank-at-the-door invariant: in junior/senior pairings, framing the junior participant's genuine curiosity, story, or teachable craft as something that can enrich the senior participant breaks hierarchical deference."
+    knowledge_kind: heuristic
+    source: holleman-six-conversations
+    locator: "14-what-goes-wrong-in-conversation.md:L63"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: Agent-inference
+    verification: unreviewed_extraction
+    scope: Tertius C2/C5 application; secularized from Holleman's Philippians 2 humility framing
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-037, CLM-HOLLEMAN-040]
+    consumers: [C2-whole-room-shortlist, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-044
+    statement: "Holleman's Mindset 4 (Mutual Sharing) applies cleanly to the two or three human colleagues meeting for coffee, but does NOT apply symmetrically to Tertius during C1 onboarding: Tertius is an AI interviewer and must never fabricate personal stories, struggles, or emotions to simulate mutual sharing (which would violate no-fabrication)."
+    knowledge_kind: boundary
+    source: holleman-six-conversations
+    locator: "10-the-four-mindsets-of-a-loving-conversation.md:L149"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: Agent-inference
+    verification: unreviewed_extraction
+    scope: Tertius C1-profile-interview boundary; enforces no-fabrication and avoids fake AI intimacy
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-009]
+    consumers: [C1-profile-interview]
+
+  - claim_id: CLM-HOLLEMAN-045
+    statement: "Holleman's personal-vulnerability prescription ('the more weakness, failure, vulnerability, and shortcomings you display... the more close conversation partners become') and emotional-probe intensity (crying around a bonfire, grief/trauma body questions) must be bounded in a workplace salon: Tertius must never push therapy-like disclosure or clinical reframing."
+    knowledge_kind: boundary
+    source: holleman-six-conversations
+    locator: "17-handling-fear-and-self-consciousness.md:L15"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: Agent-inference
+    verification: unreviewed_extraction
+    scope: Tertius C1/C5 workplace-safety boundary; enforces honest-waiting-and-consent and non-therapeutic charter limit
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-027, CLM-HOLLEMAN-030, CLM-HOLLEMAN-038]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-HOLLEMAN-046
+    statement: "Because *The Six Conversations* is published by Moody Publishers and weaves Christian evangelism, prayer, Scripture, and 'worship' into its framework (especially Ch. 2, Ch. 3 L35-L53, Ch. 4 L39-L55 & L179-L213, Ch. 7 L63-L111, Ch. 8 §6 Spiritual, and Ch. 11), Tertius must strictly strip all religious/faith framing and retain only the secularly portable conversational mechanics."
+    knowledge_kind: boundary
+    source: holleman-six-conversations
+    locator: "06-friend.md:L5"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: Agent-inference
+    verification: unreviewed_extraction
+    scope: Tertius-wide secular-workplace scope boundary for all Holleman-derived rules and prompts
+    standing: proposed
+    confidence: high
+    relations: [CLM-HOLLEMAN-011, CLM-HOLLEMAN-031, CLM-HOLLEMAN-034]
+    consumers: [C1-profile-interview, C5-consigliere-introduction, C6-feedback-and-overload-adaptation]

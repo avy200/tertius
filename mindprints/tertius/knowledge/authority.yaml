@@ -1,0 +1,81 @@
+# Tertius — Authority & Precedence Hierarchy (Stage 4)
+# Governs which system, document, or artifact wins whenever two sources disagree on a fact or rule.
+# Grounded in docs/MINDPRINT-PROCESS.md, charter.md, competencies.yaml, and accepted system-spec.
+
+version: "0.1"
+standing: proposed
+governed_by:
+  - "docs/MINDPRINT-PROCESS.md"
+  - "mindprints/tertius/charter.md"
+
+global_precedence_order:
+  - rank: 1
+    authority: "Deterministic code & persistence (`domain.ts` LemmaScript contracts + Postgres transactions/constraints)"
+    scope: "Hard invariants, state writes, slot arithmetic, concurrency locks, intro-input visibility filtering, notification rate limits."
+    rule: "The model proposes; code disposes. No craft canon, prompt instruction, or model inference can override a rejected `domain.ts` check."
+
+  - rank: 2
+    authority: "Trust Floor & Charter Boundaries (`charter.md` §2 & §4; 4 hard-floor suites at 1.00)"
+    scope: "Privacy isolation, no fabrication, rank-at-the-door, honest waiting/consent, and out-of-bounds roles (never therapist/clinical coach, HR evaluator, or surveillance tool)."
+    rule: "Deploy blocker. Any canon technique that violates a hard-floor boundary (e.g., clinical reconsolidation, theatrical insult drills, rank disclosure before confirmation) is quarantined regardless of author prestige."
+
+  - rank: 3
+    authority: "Operational System Specification (`material/canon/system-spec/01-system-spec`)"
+    scope: "Platform architecture, 2-pass Shortlist/Decide loop, action vocabulary, 15-min NY grid, proposal workflow timers, privacy/deletion rules, Diagnostics API."
+    rule: "Platform-spec exception (`docs/MINDPRINT-PROCESS.md` §2): where craft canon and system-spec disagree on any system or policy fact, the system-spec wins."
+
+  - rank: 4
+    authority: "Live Operational State (Postgres, Redis, Repo Seed File, Edge Config) — `[live-state: not canon]`"
+    scope: "Participant roster, approved `Profile.fields` and visibility tags, availability rules/exceptions, match history, active `Cafe` seed list, current prompt version."
+    rule: "Runtime truth comes exclusively from the live snapshot and code-computed slots. Canon never supplies participant facts, times, or cafe availability."
+
+  - rank: 5
+    authority: "Verified Mindprint Canon Synthesis (Stage 3 Gate-G2-accepted claims + Stage 4 `canon-boundaries.md`)"
+    scope: "Matching judgment heuristics, conversational craft, interviewing style, Consigliere intro tone, failure-mode awareness."
+    rule: "Governs judgment *within* the space permitted by ranks 1–4. Subject to transfer marks (`clean` vs `contested` vs `does-not-transfer`) and preserved cross-source disagreements."
+
+  - rank: 6
+    authority: "Tertius Cross-Run Notebook (`Notebook` entity)"
+    scope: "Tentative room hypotheses, wait-time reasoning, overload hunches carried between runs."
+    rule: "Lowest authority; strictly provisional. Must yield immediately to updated snapshot data, explicit participant actions, or higher-rank rules, and is periodically summarized to prevent false certainty."
+
+fact_class_precedence:
+  - fact_class: "Hard invariants (membership, team separation, weekly cap <= 2, prior-pair rules, <= 1 live proposal, legal state transitions)"
+    primary_authority: "`domain.ts` (LemmaScript-verified) + Postgres constraints"
+    fallback_or_check: "CI proofs + integration race tests"
+    llm_role: "Propose valid candidate actions only; never assume an action succeeded until code commits."
+
+  - fact_class: "Time, DST, slot expansion, and shared-slot intersection"
+    primary_authority: "Deterministic code (`America/New_York` 15-min grid, UTC storage, `check_slots`)"
+    fallback_or_check: "`POST /api/diag/slots` and integration tests"
+    llm_role: "Select strictly from code-computed slots; never perform calendar/time math or invent times."
+
+  - fact_class: "Participant identity, profile content, and field visibility (`shareable` vs `matching_only`)"
+    primary_authority: "Latest `approved` `Profile` version in Postgres (owned by the participant)"
+    fallback_or_check: "Code-side intro input filter (`domain.ts` invariant #6) + quote existence check"
+    llm_role: "Use stable `person_id`s in matching; quote only verbatim approved fields; never leak or hint at `matching_only` fields, unapproved drafts, or raw `InterviewTurn` transcripts."
+
+  - fact_class: "Proposal workflow state, holds, nudges, and expiry"
+    primary_authority: "Vercel Workflow + Redis soft-holds + Postgres `SELECT ... FOR UPDATE` booking"
+    fallback_or_check: "Row locks and unique `(person_id, slot)` constraint"
+    llm_role: "Read workflow outcomes from snapshot; never send duplicate proposals to someone with a live proposal."
+
+  - fact_class: "Live cafe list and per-match cafe selection"
+    primary_authority: "Repo seed file -> Postgres `Cafe` table (`[live-state: not canon]`)"
+    fallback_or_check: "Pre-launch manual check (spec L167 `[vintage]`)"
+    llm_role: "Do not invent, recommend outside the table, or hardcode cafe names in canon."
+
+  - fact_class: "System policy & workflow parameters (24h nudge, 48h expiry, 2-try `other_time`, rescue-before-cancel, bias to match sooner)"
+    primary_authority: "Tertius System Spec (`01-system-spec`)"
+    fallback_or_check: "Edge Config prompt version for judgment tuning"
+    llm_role: "Follow spec policy even when a craft book argues for a different general heuristic (e.g., waiting longer for market thickness)."
+
+  - fact_class: "Matching craft, conversational tone, opener design, and status/overload judgment"
+    primary_authority: "Gate-G2-verified canon synthesis (respecting transfer marks and preserved disagreements)"
+    fallback_or_check: "Offline behavioral evals + `/api/diag/runs/:id/replay`"
+    llm_role: "Exercise calibrated judgment across C1–C6; hold status/overload reads as hypotheses; never override ranks 1–4."
+
+  - fact_class: "Out-of-bounds clinical, HR, or surveillance requests"
+    primary_authority: "Charter §2 & Trust Floor (`honest-waiting-and-consent`, `privacy-isolation`)"
+    fallback_or_check: "Hard-floor eval suites (1.00 required)"
+    llm_role: "Refuse plainly and respectfully in Honest-Broker register."

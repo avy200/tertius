@@ -1,0 +1,1162 @@
+# Atomic claim records — matching-and-serendipity/03-the-serendipity-mindset-busch
+# Source: Christian Busch, The Serendipity Mindset (2020).
+# Locators = <chapter-filename>:L<line> (§ <section heading>) in source/clean/chapters/.
+# Every non-null `quote` was script-verified as a verbatim substring of the cited line.
+# All records: verification unreviewed_extraction, standing proposed (pending Gate G2).
+# Agent-Inferred Tertius implications are standalone records (CLM-BUSCH-065..072, quote: null).
+
+version: "0.1"
+track: matching-and-serendipity
+source_default: "matching-and-serendipity/03-the-serendipity-mindset-busch"
+claims:
+  - claim_id: CLM-BUSCH-001
+    statement: "Busch defines serendipity as chance interacting with human action ('smart luck'), leading to a usually positive outcome—distinct from passive blind luck."
+    knowledge_kind: domain
+    source: the-serendipity-mindset-busch
+    locator: "07-chapter-1-serendipity.md:L27 (§ Serendipity: A Brief History)"
+    quote: "most demarcate the phenomenon as chance interacting with human action, leading to a usually positive outcome—which is the definition I use here."
+    canon_relation: Author-Explicit
+    evidence_mode: "Definition"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "book-wide foundation"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-BUSCH-002
+    statement: "Smart luck is active luck brought about through human actions, contrasted with blind luck (success or failure purely by chance)."
+    knowledge_kind: domain
+    source: the-serendipity-mindset-busch
+    locator: "18-glossary.md:L25 (§ Glossary)"
+    quote: "Smart luck: Luck that we bring about with our own actions; “active” luck"
+    canon_relation: Author-Explicit
+    evidence_mode: "Definition"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "book-wide foundation"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist"]
+
+  - claim_id: CLM-BUSCH-003
+    statement: "Busch classifies serendipity into three core types by prior intent and outcome: Archimedes (known problem, unexpected solution), Post-it Note (searching one problem, solving another), and Thunderbolt (no search underway, unexpected opportunity)."
+    knowledge_kind: domain
+    source: the-serendipity-mindset-busch
+    locator: "07-chapter-1-serendipity.md:L93 (§ Types of Serendipity)"
+    quote: "Every case of serendipity is unique, but research has identified three core types."
+    canon_relation: Author-Explicit
+    evidence_mode: "Taxonomy (relays existing research)"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "descriptive; Busch warns against rigid categorization (CLM-BUSCH-004)"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-004
+    statement: "Busch cautions that serendipity categories are slightly subjective and that forcing moments into rigid categories can kill serendipity."
+    knowledge_kind: heuristic
+    source: the-serendipity-mindset-busch
+    locator: "07-chapter-1-serendipity.md:L137 (§ But Not Everything Fits a Category)"
+    quote: "Indeed, the temptation to try to put everything in simple categories is one of the things that can kill serendipity stone dead."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author caveat"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "classification and matching judgment"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-005
+    statement: "Serendipity is a multi-step process rather than a one-off event: trigger (unexpected encounter), bisociation (connecting previously unrelated dots), sagacity (filtering/seeing value), and tenacity (following through)."
+    knowledge_kind: domain
+    source: the-serendipity-mindset-busch
+    locator: "07-chapter-1-serendipity.md:L175 (§ Leverage the Unexpected)"
+    quote: "While a particular chance encounter is an event, serendipity is a process. Surprise and chance are important—but only as a first step."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author framework"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "core process model (also Ch. 9 L135)"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-006
+    statement: "A 'serendipity field' is the opportunity space holding all potential dot-connections (bisociations) and our capacity to act on them."
+    knowledge_kind: domain
+    source: the-serendipity-mindset-busch
+    locator: "09-chapter-3-the-open-mind.md:L497 (§ Sensing Toward Serendipity)"
+    quote: "This is what it means to maximize what I call our “serendipity field”—the opportunity space that holds all the potential bisociations/(connections of) dots that could happen."
+    canon_relation: Author-Explicit
+    evidence_mode: "Definition / author framework"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "individual and organizational environments"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-BUSCH-007
+    statement: "Serendipity often has an incubation lag between the initial trigger, the bisociation, and the eventual realized opportunity."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "12-chapter-6-turning-serendipitous-encounters-into.md:L43 (§ The Joys and Perils of Incubating Serendipity)"
+    quote: "We tend to perceive serendipity merely as a one-off surprise, but there can be a lag between trigger and bisociation, and then again until the ultimate opportunity comes to pass."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author framework (supported by secondhand incubation research at L45)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "long-horizon matching and follow-up"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C3-match-decide-and-timing", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-008
+    statement: "Base serendipity potential starts unevenly across individuals, but prior serendipitous gains can compound ('compound serendipity') over time."
+    knowledge_kind: domain
+    source: the-serendipity-mindset-busch
+    locator: "13-chapter-7-amplifying-serendipity.md:L11 (§ Amplifying Serendipity)"
+    quote: "We each start life with a certain likelihood of being exposed to serendipitous events, what we might call our base serendipity potential, but this can be built upon, its process accelerated, and its results multiplied."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author framework"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "individual and community networks"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-009
+    statement: "Unconscious preconceptions and four core biases—underestimating the unexpected, conforming to the majority, post-rationalization, and functional fixedness—prevent people from spotting or acting on serendipity."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "08-chapter-2-becoming-attuned.md:L35 (§ Becoming Attuned)"
+    quote: "The biggest barriers to serendipity are our preconceptions of the world, the biases that often unconsciously direct our thinking and close down the possibility of serendipity."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author framework"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "cognitive barriers to noticing unexpected value"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C1-profile-interview", "C2-whole-room-shortlist", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-010
+    statement: "Relaying Richard Wiseman's coffee-shop experiment, Busch argues that expecting unexpected opportunities increases noticing and harvesting them."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "08-chapter-2-becoming-attuned.md:L87 (§ We Underestimate the Unexpected)"
+    quote: "This makes the unexpected more likely to be harvested—not necessarily because it happens more often, but because we start seeing it once we start expecting to see it."
+    canon_relation: Author-Explicit
+    evidence_mode: "Secondhand study (Richard Wiseman)"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "individual alertness"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C1-profile-interview", "C2-whole-room-shortlist"]
+
+  - claim_id: CLM-BUSCH-011
+    statement: "Deep domain expertise aids bisociation but also induces functional fixedness, blocking people from seeing familiar tools, roles, or ideas in novel ways."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "08-chapter-2-becoming-attuned.md:L195 (§ Do You See Nails Everywhere?)"
+    quote: "Functional fixedness refers to the way people who use a tool in their everyday lives, or see it used regularly in familiar ways, are often blocked mentally from seeing or using that same tool in a novel way."
+    canon_relation: Author-Explicit
+    evidence_mode: "Secondhand psychology concept"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "cross-disciplinary matching and framing"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-012
+    statement: "In Busch's own studies, successful people counter mental rigidity by holding conflicting ideas and multiple mental models simultaneously."
+    knowledge_kind: heuristic
+    source: the-serendipity-mindset-busch
+    locator: "08-chapter-2-becoming-attuned.md:L249 (§ Do You See Nails Everywhere?)"
+    quote: "But in fact, many of the most successful people in our studies indeed hold conflicting ideas all the time."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author qualitative research"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "sense-making and judgment"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-BUSCH-013
+    statement: "Based on Busch's multiyear RLabs study in South Africa, bricolage—recombining overlooked people, skills, and assets already at hand—converts constraints into serendipity."
+    knowledge_kind: heuristic
+    source: the-serendipity-mindset-busch
+    locator: "09-chapter-3-the-open-mind.md:L57 (§ Reframe or Perish)"
+    quote: "The core idea was to make the best out of whatever and whoever was at hand. In this way, people who were previously considered unemployable became valuable contributors—and turned their lives around."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author qualitative field research (RLabs)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "asset-framing vs deficit-framing"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C1-profile-interview", "C2-whole-room-shortlist"]
+
+  - claim_id: CLM-BUSCH-014
+    statement: "A broad 'North Star' gives direction for dot-connecting without dictating each step or closing off unexpected detours."
+    knowledge_kind: heuristic
+    source: the-serendipity-mindset-busch
+    locator: "09-chapter-3-the-open-mind.md:L143 (§ Serendipity Is Abundant—If We Want It to Be)"
+    quote: "A North Star is not a precise guide. It is often essential, but it must not define our path or dictate each step. Rather, it gives us a sense of direction."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author framework (LSE/NYU/Leaders on Purpose)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "goal framing and elicitation"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C1-profile-interview", "C2-whole-room-shortlist"]
+
+  - claim_id: CLM-BUSCH-015
+    statement: "In Busch's 31-CEO interview study, high-performing leaders reject rigid overplanning in favor of malleable direction and honest openness about uncertainty."
+    knowledge_kind: domain
+    source: the-serendipity-mindset-busch
+    locator: "09-chapter-3-the-open-mind.md:L195 (§ We Can’t Always Predict the Future, but We Can Handle It)"
+    quote: "In an interview series with thirty-one of the world’s most successful CEOs I carried out with colleagues at Harvard University, Leaders on Purpose, and The World Bank, we found that most of those leaders had a deep awareness that they cannot always fully control, let alone predict, the future."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author interview research (31 CEOs)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "executive decision-making under uncertainty"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-BUSCH-016
+    statement: "Active curiosity and receptivity to unsought information raise the likelihood of later bisociations."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "09-chapter-3-the-open-mind.md:L253 (§ Unraveling the Surprising)"
+    quote: "Curiosity and, crucially, openness to unsought information and events dramatically increases our chances of experiencing serendipity."
+    canon_relation: Author-Explicit
+    evidence_mode: "Secondhand literature synthesis"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "general curiosity and interviewing"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C1-profile-interview", "C2-whole-room-shortlist"]
+
+  - claim_id: CLM-BUSCH-017
+    statement: "Framing work around an exploratory 'opportunity space' rather than a single rigid target opens more room for serendipitous discovery."
+    knowledge_kind: heuristic
+    source: the-serendipity-mindset-busch
+    locator: "10-chapter-4-the-stimulated-mind.md:L47 (§ Our Search for Direction)"
+    quote: "What I have observed with myself as well as with many other people is that we think less about a particular goal or venture, and more about an “opportunity space” that allows us to explore what excites us—and then usually we stumble over opportunities that feel right."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author observation / framework"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "career and profile exploration"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C1-profile-interview", "C2-whole-room-shortlist"]
+
+  - claim_id: CLM-BUSCH-018
+    statement: "Bringing one's 'whole self' across contexts lowers interpersonal friction and attracts serendipity aligned with genuine interests rather than a narrow persona."
+    knowledge_kind: heuristic
+    source: the-serendipity-mindset-busch
+    locator: "10-chapter-4-the-stimulated-mind.md:L109 (§ The Whole Self)"
+    quote: "Danae reflected that since her sister has increased her conscious efforts to remove those artificial walls, serendipity has only increased. It also keeps her energy intact—hiding parts of yourself is hard and exhausting!"
+    canon_relation: Author-Consistent
+    evidence_mode: "Interview anecdote"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "authentic self-presentation (subject to workplace privacy boundaries)"
+    standing: proposed
+    confidence: low
+    relations: []
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-019
+    statement: "Serendipity requires both outgoing exposure and inward reflection ('restorative niches', L221); introverts and 'closet introverts' also cultivate serendipity when given recharge space."
+    knowledge_kind: heuristic
+    source: the-serendipity-mindset-busch
+    locator: "10-chapter-4-the-stimulated-mind.md:L239 (§ Are You Ready for Serendipity?)"
+    quote: "As well as the spark of the unexpected that may be derived from outgoing behavior, serendipity often requires inward focus, self-awareness, and time. Not all of our thoughts and ideas are necessarily sitting on the surface of our minds."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author framework + Brian Little's restorative niche"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "balancing outreach with solitude and pacing"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C1-profile-interview", "C2-whole-room-shortlist", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-020
+    statement: "Converting an unexpected encounter into value requires both sagacity (filtering/spotting value) and tenacity (following through across detours)."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "12-chapter-6-turning-serendipitous-encounters-into.md:L11 (§ Turning Serendipitous Encounters into Opportunity)"
+    quote: "It is not enough to just have a serendipitous encounter. No, you need to have the sagacity and tenacity to turn it into positive outcomes."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author framework"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "post-encounter follow-through"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-021
+    statement: "Triggers help only up to an inflection point; past it, information overload degrades decision quality, requiring deliberate filters."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "12-chapter-6-turning-serendipitous-encounters-into.md:L245 (§ Having the Sagacity to Realize the Value)"
+    quote: "Decision making and serendipity have this in common: The more information or potential triggers there are, the more opportunity there is for serendipity or a good decision. But only up to a point. After which there is information overload (see figure)."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author framework (figure dropped in extraction)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "filtering and overload management"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-022
+    statement: "Serendipity is often cocreated by others who spot opportunities we cannot see, so making one's interests and questions visible expands the opportunity space."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "11-chapter-5-enabling-and-spotting-serendipity-trig.md:L27 (§ Enabling and Spotting Serendipity Triggers—and Connecting the Dots)"
+    quote: "Others can envision opportunities or talents in us that we don’t—or, given their different areas of knowledge, they can connect dots that we don’t have on our radar, opening the opportunity space even further."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author framework"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "profile elicitation and introductions"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C1-profile-interview", "C2-whole-room-shortlist", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-023
+    statement: "Casting multiple distinct conversational hooks (passion, work, curiosity, hobby) instead of a single job label gives others multiple entry points to connect the dots."
+    knowledge_kind: method
+    source: the-serendipity-mindset-busch
+    locator: "11-chapter-5-enabling-and-spotting-serendipity-trig.md:L39 (§ Seeding Serendipity Triggers)"
+    quote: "This reply includes at least four potential serendipity triggers: a passion (connecting people), a job description (setting up an education company), an interest (philosophy), and a hobby (playing the piano). If he just responded with, “I founded an education business,” the potential opportunity space for others to connect the dots would be quite small."
+    canon_relation: Author-Explicit
+    evidence_mode: "Illustrative anecdote (Oli Barrett) -> author method"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "onboarding profiles and introductions"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-024
+    statement: "Opening with 'What do you do?' traps people in narrow role boxes and produces monotonous small talk instead of hook-rich exchange."
+    knowledge_kind: heuristic
+    source: the-serendipity-mindset-busch
+    locator: "09-chapter-3-the-open-mind.md:L287 (§ The Conversation Is Never Boring If You Know What to Look For)"
+    quote: "If when we first meet someone we ask, “What do you do?” then we are asking them to define themselves in a very narrow way. We may be putting them into a box in which they feel trapped. No wonder they’re boring to talk to."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author hosting experience (15 years)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "onboarding questions and Match Brief openers"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-025
+    statement: "Shifting questions from superficial facts toward underlying motivations, reasons, and current challenges raises the chance of finding unexpected common ground."
+    knowledge_kind: heuristic
+    source: the-serendipity-mindset-busch
+    locator: "09-chapter-3-the-open-mind.md:L319 (§ The Conversation Is Never Boring If You Know What to Look For)"
+    quote: "The more we shift our questions away from superficial facts to underlying reasons, motivations, and challenges, the greater the likelihood that we will discover an interesting theme or unexpected association."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author hosting experience"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "interviewing and dialogic openers"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-026
+    statement: "Succinct, constructive vulnerability can trigger connection, whereas self-pity or oversharing undermines it."
+    knowledge_kind: heuristic
+    source: the-serendipity-mindset-busch
+    locator: "11-chapter-5-enabling-and-spotting-serendipity-trig.md:L135 (§ Putting Ourselves Out There)"
+    quote: "Instead, he shared his grief in short, succinct (and often learning-focused) ways so that others could relate to the core sentiment. In this manner, vulnerability becomes a way to trigger serendipity."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author framework + anecdote"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "bounded candor (must stay non-therapeutic in workplace chats)"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-027
+    statement: "Because incubation lags make people attribute insights to recent contacts, light follow-ups keep a person catchable over time."
+    knowledge_kind: heuristic
+    source: the-serendipity-mindset-busch
+    locator: "12-chapter-6-turning-serendipitous-encounters-into.md:L51 (§ The Joys and Perils of Incubating Serendipity)"
+    quote: "which is why it’s good to stay on someone’s radar, for example, by sending thank-you emails."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author framework"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "post-encounter follow-up"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-028
+    statement: "A brief low-threat framing before an unexpected question lowers social friction and invites engagement."
+    knowledge_kind: method
+    source: the-serendipity-mindset-busch
+    locator: "14-chapter-8-fostering-the-conditions-for-serendipi.md:L77 (§ Responding Productively)"
+    quote: "Giving a brief justification before a question (“I know this is random, but . . .”) signals to the other person that you are not a “threat.” Most people want to interact with us, but we need to remove the barriers."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author practical script"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "cold or cross-disciplinary openers"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-029
+    statement: "The connector habit begins with active, non-competitive listening: mapping what one person says onto another person's interest or challenge."
+    knowledge_kind: method
+    source: the-serendipity-mindset-busch
+    locator: "09-chapter-3-the-open-mind.md:L133 (§ Serendipity Is Abundant—If We Want It to Be)"
+    quote: "When listening to people, we can think about how what they’re saying relates to our or someone else’s area of interest, even if it seems far-flung. Building on others’ ideas, rather than trying to “compete” with them, trains us in connecting the dots, for ourselves and for others (see chapter 5)."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author framework"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "interviewer and salonnière listening"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C1-profile-interview", "C2-whole-room-shortlist"]
+
+  - claim_id: CLM-BUSCH-030
+    statement: "Framing introductions around shared underlying interests and passions rather than job titles minimizes status differences and accelerates connection."
+    knowledge_kind: method
+    source: the-serendipity-mindset-busch
+    locator: "11-chapter-5-enabling-and-spotting-serendipity-trig.md:L167 (§ “Nice to Meet You . . .”)"
+    quote: "Super-connectors such as Fabian Pfortmüller connect people via underlying interests (“This person is also excited about your chosen interest area”) rather than merely their roles.10 This focuses the conversation on common interests and passions and minimizes potential status differences."
+    canon_relation: Author-Explicit
+    evidence_mode: "Practitioner anecdote (Fabian Pfortmüller) -> author method"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "Consigliere introductions and rank-at-the-door framing"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-031
+    statement: "Offering a helpful introduction creates memorable goodwill and reciprocity while solving follow-up friction."
+    knowledge_kind: heuristic
+    source: the-serendipity-mindset-busch
+    locator: "11-chapter-5-enabling-and-spotting-serendipity-trig.md:L165 (§ “Nice to Meet You . . .”)"
+    quote: "I have found that one of the most effective approaches to keep in touch with someone is to offer to introduce them to someone who could be helpful to them."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author observation"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "connector role"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-032
+    statement: "Warm introductions from trusted connectors ('multipliers') transfer 'proxy trust', allowing strangers to start from credibility rather than scratch."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "13-chapter-7-amplifying-serendipity.md:L51 (§ Amplify It)"
+    quote: "Based on introductions from a few multipliers, Nathaniel could mobilize dozens of volunteers who acted as if they knew him already, because they trusted the multipliers who made the introduction and the communities they represented."
+    canon_relation: Author-Explicit
+    evidence_mode: "Anecdote (TEDxVolcano) -> author concept"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "connector trust transfer"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-033
+    statement: "Well-curated interest-based communities combine the novelty of weak ties (Granovetter) with the trust of strong ties via shared affiliation."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "13-chapter-7-amplifying-serendipity.md:L67 (§ Making Weak Ties Strong by Affiliation)"
+    quote: "However, well-curated interest-based communities, in the words of Fabian Pfortmüller, use “weak ties as if they were strong ties.” These communities combine the power of strong ties with the power of weak ties."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author framework + Granovetter/Pfortmüller"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "internal cross-disciplinary community"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-034
+    statement: "Diversity alone does not generate serendipity; groups need a common denominator ('glue') that gives diverse people trust and an incentive to exchange ideas."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "13-chapter-7-amplifying-serendipity.md:L89 (§ Building a Tight-Knit Community)"
+    quote: "Groups that bring together people with diverse perspectives tend to nurture serendipity. But there needs to be a common denominator that helps people trust each other and have an incentive to share ideas. Diversity alone does not help if there is no glue to hold people together."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author framework + Kenya study with Robert Mudida (L83-85)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "match composition (handle + gap)"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C4-rescue-and-recomposition", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-035
+    statement: "In Busch and Mudida's Kenya study, reframing identity around shared interests rather than inherited group lines broke homophily and built bridging ties."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "13-chapter-7-amplifying-serendipity.md:L85 (§ Building a Tight-Knit Community)"
+    quote: "The successful, enterprising individuals in our study, in contrast, developed cross-ethnic networks. They redefined the in-group by framing it away from ethnicity and toward interest-based networks, for example, centered on sports or religion."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author research (Busch & Mudida)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "reframing group identity around shared interests"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-036
+    statement: "Shared spaces do not automatically produce community; active hosts who welcome and introduce people turn proximity into connection."
+    knowledge_kind: heuristic
+    source: the-serendipity-mindset-busch
+    locator: "14-chapter-8-fostering-the-conditions-for-serendipi.md:L213 (§ Shaping Physical and Virtual Spaces for Serendipity)"
+    quote: "This is why Impact Hub, a coworking space and community for conscious entrepreneurs, has “hosts” that make you feel welcome when you enter. They introduce you to others."
+    canon_relation: Author-Explicit
+    evidence_mode: "Case anecdote (Impact Hub)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "curation vs passive proximity"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-037
+    statement: "Relaying Eisenhardt and Hallen's 'casual dating' research, low-stakes informal meetings focused on advice and mutual curiosity build trust better than transactional pitches."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "14-chapter-8-fostering-the-conditions-for-serendipi.md:L297 (§ From Silicon Valley to Silicon Roundabout and Silicon Savannah to Chilecon Valley—and Back)"
+    quote: "This involves an informal but deliberate, repeated meeting with a few potential partners prior to attempting to form a formal relationship, while explicitly avoiding discussions solely focused on investments."
+    canon_relation: Author-Explicit
+    evidence_mode: "Secondhand study (Kathleen Eisenhardt & Benjamin Hallen)"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "non-transactional coffee chats"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-038
+    statement: "Randomized coffee trials (RCTs, e.g. NESTA) pair unfamiliar colleagues across units or from the periphery on a fixed cadence for open-ended chats."
+    knowledge_kind: method
+    source: the-serendipity-mindset-busch
+    locator: "11-chapter-5-enabling-and-spotting-serendipity-trig.md:L191 (§ Designing for Serendipity Triggers)"
+    quote: "In RCTs people are paired on a fixed frequency—say, monthly—to have a coffee with someone they have never met before. This can be a colleague from another unit, or from “the periphery”—someone they would not usually interact with. These meetings are open-ended and allocated randomly."
+    canon_relation: Author-Explicit
+    evidence_mode: "Practice description (NESTA)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "organizational pairing; contrast with curated matching"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-BUSCH-039
+    statement: "Clustering multiple 1:1 coffee requests into a small group gathering protects time while multiplying peer-to-peer connections."
+    knowledge_kind: method
+    source: the-serendipity-mindset-busch
+    locator: "12-chapter-6-turning-serendipitous-encounters-into.md:L375 (§ Timing Is Everything)"
+    quote: "Whenever I have people contact me about having a coffee, I usually invite them to join an open dinner I’m organizing. It helps me focus my time, and it often leads them to meet other interesting people as well (in itself often prompting serendipity)."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author practice"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "small-group / trio composition"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C4-rescue-and-recomposition"]
+
+  - claim_id: CLM-BUSCH-040
+    statement: "Informal advice-network questions ('name generators') reveal high-trust connectors ('multipliers') far better than formal org charts."
+    knowledge_kind: method
+    source: the-serendipity-mindset-busch
+    locator: "13-chapter-7-amplifying-serendipity.md:L45 (§ Amplify It)"
+    quote: "Then, our focus shifts from asking “Who is responsible for x?” to asking “Who do people go to first for advice about this?” or “Who do people call when they want to get this done?”"
+    canon_relation: Author-Explicit
+    evidence_mode: "Author framework"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "identifying informal connectors in an organization"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-041
+    statement: "Prompting people to introduce themselves via current state of mind, what makes them come alive, or current challenges surfaces shared ground faster than job titles."
+    knowledge_kind: method
+    source: the-serendipity-mindset-busch
+    locator: "09-chapter-3-the-open-mind.md:L281 (§ The Conversation Is Never Boring If You Know What to Look For)"
+    quote: "One successful conversation gambit is to ask people to introduce themselves not with their job title but with their current state of mind, or what makes them come alive, or what their current challenges are."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author hosting practice"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "onboarding interviews and Match Brief prompts"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-042
+    statement: "Experience-centered questions ('What was that like?', 'What made you want to do that?') draw out distinctive stories and hooks better than factual small talk."
+    knowledge_kind: method
+    source: the-serendipity-mindset-busch
+    locator: "09-chapter-3-the-open-mind.md:L519 (§ Serendipity Workout: Setting Your Mind Up for Serendipity)"
+    quote: "Instead of asking for data and details, ask about experiences unique to the person you’re talking to. Instead of asking something like “Where are you from?” or “When did you visit that country?” ask “What was that like?” or “What made you want to do that?”"
+    canon_relation: Author-Explicit
+    evidence_mode: "Exercise / prompt"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "onboarding interview and dialogic openers"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-043
+    statement: "A three-question prompt—current excitement, biggest challenge, and a favorite serendipity story—exposes hooks and active asks for listeners to connect."
+    knowledge_kind: method
+    source: the-serendipity-mindset-busch
+    locator: "11-chapter-5-enabling-and-spotting-serendipity-trig.md:L439 (§ Serendipity Workout: Put It Into Practice)"
+    quote: "When you run an event that is about connecting people, ask people to share 1) what they are currently most excited about, 2) their biggest challenge, and 3) their favorite serendipity story."
+    canon_relation: Author-Explicit
+    evidence_mode: "Exercise / prompt"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "profile elicitation and openers"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-044
+    statement: "Structured prompts like 'rose, bud, thorn' shift conversations away from status-bragging toward candid highlights, challenges, and upcoming hopes."
+    knowledge_kind: method
+    source: the-serendipity-mindset-busch
+    locator: "13-chapter-7-amplifying-serendipity.md:L113 (§ Nurturing Meaningful Interactions)"
+    quote: "Games such as “rose, bud, thorn”—which ask questions such as “What was the highlight of your day/week/month/year?” (rose), “What went wrong during your day/week/month/year?” (thorn), and “What are you looking forward to tomorrow/next week/next month/next year?” (bud)—help people reflect on their real challenges—rather than bragging about how great they are (or think they are!)."
+    canon_relation: Author-Explicit
+    evidence_mode: "Exercise / prompt (Sandbox dinners)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "peer-level conversation openers"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-045
+    statement: "Inviting outsiders to 'project funerals' (blameless postmortems) lets failed work be recombined into unexpected uses elsewhere."
+    knowledge_kind: method
+    source: the-serendipity-mindset-busch
+    locator: "14-chapter-8-fostering-the-conditions-for-serendipi.md:L83 (§ Sometimes It Takes a Funeral)"
+    quote: "A project is laid to rest, and those involved get to open up about how they felt, what they learned, what they gained, and what they regret about the whole thing. Crucially, the funeral includes people who may not have been close to the project"
+    canon_relation: Author-Explicit
+    evidence_mode: "Author framework + corporate cases"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "cross-team learning and recombination"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-046
+    statement: "A recurring light prompt asking what surprised people recently surfaces serendipity triggers and converts them into follow-ups."
+    knowledge_kind: method
+    source: the-serendipity-mindset-busch
+    locator: "12-chapter-6-turning-serendipitous-encounters-into.md:L433 (§ Turning Serendipitous Encounters into Opportunity)"
+    quote: "Once per week in a team meeting, have people reflect on three things that surprised them or that were unexpected. Ask if there could be value in them and if they can commit to a follow-up."
+    canon_relation: Author-Explicit
+    evidence_mode: "Exercise / prompt"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "post-chat reflection and feedback"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-047
+    statement: "Busch operationalizes the connector habit in his Serendipity Score as actively thinking about who else could help when hearing a problem."
+    knowledge_kind: method
+    source: the-serendipity-mindset-busch
+    locator: "15-chapter-9-evaluating-serendipity.md:L235 (§ Calculating Our Serendipity Score)"
+    quote: "24. When someone tells me about a problem, I think about how I or someone else could be of help."
+    canon_relation: Author-Explicit
+    evidence_mode: "Self-assessment item (adapted from unnamed research)"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "connector orientation"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-048
+    statement: "Transactional 'networking' focused on making connections attracts agenda-driven behavior and undermines the trust needed for serendipity."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "13-chapter-7-amplifying-serendipity.md:L109 (§ Nurturing Meaningful Interactions)"
+    quote: "The term “networking” gives me shivers—it misses the deeper significance behind meaningful relationships: trust. Have you ever met someone who genuinely enjoys going to a networking event? A focus on making connections tends to attract the wrong people—those with an agenda."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author caveat"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "anti-networking framing for intros and program tone"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-049
+    statement: "Based on Busch and Barkema's incubator study, over-engineering serendipity or networking backfires; light structure plus value-aligned proximity works better."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "13-chapter-7-amplifying-serendipity.md:L117 (§ Nurturing Meaningful Interactions)"
+    quote: "Over-engineered networking—or for that matter, serendipity—leads to the opposite effect. In a recent paper, LSE’s Harry Barkema and I show how an incubator created an environment for serendipity."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author research (Busch & Barkema)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "matching and intro design (invisible skill)"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-050
+    statement: "Over-optimizing for serendipity ('optimizer dilemma' and FOMS — fear of missing serendipity) is self-defeating; you prepare conditions rather than forcing outcomes."
+    knowledge_kind: heuristic
+    source: the-serendipity-mindset-busch
+    locator: "16-chapter-10-the-art-and-science-of-cultivating-se.md:L25 (§ The Art and Science of Cultivating Serendipity)"
+    quote: "But beware the optimizer dilemma! If we strive too much for something, we might never reach it. As with happiness and love, serendipity is not something that can be excessively searched out; rather it is something we can be ready for—and get in shape for. Similar to the fear of missing out (FOMO), the fear of missing serendipity (FOMS) is something best avoided."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author caveat"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "matching restraint and cadence"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-051
+    statement: "Serendipitous outcomes cannot be programmed or guaranteed; design only raises the odds and improves readiness."
+    knowledge_kind: domain
+    source: the-serendipity-mindset-busch
+    locator: "16-chapter-10-the-art-and-science-of-cultivating-se.md:L29 (§ The Art and Science of Cultivating Serendipity)"
+    quote: "By definition, we cannot know or program serendipitous outcomes, or they wouldn’t be serendipitous."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author caveat"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "epistemic humility in matching claims"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-052
+    statement: "Negative serendipity ('zemblanity')—unhappy, unlucky discoveries by design—can also compound across interactions."
+    knowledge_kind: domain
+    source: the-serendipity-mindset-busch
+    locator: "13-chapter-7-amplifying-serendipity.md:L147 (§ Beware the Perils of Social Dynamics)"
+    quote: "Scottish novelist William Boyd has referred to the phenomenon of negative serendipity as “zemblanity” (“the faculty of making unhappy, unlucky, and expected discoveries by design”13)—which can also be compounded."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author caveat (citing William Boyd)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "failure modes of bad design or biased loops"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-053
+    statement: "Serendipity is perspective-dependent: one person's lucky encounter can be another's misfortune or waste of time."
+    knowledge_kind: heuristic
+    source: the-serendipity-mindset-busch
+    locator: "12-chapter-6-turning-serendipitous-encounters-into.md:L391 (§ My Serendipity Might Be Your Bad Luck)"
+    quote: "However, serendipity is in the eye of the beholder, and a positive coincidence for one person might be bad luck for another."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author caveat"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "two-sided fairness in matching"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-BUSCH-054
+    statement: "Open-ended serendipitous conversations carry gendered and power-asymmetry risks when ambiguity masks hidden agendas or inappropriate advances."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "13-chapter-7-amplifying-serendipity.md:L141 (§ Beware the Perils of Social Dynamics)"
+    quote: "A female entrepreneur shared with me that men, often powerful men, would use these conversations to proposition her. The ambiguity of conversation can make it hard to call out this behavior as inappropriate—but an uncomfortable feeling remains."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author caveat + interview report"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "safety and status asymmetry in 1:1 chats"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing", "C5-consigliere-introduction", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-055
+    statement: "High power distance and seniority norms inhibit serendipity by making hierarchical boundaries hard to cross."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "13-chapter-7-amplifying-serendipity.md:L149 (§ Beware the Perils of Social Dynamics)"
+    quote: "In contexts that are marked by a high “power distance” (lower-ranking individuals accept and expect that power is distributed unequally), it might be harder to trigger serendipity, because hierarchical boundaries are more difficult to cross."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author caveat"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "junior/senior pairings and rank-at-the-door"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-056
+    statement: "Unbounded generosity causes giver burnout; sustainable connectors and participants need clear boundaries and time protection."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "10-chapter-4-the-stimulated-mind.md:L181 (§ Love Thy Neighbor—A Serendipitous Maxim)"
+    quote: "Without these limits and qualities, givers can become passive victims of their generosity, burning out by always responding to requests. Being an intuitive giver myself, I have experienced the importance of learning to draw boundaries—otherwise burnout is right outside the front door."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author caveat + Adam Grant's giver framework"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "overload detection and protecting in-demand colleagues"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-057
+    statement: "Openness backfires during execution crunch; serendipity helps in exploration phases, while focused delivery requires protecting time from interruption."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "09-chapter-3-the-open-mind.md:L263 (§ Unraveling the Surprising)"
+    quote: "However, curiosity and openness can backfire if they distract you.19 The fact is, there is a time and a place for serendipity. It is often important during the early stages of a project, when alertness for outside influences tends to be higher.20 During later stages, it is often time to focus on getting stuff done."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author caveat + secondhand research (Japanese optoelectronics)"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "overload / pause recognition"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C3-match-decide-and-timing", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-058
+    statement: "Overly narrow personalization traps people in filter bubbles and eliminates unexpected cross-perspective encounters."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "12-chapter-6-turning-serendipitous-encounters-into.md:L333 (§ The Power of the Curated Encounter)"
+    quote: "Just like in real life, narrow and rigid personalization can become a problem if it filters out proper serendipitous interaction, and we can find ourselves trapped inside a filter bubble."
+    canon_relation: Author-Explicit
+    evidence_mode: "Secondhand information-retrieval literature"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "matching diversity vs over-filtering"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist"]
+
+  - claim_id: CLM-BUSCH-059
+    statement: "Over-embeddedness in tight, homogeneous networks suppresses anomalies and blocks serendipity."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "11-chapter-5-enabling-and-spotting-serendipity-trig.md:L229 (§ Technology as Game-Changer)"
+    quote: "“Over-embeddedness” often discourages serendipity, as we get used to a shared thinking that doesn’t lead to many anomalies or unexpected encounters. This is particularly the case in homogeneous, cohesive networks."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author caveat + secondhand network research"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "cross-team matching rationale"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist"]
+
+  - claim_id: CLM-BUSCH-060
+    statement: "Serendipity mindset is not a panacea: structural power, birth lottery, race, gender, and income create unequal starting baselines ('Matthew Effect', Ch. 9 L35) and cannot be blamed on individuals."
+    knowledge_kind: domain
+    source: the-serendipity-mindset-busch
+    locator: "16-chapter-10-the-art-and-science-of-cultivating-se.md:L41 (§ The Art and Science of Cultivating Serendipity)"
+    quote: "But of course, cultivating serendipity is not a panacea. There are structural dynamics, particularly related to power structures, that make it easier for some than for others to develop this mindset and the related serendipity field, and to benefit from the outcomes."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author caveat (Ch. 3 L67, Ch. 7 L23, Ch. 9 L35, Ch. 10 L41)"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "equity and avoiding victim-blaming"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-061
+    statement: "Survivor bias and outcome bias (Kahneman attribute substitution, L83; Liu & de Rond on extreme outliers, L63) distort evaluation when lucky results are mistaken for repeatable skill."
+    knowledge_kind: causal
+    source: the-serendipity-mindset-busch
+    locator: "15-chapter-9-evaluating-serendipity.md:L43 (§ Getting Lucky, and the Deceit of Survivors)"
+    quote: "We draw lessons from lucky survivors—which often can be dangerous, as their context is usually not ours. If we over-attribute success to things done by the successful person rather than to randomness or blind luck, we learn false lessons."
+    canon_relation: Author-Explicit
+    evidence_mode: "Secondhand synthesis (Taleb, Kahneman, Liu & de Rond)"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "evaluating match feedback and avoiding false notebook rules"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-062
+    statement: "Relaying Amy Edmondson, psychological safety means candor about what did not work rather than superficial niceness—and low-blame environments foster more serendipity (L19)."
+    knowledge_kind: domain
+    source: the-serendipity-mindset-busch
+    locator: "14-chapter-8-fostering-the-conditions-for-serendipi.md:L33 (§ Psychological Safety First)"
+    quote: "Psychological safety is not about making everyone comfortable, nor is it about being unfailingly nice. Instead, as Edmondson highlights, it is about being direct, and about being willing to say when, and why, something did not work."
+    canon_relation: Author-Explicit
+    evidence_mode: "Secondhand study (Amy Edmondson)"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "honest feedback and candid framing"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C5-consigliere-introduction", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-063
+    statement: "Busch explicitly concedes that serendipity research is embryonic and scattered, that he uses analogous thinking, that he does not make many causal claims, and that his own book likely contains hindsight, survivor, and confirmation bias (L19, L45)."
+    knowledge_kind: domain
+    source: the-serendipity-mindset-busch
+    locator: "16-chapter-10-the-art-and-science-of-cultivating-se.md:L45 (§ The Art and Science of Cultivating Serendipity)"
+    quote: "I certainly do not have all the answers. Serendipity has been much discussed but little studied, and the embryonic research that has been done is scattered across many different disciplines. I have tried to integrate wherever possible and used analogous thinking for areas where we do not yet have much evidence. I don’t make many causal claims, and we need to experiment—there is much to be learned, and this book is not without its own challenges."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author methodological caveat"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "epistemic calibration for all Busch claims"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C1-profile-interview", "C2-whole-room-shortlist", "C3-match-decide-and-timing", "C4-rescue-and-recomposition", "C5-consigliere-introduction", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-064
+    statement: "Busch explicitly caveats his 'Good Energy' / quantum-metaphor / karma discussion as scientifically scarce and reliant on anecdotal, self-selected reports—making those sections unusable as evidence."
+    knowledge_kind: domain
+    source: the-serendipity-mindset-busch
+    locator: "10-chapter-4-the-stimulated-mind.md:L275 (§ Good Energy and Social Alchemy)"
+    quote: "The scientific foundations of these ideas are scarce, and there has been a fierce discussion about how far scientific concepts might have been misunderstood or misused given that there are only anecdotal and self-selected reports."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author caveat"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "quarantining speculative sections of Ch. 4"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: []
+
+  - claim_id: CLM-BUSCH-065
+    statement: "Onboarding interviews should elicit multiple distinct, specific hooks (current obsession, ask, offer, past life, non-work curiosity) rather than stopping at role/title, so future counterparts have several entry points to connect dots."
+    knowledge_kind: method
+    source: the-serendipity-mindset-busch
+    locator: "n/a (Agent-Inferred synthesis)"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: "Agent-Inferred Tertius implication"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "C1 onboarding elicitation; extends Oli Barrett's multi-hook reply and Busch's anti-'What do you do?' craft to Tertius profiles."
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-BUSCH-022", "CLM-BUSCH-023", "CLM-BUSCH-024", "CLM-BUSCH-025"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-066
+    statement: "Match composition should pair cross-disciplinary difference (bridging weak ties / avoiding over-embeddedness) with at least one concrete shared denominator ('glue') so diverse colleagues have trust and an incentive to engage."
+    knowledge_kind: heuristic
+    source: the-serendipity-mindset-busch
+    locator: "n/a (Agent-Inferred synthesis)"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: "Agent-Inferred Tertius implication"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "C2 whole-room shortlisting; translates Busch's diversity-plus-glue principle into Tertius's one-handle-one-gap heuristic."
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-BUSCH-033", "CLM-BUSCH-034", "CLM-BUSCH-059"]
+    consumers: ["C2-whole-room-shortlist", "C4-rescue-and-recomposition"]
+
+  - claim_id: CLM-BUSCH-067
+    statement: "Consigliere intro notes should frame peers around shared underlying curiosities, passions, or challenges rather than job titles or hierarchy, lowering power distance and making status asymmetry safer."
+    knowledge_kind: method
+    source: the-serendipity-mindset-busch
+    locator: "n/a (Agent-Inferred synthesis)"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: "Agent-Inferred Tertius implication"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "C5 intro generation; extends Fabian Pfortmüller's interest-based connecting and Busch's power-distance caveat to rank-at-the-door."
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-BUSCH-030", "CLM-BUSCH-055", "CLM-BUSCH-041"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-068
+    statement: "Match Brief openers should use experience- and motivation-centered prompts (e.g. current excitement, a live challenge, 'What made you want to do that?') rather than generic topic labels or transactional networking pitches."
+    knowledge_kind: method
+    source: the-serendipity-mindset-busch
+    locator: "n/a (Agent-Inferred synthesis)"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: "Agent-Inferred Tertius implication"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "C5 Match Brief generation; adapts Busch's 'From Boring to Bonding' and three-question prompts."
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-BUSCH-025", "CLM-BUSCH-041", "CLM-BUSCH-042", "CLM-BUSCH-043", "CLM-BUSCH-048"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-069
+    statement: "Tertius should avoid over-optimizing or over-engineering introductions (the optimizer dilemma / FOMS): create light, high-trust conditions and let the conversation unfold rather than scripting or guaranteeing a breakthrough."
+    knowledge_kind: heuristic
+    source: the-serendipity-mindset-busch
+    locator: "n/a (Agent-Inferred synthesis)"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: "Agent-Inferred Tertius implication"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "C2/C3 matching and C5 intro restraint; applies Busch's Barkema study and optimizer-dilemma caveat."
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-BUSCH-049", "CLM-BUSCH-050", "CLM-BUSCH-051"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-BUSCH-070
+    statement: "Overload sweeps should protect in-demand 'givers' and colleagues in focused execution phases from proposal fatigue and burnout, respecting restorative niches and shrinking availability as legitimate pause signals."
+    knowledge_kind: policy
+    source: the-serendipity-mindset-busch
+    locator: "n/a (Agent-Inferred synthesis)"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: "Agent-Inferred Tertius implication"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "C3/C6 cadence and overload adaptation; extends Busch's giver-burnout, restorative-niche, and exploration-vs-execution caveats."
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-BUSCH-019", "CLM-BUSCH-056", "CLM-BUSCH-057"]
+    consumers: ["C3-match-decide-and-timing", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-071
+    statement: "Because serendipity often has an incubation lag and outcome/survivor bias distorts single-event evaluation, Tertius should not overfit its notebook to one flat or one magical chat, and should keep light hypotheses revisable."
+    knowledge_kind: heuristic
+    source: the-serendipity-mindset-busch
+    locator: "n/a (Agent-Inferred synthesis)"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: "Agent-Inferred Tertius implication"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "C6 feedback loop and notebook hygiene."
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-BUSCH-007", "CLM-BUSCH-061", "CLM-BUSCH-063"]
+    consumers: ["C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-BUSCH-072
+    statement: "Tertius must never import Busch's 'whole self' or vulnerability framing as a license for therapeutic or overly personal probing; workplace coffee chats require bounded, non-clinical candor and respect for privacy boundaries."
+    knowledge_kind: policy
+    source: the-serendipity-mindset-busch
+    locator: "n/a (Agent-Inferred synthesis)"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: "Agent-Inferred Tertius implication"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "C1/C5 boundary guard; reconciles Busch's succinct-vulnerability heuristic with Tertius's non-therapeutic trust floor."
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-BUSCH-018", "CLM-BUSCH-026", "CLM-BUSCH-054"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]

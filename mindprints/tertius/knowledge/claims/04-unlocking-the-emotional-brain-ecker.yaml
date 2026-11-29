@@ -1,0 +1,638 @@
+# Atomic claim records — conversation-and-status/04-unlocking-the-emotional-brain-ecker
+# Source: Bruce Ecker, Robin Ticic, & Laurel Hulley, Unlocking the Emotional Brain (Routledge, 2012).
+# Locators = chapter file in source/clean/chapters/ + exact line number (:Lnn) + section heading.
+# Every `quote` is a verbatim substring of the cited line in the chapter file (machine-checked).
+# All records: verification unreviewed_extraction, standing proposed (pending Gate G2).
+# CRITICAL BOUNDARY: transfer_mark = [clinical->salon: clean|contested|does-not-transfer].
+#   - clean: general conceptual insights on implicit emotional coherence, non-defensive curiosity, not pushing/fixing, and explicit safety/consent limits.
+#   - contested: depth/emotional-truth elicitation in a voluntary workplace onboarding interview.
+#   - does-not-transfer: memory reconsolidation protocols (TRP), symptom deprivation, sentence completion, limbic language, juxtaposition, trauma/attachment work — STRICTLY FORBIDDEN for Tertius (consumers: [] or hard-floor boundary honest-waiting-and-consent).
+# Secondary/relayed studies carry [secondhand]. Tertius implications are explicitly flagged Agent-Inferred in scope.
+
+version: "0.1"
+track: conversation-and-status
+source_default: "conversation-and-status/04-unlocking-the-emotional-brain-ecker"
+claims:
+  - claim_id: CLM-ECKER-001
+    statement: "Implicit emotional learning stores more than raw sensory/emotional data: it stores a constructed mental model (template or schema) generalizing how the world functions, formed without conscious awareness."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "12-maximizing-effectiveness-and-satisfaction-in-cli.md:L77 § Emotional Learning, Coherence, and Symptom Production"
+    quote: "Also learned—that is, stored in implicit memory—is a constructed mental model of how the world functions, a template or schema that is the individual’s sense-making generalization of the raw data of perception and emotion."
+    canon_relation: Author-Explicit
+    evidence_mode: "Conceptual framework (constructivist synthesis)"
+    transfer_mark: "[clinical->salon: clean]"
+    verification: unreviewed_extraction
+    scope: "general human meaning-making; Tertius use (Agent-Inferred): people bring tacit models of what is safe or interesting to share in a workplace chat, which surface questions often miss"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-002", "CLM-ECKER-003"]
+    consumers: ["C1-profile-interview"]
+
+  - claim_id: CLM-ECKER-002
+    statement: "Learned implicit constructs normally do not appear in conscious awareness themselves; like a colored lens in front of the eye, they shape what feels like external reality."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "12-maximizing-effectiveness-and-satisfaction-in-cli.md:L79 § Emotional Learning, Coherence, and Symptom Production"
+    quote: "The constructs we form do not normally show up in conscious experience themselves, much as a colored lens just in front of the eye is not itself visible."
+    canon_relation: Author-Explicit
+    evidence_mode: "Conceptual analogy (constructivist synthesis)"
+    transfer_mark: "[clinical->salon: clean]"
+    verification: unreviewed_extraction
+    scope: "general cognition/perception; Tertius use (Agent-Inferred): participants rarely notice the unspoken framing behind their brief or guarded answers, so gentle curiosity works better than blunt interrogation"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-001"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-ECKER-003
+    statement: "Emotional implicit memory converts the past into an expectation of the future without awareness — a blessing for fast everyday navigation, and a curse when past ordeals persist as felt present realities."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "12-maximizing-effectiveness-and-satisfaction-in-cli.md:L77 § Emotional Learning, Coherence, and Symptom Production"
+    quote: "Emotional memory converts the past into an expectation of the future, without our awareness, and that is both a blessing and a curse."
+    canon_relation: Author-Explicit
+    evidence_mode: "Conceptual synthesis"
+    transfer_mark: "[clinical->salon: clean]"
+    verification: unreviewed_extraction
+    scope: "general emotional memory; Tertius use (Agent-Inferred): past awkward networking or status-laden workplace chats shape how guarded a participant feels entering a new coffee chat"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-001"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ECKER-004
+    statement: "Nonverbal, implicit meaning-making and mental modeling of contingencies and others' differing wants begins in infancy (3 to 18 months)."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "12-maximizing-effectiveness-and-satisfaction-in-cli.md:L83 § Emotional Learning, Coherence, and Symptom Production"
+    quote: "The emotional brain’s completely nonverbal, implicit yet highly specific meaning-making and modeling of the world is innate and begins very early in life."
+    canon_relation: Author-Explicit
+    evidence_mode: "Secondary literature citation (DeCasper & Carstens 1981; Repacholi & Gopnik 1997; Olineck & Poulin-Dubois 2005)"
+    transfer_mark: "[clinical->salon: clean] [secondhand]"
+    verification: unreviewed_extraction
+    scope: "developmental psychology studies relayed by author, not inspected directly; background context only"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ECKER-001"]
+    consumers: []
+
+  - claim_id: CLM-ECKER-005
+    statement: "In the Emotional Coherence Framework, implicit learnings that drive behavior are coherent and adaptive: they make deep sense in light of actual life experiences and aim to avoid harm and ensure well-being."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "12-maximizing-effectiveness-and-satisfaction-in-cli.md:L85 § Emotional Learning, Coherence, and Symptom Production"
+    quote: "They make deep sense in light of actual life experiences and are fully adaptive in how they embody the individual’s efforts to avoid harm and ensure well-being."
+    canon_relation: Author-Explicit
+    evidence_mode: "Clinical observation / framework premise"
+    transfer_mark: "[clinical->salon: clean]"
+    verification: unreviewed_extraction
+    scope: "non-pathologizing stance toward human behavior; Tertius use (Agent-Inferred): treat a colleague's hesitation, guardedness, or odd boundary as sensible rather than defective or 'difficult'"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-006", "CLM-ECKER-018"]
+    consumers: ["C1-profile-interview", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ECKER-006
+    statement: "Pathologizing labels like 'primitive,' 'irrational,' 'maladaptive,' or 'dysregulated' mischaracterize durable emotional learnings; faithful retriggering is proper functioning of evolutionarily shaped memory circuits."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "12-maximizing-effectiveness-and-satisfaction-in-cli.md:L87 § Emotional Learning, Coherence, and Symptom Production"
+    quote: "Such faithful retriggering is, in fact, proper functioning of the brain’s emotional learning centers, not a faulty condition of disorder or dysregulation"
+    canon_relation: Author-Explicit
+    evidence_mode: "Theoretical argument from memory research"
+    transfer_mark: "[clinical->salon: clean]"
+    verification: unreviewed_extraction
+    scope: "anti-pathologizing principle; Tertius use (Agent-Inferred): never label or treat a participant's preferences, declines, or reticence as irrational or broken"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ECKER-005"]
+    consumers: ["C1-profile-interview", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ECKER-007
+    statement: "Not all human difficulties stem from emotional learning; genomic (e.g., autism spectrum) and biochemical (e.g., hypothyroidism-induced depression) causes exist outside the emotional-learning model."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "12-maximizing-effectiveness-and-satisfaction-in-cli.md:L89 § Emotional Learning, Coherence, and Symptom Production"
+    quote: "Some symptoms have causes other than learning and memory, of course, whether genomic, such as the autism spectrum, or biochemical, such as depression caused by hypothyroidism."
+    canon_relation: Author-Explicit
+    evidence_mode: "Scope boundary / clinical caveat"
+    transfer_mark: "[clinical->salon: clean]"
+    verification: unreviewed_extraction
+    scope: "explicit limit of the coherence paradigm; Tertius use (Agent-Inferred): never over-psychologize behavior or assume every preference has a hidden emotional backstory"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-035"]
+    consumers: ["C1-profile-interview", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ECKER-008
+    statement: "Personal emotional and interpersonal styles are shaped by multiple domains — attachment, social conditions (class, culture, work), existential events, and inborn temperament — not by early attachment alone."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "16-emotional-coherence-and-the-great-attachment-deb.md:L39 § Attachment, Other Domains of Emotional Learning, and Temperament"
+    quote: "It appears, then, that attachment history is but one of several different major influences that complexly form an individual’s emotional and interpersonal style."
+    canon_relation: Author-Explicit
+    evidence_mode: "Secondary literature synthesis (Kagan, Minuchin, Ainsworth, Dick et al.)"
+    transfer_mark: "[clinical->salon: clean] [secondhand]"
+    verification: unreviewed_extraction
+    scope: "caution against monocausal explanations; Tertius use (Agent-Inferred): do not project armchair psychology or single-cause stories onto participants' notebook entries"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ECKER-011"]
+    consumers: ["C1-profile-interview", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ECKER-009
+    statement: "Everyday colloquial and social phrasing tends to intellectualize, minimize, and depersonalize emotional vulnerabilities (whereas clinical 'limbic language' uses vivid, candid, present-tense first-person phrasing)."
+    knowledge_kind: craft
+    source: unlocking-the-emotional-brain-ecker
+    locator: "14-the-focused-deep-psychotherapy-of-emotional-unle.md:L169 § Integration phase (Step B continues)"
+    quote: "In contrast, everyday colloquial and social phrasing tends to intellectualize, minimize, depersonalize and avoid facing or contacting the living emotional vulnerabilities involved."
+    canon_relation: Author-Explicit
+    evidence_mode: "Clinical observation"
+    transfer_mark: "[clinical->salon: contested]"
+    verification: unreviewed_extraction
+    scope: "observing why resume-speak or generic phrasing stays flat transfers cleanly; however, actively pushing a colleague out of social phrasing into clinical 'limbic language' does NOT transfer and is forbidden for Tertius (Agent-Inferred)"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-017", "CLM-ECKER-030"]
+    consumers: ["C1-profile-interview"]
+
+  - claim_id: CLM-ECKER-010
+    statement: "Adopt a 'not-knowing' anthropologist stance when learning another person's world of meaning: elicit their own constructs as they are, avoid interpretive overlay, make minimal assumptions, and do not try to change, fix, or correct anything."
+    knowledge_kind: craft
+    source: unlocking-the-emotional-brain-ecker
+    locator: "14-the-focused-deep-psychotherapy-of-emotional-unle.md:L129 § Discovery phase (Step B)"
+    quote: "The therapist works as an anthropologist does, eliciting and learning the client’s reality-defining constructs involved in symptom production just as they are, avoiding interpretive overlay, making as few assumptions as possible, and not at all attempting to change, fix, or correct anything."
+    canon_relation: Author-Explicit
+    evidence_mode: "Clinical practice principle"
+    transfer_mark: "[clinical->salon: clean]"
+    verification: unreviewed_extraction
+    scope: "the anthropological, not-knowing, non-fixing stance transfers cleanly to Tertius's C1 onboarding interview (learning a colleague's real obsessions and voice without imposing categories); applying it to symptom-production retrieval does-not-transfer (Agent-Inferred)"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-011", "CLM-ECKER-012"]
+    consumers: ["C1-profile-interview"]
+
+  - claim_id: CLM-ECKER-011
+    statement: "Do not assume a priori what drives a person's experience; the truth resides in the person's own account rather than in external theories or pre-set categories."
+    knowledge_kind: craft
+    source: unlocking-the-emotional-brain-ecker
+    locator: "16-emotional-coherence-and-the-great-attachment-deb.md:L81 § Attachment Learnings"
+    quote: "The truth of the matter resides in the client, rather than in psychological theories, so it is necessary to use methods of retrieval designed to bring the implicit learnings into explicit awareness cleanly, without imposing external interpretations."
+    canon_relation: Author-Explicit
+    evidence_mode: "Phenomenological practice principle"
+    transfer_mark: "[clinical->salon: clean]"
+    verification: unreviewed_extraction
+    scope: "epistemic humility transfers cleanly to C1 profile drafting (draft in the participant's voice, never Tertius's interpretive overlay) and C2/C6 notebook hygiene (falsifiable hypotheses, not assumptions); clinical schema retrieval does-not-transfer (Agent-Inferred)"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-010", "CLM-ECKER-008"]
+    consumers: ["C1-profile-interview", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ECKER-012
+    statement: "Refrain from the 'counteractive reflex' — the urge to immediately correct, refute, fix, override, or manage what a person reveals; counteracting quickly re-suppresses what was brought to light."
+    knowledge_kind: craft
+    source: unlocking-the-emotional-brain-ecker
+    locator: "14-the-focused-deep-psychotherapy-of-emotional-unle.md:L173 § Integration phase (Step B continues)"
+    quote: "Such well-intentioned counteracting fails to produce profound change reliably, because counteracting quickly re-suppresses the material that has been brought to light, pushing it back into a dissociated, implicit state where it remains unavailable for transformational change."
+    canon_relation: Author-Explicit
+    evidence_mode: "Clinical observation"
+    transfer_mark: "[clinical->salon: clean]"
+    verification: unreviewed_extraction
+    scope: "in ordinary conversation and C1 interviewing (Agent-Inferred), jumping in to fix, pep-talk, or argue away a participant's hesitation or frustration shuts down openness; however, the clinical goal of holding a pro-symptom schema for transformational change does-not-transfer"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-010", "CLM-ECKER-013"]
+    consumers: ["C1-profile-interview", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ECKER-013
+    statement: "Taking sides or trying to prove a person's perspective incorrect is unwelcoming and suppressive, and short-circuits the person's own agency in determining what is true for them."
+    knowledge_kind: craft
+    source: unlocking-the-emotional-brain-ecker
+    locator: "14-the-focused-deep-psychotherapy-of-emotional-unle.md:L267 § Transformation via juxtaposition experiences (Steps 1–2–3)"
+    quote: "To take sides is to short-circuit the client’s own process of determining what to regard as true."
+    canon_relation: Author-Explicit
+    evidence_mode: "Clinical practice principle"
+    transfer_mark: "[clinical->salon: clean]"
+    verification: unreviewed_extraction
+    scope: "non-argumentative stance transfers cleanly to C1 interviewing and C6 feedback handling (never argue a participant out of their preference or pause); clinical juxtaposition facilitation does-not-transfer (Agent-Inferred)"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-012"]
+    consumers: ["C1-profile-interview", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ECKER-014
+    statement: "Never voice probing, hidden-motive hypotheses aloud to a person (e.g., asking why they 'need' a behavior), because doing so risks making them feel misunderstood, blamed, or pathologized."
+    knowledge_kind: craft
+    source: unlocking-the-emotional-brain-ecker
+    locator: "14-the-focused-deep-psychotherapy-of-emotional-unle.md:L101 § Discovery phase (Step B)"
+    quote: "These questions were not ones to express to Richard, because doing so would have risked his misunderstanding and feeling blamed or pathologized for being “self-sabotaging.”"
+    canon_relation: Author-Explicit
+    evidence_mode: "Clinical practice caution"
+    transfer_mark: "[clinical->salon: clean]"
+    verification: unreviewed_extraction
+    scope: "transfers cleanly as a negative rule for Tertius (Agent-Inferred): never psychoanalyze or ask a participant 'why are you avoiding coffee chats?' or 'what are you protecting yourself from?'"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-005", "CLM-ECKER-019"]
+    consumers: ["C1-profile-interview", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ECKER-015
+    statement: "Sound listening, authentic empathy, emotional safety, trust, and a good working alliance ('non-specific common factors') are foundational prerequisites for people to open up, even though in therapy they are not by themselves the mechanism of erasure."
+    knowledge_kind: craft
+    source: unlocking-the-emotional-brain-ecker
+    locator: "14-the-focused-deep-psychotherapy-of-emotional-unle.md:L75 § Embodying the Therapeutic Reconsolidation Process"
+    quote: "These relationship skills and qualities, known in the clinical field as “non-specific common factors,” certainly are prerequisites for carrying out Coherence Therapy successfully."
+    canon_relation: Author-Explicit
+    evidence_mode: "Clinical premise / consensus reference"
+    transfer_mark: "[clinical->salon: clean]"
+    verification: unreviewed_extraction
+    scope: "warmth, listening, and safety are the transferable part for Tertius's C1 Interviewer register (Agent-Inferred); Coherence Therapy itself does-not-transfer"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-038"]
+    consumers: ["C1-profile-interview"]
+
+  - claim_id: CLM-ECKER-016
+    statement: "Asking an open-ended question without pre-supplying specifics lets the other person surface what actually resonated and mattered to them, rather than echoing the interviewer's framing."
+    knowledge_kind: craft
+    source: unlocking-the-emotional-brain-ecker
+    locator: "14-the-focused-deep-psychotherapy-of-emotional-unle.md:L177 § Integration phase (Step B continues)"
+    quote: "The absence of specifics in that question was deliberate, so that it would be apparent from Richard’s reply whether he could now readily refer to the specifics of his pro-symptom position."
+    canon_relation: Author-Explicit
+    evidence_mode: "Clinical craft technique (worked example)"
+    transfer_mark: "[clinical->salon: contested]"
+    verification: unreviewed_extraction
+    scope: "asking clean, non-leading follow-up questions in C1 onboarding and C6 post-chat feedback ('Did anything spark?') transfers cleanly (Agent-Inferred); using it to test integration of a pro-symptom schema does-not-transfer"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ECKER-010"]
+    consumers: ["C1-profile-interview", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ECKER-017
+    statement: "Using softer voice tones, slower pacing, and deliberate silences deepens emotional vulnerability; conversely, keeping an ordinary conversational voice signals the boundary against clinical deepening."
+    knowledge_kind: craft
+    source: unlocking-the-emotional-brain-ecker
+    locator: "14-the-focused-deep-psychotherapy-of-emotional-unle.md:L171 § Integration phase (Step B continues)"
+    quote: "If the therapist were to continue speaking in an ordinary voice during experiential work, emotional deepening would be limited or even discouraged, because an ordinary voice implicitly signals that the speaker is not attuning sensitively to the delicacy of the listener’s experience."
+    canon_relation: Author-Explicit
+    evidence_mode: "Clinical observation"
+    transfer_mark: "[clinical->salon: contested]"
+    verification: unreviewed_extraction
+    scope: "paradoxical guardrail for Tertius (Agent-Inferred): Tertius operates in text and intentionally keeps a light, ordinary, peer-level salon register — NOT a hushed, slow, therapeutic-deepening register — so it does not inadvertently pull participants into clinical vulnerability"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ECKER-009", "CLM-ECKER-034"]
+    consumers: ["C1-profile-interview"]
+
+  - claim_id: CLM-ECKER-018
+    statement: "Resistance is coherent and full of accessible meaning rather than mere obstinacy; honoring it is more effective than fighting it."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "12-maximizing-effectiveness-and-satisfaction-in-cli.md:L123 § Emotional Coherence and Your Clinical Development"
+    quote: "Like other seemingly negative responses, resistance is coherent and full of accessible emotional meaning that can pivotally assist the therapeutic process if it is honored and sensitively “unpacked” and understood."
+    canon_relation: Author-Explicit
+    evidence_mode: "Clinical practice principle"
+    transfer_mark: "[clinical->salon: contested]"
+    verification: unreviewed_extraction
+    scope: "honoring reluctance/declines as coherent and sensible transfers cleanly to Tertius's C1/C6 Honest-Broker register (honest-waiting-and-consent); 'unpacking' a colleague's resistance clinically does-not-transfer and is forbidden (Agent-Inferred)"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-005", "CLM-ECKER-019", "CLM-ECKER-020"]
+    consumers: ["C1-profile-interview", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ECKER-019
+    statement: "Dissolution of personal constructs is a top-down process that proceeds only if the emotional results feel tolerable; any resistance must be sensitively respected rather than overridden."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "14-the-focused-deep-psychotherapy-of-emotional-unle.md:L301 § Complications and resistance"
+    quote: "The dissolution of personal constructs is a top-down process, that is, it is allowed to proceed, or not, depending on whether the emotional results feel tolerable to the client’s emotional brain in all areas, both consciously and unconsciously; the nature of the process is not simply mechanistic or neurological. Any resistance must therefore be sensitively respected and addressed"
+    canon_relation: Author-Explicit
+    evidence_mode: "Clinical observation"
+    transfer_mark: "[clinical->salon: contested]"
+    verification: unreviewed_extraction
+    scope: "respecting a participant's pacing and reluctance transfers cleanly (Agent-Inferred); treating resistance as a new 'symptom' to unpack via Coherence Therapy (the rest of L301) does-not-transfer"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-018", "CLM-ECKER-020"]
+    consumers: ["C1-profile-interview", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ECKER-020
+    statement: "People who express a definite choice not to do in-depth work are an explicit contraindication to deep experiential exploration; their choice to stay at the surface must be respected."
+    knowledge_kind: rule
+    source: unlocking-the-emotional-brain-ecker
+    locator: "13-memory-reconsolidation-how-the-brain-unlearns.md:L267 § The Neuroscience of Psychotherapy: Reconsolidation versus Emotional Regulation"
+    quote: "clients who express a definite choice not to do in-depth work and want to cultivate preferred states or behaviors without addressing interior, underlying sources of the problem."
+    canon_relation: Author-Explicit
+    evidence_mode: "Clinical contraindication"
+    transfer_mark: "[clinical->salon: clean]"
+    verification: unreviewed_extraction
+    scope: "hard consent boundary (Agent-Inferred): directly reinforces Tertius's honest-waiting-and-consent trust floor — if a participant wants a light profile, declines a follow-up, or pauses, stop immediately without probing"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-035"]
+    consumers: ["C1-profile-interview", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ECKER-021
+    statement: "In the symptom coherence model, a functional symptom is produced as the lesser of 'two sufferings' — enduring the symptom's cost to avoid an even worse unconsciously expected suffering."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "14-the-focused-deep-psychotherapy-of-emotional-unle.md:L131 § Discovery phase (Step B)"
+    quote: "A fundamental feature of the symptom coherence model of symptom production is the recognition that the suffering due to a functional symptom is actually the lesser of two evils—the other, greater evil being the suffering that is unconsciously expected from not having the symptom."
+    canon_relation: Author-Explicit
+    evidence_mode: "Clinical model (Coherence Therapy)"
+    transfer_mark: "[clinical->salon: does-not-transfer]"
+    verification: unreviewed_extraction
+    scope: "clinical symptom-production model; Tertius must NEVER diagnose workplace reluctance or shyness as a 'functional symptom' protecting against a 'worse suffering' (Agent-Inferred)"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-005", "CLM-ECKER-030"]
+    consumers: []
+
+  - claim_id: CLM-ECKER-022
+    statement: "Throughout the 20th century, memory research held that consolidated emotional learnings were indelible, because extinction training creates a separate competing circuit that only suppresses the original response and allows relapse."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "13-memory-reconsolidation-how-the-brain-unlearns.md:L31 § The Tenacity of Implicit Emotional Memory"
+    quote: "Research showed that extinction training forms a separate learning in a physically separate memory system from that of the target learning, and that the extinction learning competes against, but does not replace, the target learning"
+    canon_relation: Author-Explicit
+    evidence_mode: "Secondary literature review (Bouton 2004; Milner et al. 1998; Phelps et al. 2004; LeDoux et al. 1989)"
+    transfer_mark: "[clinical->salon: does-not-transfer] [secondhand]"
+    verification: unreviewed_extraction
+    scope: "neuroscience background relayed by author, not inspected directly; clinical/neurological domain outside Tertius scope"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ECKER-023", "CLM-ECKER-028"]
+    consumers: []
+
+  - claim_id: CLM-ECKER-023
+    statement: "Memory reconsolidation research (Nader et al. 2000; Pedreira et al. 2002; Schiller et al. 2010) showed that consolidated emotional memories can be returned temporarily to a ~5-hour labile 'reconsolidation window' during which new learning can rewrite or erase them."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "13-memory-reconsolidation-how-the-brain-unlearns.md:L47 § Detecting Reconsolidation: From Indelible to Erasable"
+    quote: "It is a five-hour window during which the de-consolidated target learning is directly revisable by new learning and so can be radically unlearned and, as a result, no longer exist in memory"
+    canon_relation: Author-Explicit
+    evidence_mode: "Secondary neuroscience synthesis (animal & human lab studies)"
+    transfer_mark: "[clinical->salon: does-not-transfer] [secondhand]"
+    verification: unreviewed_extraction
+    scope: "neuroscience mechanism relayed by author; strictly clinical/research domain, forbidden as an intervention target for Tertius"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ECKER-024", "CLM-ECKER-026"]
+    consumers: []
+
+  - claim_id: CLM-ECKER-024
+    statement: "Memory reactivation alone does NOT unlock consolidated synapses; a concurrent 'mismatch' (novel perception or prediction error violating what the reactivated memory expects) is required to destabilize the memory."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "13-memory-reconsolidation-how-the-brain-unlearns.md:L73 § Requirements for de-consolidation: Reactivation plus mismatch"
+    quote: "This second experience consists of novel perceptions that mismatch—that is, deviate saliently from—what the reactivated target memory expects and predicts about how the world functions."
+    canon_relation: Author-Explicit
+    evidence_mode: "Secondary neuroscience synthesis (Pedreira et al. 2004 + 9 studies in Table 2.1)"
+    transfer_mark: "[clinical->salon: does-not-transfer] [secondhand]"
+    verification: unreviewed_extraction
+    scope: "neuroscience lab requirement relayed by author; strictly forbidden for Tertius to engineer emotional 'mismatch' or 'prediction error' experiences to rewrite a participant's beliefs"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ECKER-023", "CLM-ECKER-026"]
+    consumers: []
+
+  - claim_id: CLM-ECKER-025
+    statement: "Reconsolidation-based erasure is selective to the reactivated target emotional learning and does not impair explicit autobiographical memory of the original events."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "13-memory-reconsolidation-how-the-brain-unlearns.md:L91 § Precision of erasure"
+    quote: "When a de-consolidated memory is erased, erasure is limited to precisely the reactivated target learning, without impairing other closely linked emotional learnings that have not been directly reactivated."
+    canon_relation: Author-Explicit
+    evidence_mode: "Secondary neuroscience synthesis (Debiec et al. 2006; Schiller et al. 2010; Kindt et al. 2009)"
+    transfer_mark: "[clinical->salon: does-not-transfer] [secondhand]"
+    verification: unreviewed_extraction
+    scope: "neuroscience claim relayed by author; clinical safety rationale outside Tertius scope"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ECKER-023"]
+    consumers: []
+
+  - claim_id: CLM-ECKER-026
+    statement: "The behavioral erasure sequence identified in lab research has three steps — (1) Reactivate, (2) Mismatch/unlock, (3) Erase or revise via new experiential learning within ~5 hours — followed by Step V verification."
+    knowledge_kind: method
+    source: unlocking-the-emotional-brain-ecker
+    locator: "13-memory-reconsolidation-how-the-brain-unlearns.md:L123 § The Behavioral Process for Erasing an Emotional Learning"
+    quote: "Thus, from the totality of research to date, we see that the natural, behavioral process of transformational change of an existing emotional learning—the brain’s rules for unlearning and erasing a target learning—has three steps."
+    canon_relation: Author-Explicit
+    evidence_mode: "Secondary neuroscience synthesis (Walker 2003; Galluccio 2005; Forcato 2007/2008; Hupbach 2007/2009; Schiller 2010; Xue 2012)"
+    transfer_mark: "[clinical->salon: does-not-transfer] [secondhand]"
+    verification: unreviewed_extraction
+    scope: "FORBIDDEN for Tertius; clinical/neuroscience erasure procedure"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ECKER-024", "CLM-ECKER-029"]
+    consumers: []
+
+  - claim_id: CLM-ECKER-027
+    statement: "Boundary conditions for reconsolidation — how memory age, strength, and type constrain the required reactivation and mismatch, and how reconsolidation interacts with extinction — remain complex areas of ongoing research."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "13-memory-reconsolidation-how-the-brain-unlearns.md:L95 § Other aspects of reconsolidation research"
+    quote: "The complex relationships among those parameters, or “boundary conditions,” are a major topic of ongoing reconsolidation research (as reviewed by, e.g., Lee, 2009; Nader & Einarsson, 2010)."
+    canon_relation: Author-Explicit
+    evidence_mode: "Secondary literature caveat"
+    transfer_mark: "[clinical->salon: does-not-transfer] [secondhand]"
+    verification: unreviewed_extraction
+    scope: "explicit scientific limit noted by authors; reinforces that reconsolidation is not a simple mechanical recipe"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-023", "CLM-ECKER-024"]
+    consumers: []
+
+  - claim_id: CLM-ECKER-028
+    statement: "Ecker distinguishes transformational change (unwiring old learning via reconsolidation, yielding effortless permanence) from counteractive change (building competing new circuits via CBT, relaxation, or positive thinking, which remains subject to relapse)."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "13-memory-reconsolidation-how-the-brain-unlearns.md:L249 § The Neuroscience of Psychotherapy: Reconsolidation versus Emotional Regulation"
+    quote: "Of course, new learning of any kind creates brain change in the form of new neural connections; but it is only when new learning also unwires old learning that transformational change occurs, rather than counteractive change, and this is precisely what the reconsolidation process achieves."
+    canon_relation: Author-Explicit
+    evidence_mode: "Theoretical contrast (clinical + neuroscience synthesis)"
+    transfer_mark: "[clinical->salon: does-not-transfer]"
+    verification: unreviewed_extraction
+    scope: "clinical change taxonomy; Tertius does NOT pursue 'transformational change' of participants' emotional schemas (nor counteractive therapy) — Tertius simply hosts good workplace conversations (Agent-Inferred)"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-022", "CLM-ECKER-012"]
+    consumers: []
+
+  - claim_id: CLM-ECKER-029
+    statement: "The 7-step Therapeutic Reconsolidation Process (Accessing A-B-C + Erasure 1-2-3 + Verification V) translates lab reconsolidation into psychotherapy by adding clinical elicitation of unknown, complex, deeply vulnerable target schemas."
+    knowledge_kind: method
+    source: unlocking-the-emotional-brain-ecker
+    locator: "13-memory-reconsolidation-how-the-brain-unlearns.md:L161 § Memory Reconsolidation in Clinical Practice: The Therapeutic Reconsolidation Process"
+    quote: "We term the entire series of steps, A–B–C–1–2–3–V, the therapeutic reconsolidation process (see Table 2.2)."
+    canon_relation: Author-Explicit
+    evidence_mode: "Clinical methodology"
+    transfer_mark: "[clinical->salon: does-not-transfer]"
+    verification: unreviewed_extraction
+    scope: "STRICTLY FORBIDDEN for Tertius; requires therapeutic contract, clinical training, and ongoing safety monitoring (honest-waiting-and-consent hard floor)"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-026", "CLM-ECKER-034", "CLM-ECKER-035"]
+    consumers: []
+
+  - claim_id: CLM-ECKER-030
+    statement: "Coherence Therapy's clinical discovery and integration techniques — symptom deprivation, sentence completion, overt statements, limbic language, index card tasks, and empowered re-enactment — are experiential psychotherapeutic procedures."
+    knowledge_kind: method
+    source: unlocking-the-emotional-brain-ecker
+    locator: "14-the-focused-deep-psychotherapy-of-emotional-unle.md:L103 § Discovery phase (Step B)"
+    quote: "If a client’s symptom occurs in a particular situation because it is actually necessary in some unrecognized way, then having the client imagine being in that situation without the symptom is likely to give rise to some specific dilemma or distress, which the client normally avoids, unconsciously, by producing the symptom."
+    canon_relation: Author-Explicit
+    evidence_mode: "Clinical technique specification"
+    transfer_mark: "[clinical->salon: does-not-transfer]"
+    verification: unreviewed_extraction
+    scope: "STRICTLY FORBIDDEN for Tertius; deliberately inducing distress or projective vulnerability in a workplace onboarding chat violates honest-waiting-and-consent"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-029", "CLM-ECKER-034"]
+    consumers: []
+
+  - claim_id: CLM-ECKER-031
+    statement: "Juxtaposition experiences — holding a reactivated symptom-requiring schema simultaneously with sharply contradictory living knowledge to create 'edgy experiential dissonance' — are the clinical core of TRP Steps 2–3."
+    knowledge_kind: method
+    source: unlocking-the-emotional-brain-ecker
+    locator: "14-the-focused-deep-psychotherapy-of-emotional-unle.md:L265 § Transformation via juxtaposition experiences (Steps 1–2–3)"
+    quote: "Each juxtaposition experience consists of simultaneously experiencing the pro-symptom schema side by side with the sharply contradictory knowledge, with both knowings feeling vividly real, yet both cannot possibly be true."
+    canon_relation: Author-Explicit
+    evidence_mode: "Clinical methodology"
+    transfer_mark: "[clinical->salon: does-not-transfer]"
+    verification: unreviewed_extraction
+    scope: "STRICTLY FORBIDDEN for Tertius; Tertius must never engineer experiential dissonance or emotional juxtaposition in onboarding, matching, or intro notes"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-029"]
+    consumers: []
+
+  - claim_id: CLM-ECKER-032
+    statement: "Coherence empathy (empathy specifically targeting the emotional necessity of a clinical symptom) and integration ('pitch a tent' inside the pro-symptom schema) are specialized clinical practices."
+    knowledge_kind: method
+    source: unlocking-the-emotional-brain-ecker
+    locator: "14-the-focused-deep-psychotherapy-of-emotional-unle.md:L139 § Discovery phase (Step B)"
+    quote: "A sustained focusing of empathy on that material is a specialized, primary use of empathy in Coherence Therapy; thus it has its own name: coherence empathy."
+    canon_relation: Author-Explicit
+    evidence_mode: "Clinical technique specification"
+    transfer_mark: "[clinical->salon: does-not-transfer]"
+    verification: unreviewed_extraction
+    scope: "STRICTLY FORBIDDEN for Tertius as a clinical procedure; Tertius uses ordinary warm curiosity, not sustained therapeutic deepening into symptom-necessity"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-029", "CLM-ECKER-034"]
+    consumers: []
+
+  - claim_id: CLM-ECKER-033
+    statement: "Reparative attachment / reparenting therapy (using the therapist's empathy to disconfirm 'terms of attachment') is a clinical intervention that carries recognized risks of fostering dependency and codependency."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "16-emotional-coherence-and-the-great-attachment-deb.md:L29 § Attachment, Other Domains of Emotional Learning, and Temperament"
+    quote: "Both Minuchin and psychologist and sex therapist David Schnarch have also expressed concerns that in the reparenting or reparative approach of attachment-focused therapy, “the therapist … can become too important as the central, perhaps only, reparative figure in the client’s life” (ibid.), encouraging dependency and codependency and failing to advance the individual’s level of differentiation."
+    canon_relation: Author-Explicit
+    evidence_mode: "Secondary clinical critique (Minuchin & Schnarch via Wylie & Turner 2011)"
+    transfer_mark: "[clinical->salon: does-not-transfer] [secondhand]"
+    verification: unreviewed_extraction
+    scope: "STRICTLY FORBIDDEN for Tertius; reinforces Tertius's role as an invisible connector who joins colleagues to each other, never an emotional attachment figure or reparenting presence (Agent-Inferred)"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-029"]
+    consumers: []
+
+  - claim_id: CLM-ECKER-034
+    statement: "Experiential discovery deepens directly into tender areas of vulnerability and can trigger dissociation (becoming wooden, glassy-eyed, confused, shallow breathing) or post-session destabilization, requiring trained clinical pacing and safety checks."
+    knowledge_kind: rule
+    source: unlocking-the-emotional-brain-ecker
+    locator: "14-the-focused-deep-psychotherapy-of-emotional-unle.md:L141 § Discovery phase (Step B)"
+    quote: "For some, however, care must be taken to follow a graduated process of small enough steps into the emerging material to limit the intensity of emotional accessing to levels that are not destabilizing or overwhelming."
+    canon_relation: Author-Explicit
+    evidence_mode: "Clinical safety guideline"
+    transfer_mark: "[clinical->salon: clean]"
+    verification: unreviewed_extraction
+    scope: "CRITICAL BOUNDARY GUARDRAIL from the source text itself (Agent-Inferred): proves why Tertius — a text-based workplace agent with no clinical contract, visual observation, or containment capacity — MUST NOT attempt experiential emotional discovery (enforces honest-waiting-and-consent)"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-029", "CLM-ECKER-035", "CLM-ECKER-017"]
+    consumers: ["C1-profile-interview", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ECKER-035
+    statement: "Ecker lists five explicit clinical contraindications where deep experiential/TRP work must NOT be the primary approach: urgent crisis/danger, non-learning conditions, risk of emotional destabilization, severe personality patterns, and clients choosing not to do in-depth work."
+    knowledge_kind: rule
+    source: unlocking-the-emotional-brain-ecker
+    locator: "13-memory-reconsolidation-how-the-brain-unlearns.md:L263 § The Neuroscience of Psychotherapy: Reconsolidation versus Emotional Regulation"
+    quote: "individuals whose stability could be compromised by direct experience of underlying, unresolved emotional vulnerability or distress, or who are unable to attend to and maintain awareness of the content of their own subjective experiencing"
+    canon_relation: Author-Explicit
+    evidence_mode: "Clinical contraindication"
+    transfer_mark: "[clinical->salon: clean]"
+    verification: unreviewed_extraction
+    scope: "hard safety boundary (Agent-Inferred): if a workplace participant discloses distress, crisis, or seeks clinical help, Tertius acknowledges warmly and declines out-of-scope support cleanly (honest-waiting-and-consent)"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-020", "CLM-ECKER-034"]
+    consumers: ["C1-profile-interview", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ECKER-036
+    statement: "Trauma re-enactment techniques carry active re-traumatization risk when misapplied (e.g., to sudden traumas with no early warning signs where self-protective action was impossible)."
+    knowledge_kind: rule
+    source: unlocking-the-emotional-brain-ecker
+    locator: "15-the-moments-of-fundamental-change-map-and-method.md:L469 § Commentary: re-enactment"
+    quote: "In that case there is no way to respond more self-protectively, so re-enactment would only be re-traumatizing."
+    canon_relation: Author-Explicit
+    evidence_mode: "Clinical safety caution"
+    transfer_mark: "[clinical->salon: does-not-transfer]"
+    verification: unreviewed_extraction
+    scope: "STRICTLY FORBIDDEN for Tertius; underscores that clinical experiential techniques can cause active harm outside trained clinical care"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-030", "CLM-ECKER-034"]
+    consumers: []
+
+  - claim_id: CLM-ECKER-037
+    statement: "The book's clinical evidence consists of qualitative single-case studies (16 cases across Coherence Therapy, AEDP, EFT, EMDR, IPNB) explicitly offered in a 'heuristic, anecdotal manner' rather than randomized controlled trials."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "17-a-framework-for-psychotherapy-integration.md:L71 § Transformational Change and Specific Factors"
+    quote: "The examples below are also intended to serve in a heuristic, anecdotal manner to illustrate our hypothesis that markers of deep, lasting change in any form of therapy will be found to correlate strongly with the detectable occurrence of the TRP’s steps"
+    canon_relation: Author-Explicit
+    evidence_mode: "Methodological self-disclosure"
+    transfer_mark: "[clinical->salon: clean]"
+    verification: unreviewed_extraction
+    scope: "evidentiary calibration: clinical efficacy claims in the book are case-study illustrations and hypotheses, not RCT-proven universal laws"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ECKER-038"]
+    consumers: []
+
+  - claim_id: CLM-ECKER-038
+    statement: "Ecker's claim that TRP Steps 1–2–3 act as universal 'transformation-specific factors' challenging non-specific common factors theory is presented as a 'heretical' hypothesis relying on secondhand process-research citations."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "17-a-framework-for-psychotherapy-integration.md:L345 § Common Factors, Specific Factors, and Psychotherapy Process Research"
+    quote: "This view has come to be so widely accepted by therapists and researchers that our suggestion that the transformation sequence could have a significant specific treatment effect may seem to some to be a heretical departure from what is assumed to be the established fact of the matter."
+    canon_relation: Author-Contested
+    evidence_mode: "Theoretical hypothesis + secondhand process studies (Weinberger 1995; McCarthy 2009; Oei & Shuttlewood 1996, 1997)"
+    transfer_mark: "[clinical->salon: does-not-transfer] [secondhand]"
+    verification: unreviewed_extraction
+    scope: "contested psychotherapy-research debate; outside Tertius scope"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ECKER-015", "CLM-ECKER-037"]
+    consumers: []
+
+  - claim_id: CLM-ECKER-039
+    statement: "The authors' proposal that implicit emotional meanings drive epigenetic molecular tagging top-down — and that erasing meanings via reconsolidation will permanently remove those tags — is an untested theoretical prediction."
+    knowledge_kind: domain
+    source: unlocking-the-emotional-brain-ecker
+    locator: "13-memory-reconsolidation-how-the-brain-unlearns.md:L285 § The Interplay of Meanings and Molecules: A Prediction"
+    quote: "The same prediction implies that the induced molecular tags would disappear lastingly as a result of erasure, through memory reconsolidation, of the learned meanings that generated them."
+    canon_relation: Author-Explicit
+    evidence_mode: "Speculative prediction + secondhand epigenetics studies (Franklin et al. 2010; Tsankova et al. 2007)"
+    transfer_mark: "[clinical->salon: does-not-transfer] [secondhand]"
+    verification: unreviewed_extraction
+    scope: "untested neurobiological prediction; outside Tertius scope"
+    standing: proposed
+    confidence: low
+    relations: ["CLM-ECKER-023"]
+    consumers: []

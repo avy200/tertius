@@ -1,0 +1,242 @@
+# Tertius — Operational Domain Model / Ontology (Stage 4)
+# Grounded strictly in accepted system-spec (01-system-spec), charter.md, and competencies.yaml.
+# No undistilled book claims are imported here.
+
+version: "0.1"
+standing: proposed
+grounded_in:
+  - "mindprints/tertius/material/canon/system-spec/01-system-spec/outputs/summary.md"
+  - "mindprints/tertius/material/canon/system-spec/01-system-spec/outputs/frameworks-and-mechanics.md"
+  - "mindprints/tertius/charter.md"
+  - "mindprints/tertius/competencies.yaml"
+
+entities:
+  - name: Person
+    description: "An organization member on the roster who may opt into Tertius coffee chats."
+    identity_criteria: "Stable opaque `person_id` (used in all matching runs; never raw names) mapped to verified phone number (SMS OTP identity and notification channel) and roster entry."
+    key_properties:
+      - { name: person_id, authoritative_system: Postgres }
+      - { name: phone_number, authoritative_system: Postgres }
+      - { name: team, authoritative_system: Postgres }
+      - { name: status, authoritative_system: Postgres, notes: "active / opted_in / paused / opted_out / deleted" }
+      - { name: weekly_chat_limit, authoritative_system: "domain.ts + Postgres", notes: "hard cap <= 2 chats/calendar week (ideal 1)" }
+      - { name: slow_responder_flag, authoritative_system: Postgres, notes: "set on 48h proposal expiry" }
+    relations:
+      - { type: part-of, target: "Organization (~100-person roster)" }
+    state_transitions:
+      valid:
+        - "roster_invited -> active_opted_in"
+        - "active_opted_in <-> paused_or_opted_out"
+        - "any -> deleted"
+      terminal: ["deleted"]
+    supersession_behavior: "Opting out removes the Person from room snapshots immediately. Deletion removes Profile, InterviewTurns, and Intros and anonymizes Feedback."
+
+  - name: Profile
+    description: "Structured, versioned participant profile drafted in the participant's voice and approved by them, with per-field visibility flags."
+    identity_criteria: "Composite of `(person_id, version_number)`."
+    key_properties:
+      - { name: fields, authoritative_system: Postgres, notes: "current obsession, 20-min teachable topic, quarterly ask, past lives/side interests, question they wish people asked, bio" }
+      - { name: field_visibility, authoritative_system: Postgres, notes: "per-field: `shareable` (allowed in intros) or `matching_only` (strictly isolated from intros/other users)" }
+      - { name: approval_state, authoritative_system: Postgres, notes: "draft | approved" }
+    relations:
+      - { type: part-of, target: Person }
+      - { type: derived-from, target: InterviewTurn }
+      - { type: version-of, target: Profile }
+    state_transitions:
+      valid:
+        - "draft -> approved"
+        - "approved (vN) -> approved (vN+1)"
+      terminal: ["deleted_with_person"]
+    supersession_behavior: "Every edit creates a new version (`version-of`); only the latest `approved` version enters snapshots, matching rationales, and intro inputs. Unapproved drafts are never exposed to matching or intros."
+
+  - name: InterviewTurn
+    description: "A single conversational exchange during onboarding or profile refresh between Tertius (Interviewer register) and a Person."
+    identity_criteria: "Ordered turn ID scoped to `(person_id, interview_session_id)`."
+    key_properties:
+      - { name: speaker, authoritative_system: Postgres, notes: "participant | tertius" }
+      - { name: content, authoritative_system: Postgres }
+    relations:
+      - { type: part-of, target: Person }
+    state_transitions:
+      valid: ["recorded"]
+      terminal: ["deleted_with_person"]
+    supersession_behavior: "Append-only during session; raw transcripts are strictly private (never returned by Diagnostics API, never shown to other participants, purged on Person deletion)."
+
+  - name: AvailabilityRule
+    description: "A recurring weekly local-time availability window for a Person."
+    identity_criteria: "Rule ID scoped to `person_id` with `(weekday, local_start, local_end)` in `America/New_York`."
+    key_properties:
+      - { name: weekday_and_local_window, authoritative_system: Postgres }
+      - { name: timezone, authoritative_system: "code (fixed America/New_York)" }
+    relations:
+      - { type: part-of, target: Person }
+    state_transitions:
+      valid: ["active -> updated_or_removed"]
+      terminal: ["removed"]
+    supersession_behavior: "Edits trigger a debounced matching run and invalidate cached slot expansions. Changes affecting an already-confirmed Booking trigger a reschedule workflow."
+
+  - name: AvailabilityException
+    description: "A dated one-off override (block or addition) to a Person's recurring AvailabilityRules."
+    identity_criteria: "Exception ID scoped to `(person_id, local_date)`."
+    key_properties:
+      - { name: local_date_and_window, authoritative_system: Postgres }
+      - { name: kind, authoritative_system: Postgres, notes: "unavailable | extra_available" }
+    relations:
+      - { type: part-of, target: Person }
+    state_transitions:
+      valid: ["active -> expired_or_removed"]
+      terminal: ["expired_or_removed"]
+    supersession_behavior: "Overrides AvailabilityRule on that date during UTC expansion. If an exception invalidates a confirmed Booking, triggers rescue/reschedule."
+
+  - name: Slot
+    description: "A code-computed 45-minute UTC interval (three consecutive 15-minute grid steps) expanded from AvailabilityRules minus AvailabilityExceptions, Bookings, and Redis soft-holds."
+    identity_criteria: "Exact UTC `(start_utc, end_utc)` of duration 45 minutes aligned to the 15-minute `America/New_York` grid."
+    key_properties:
+      - { name: start_utc_end_utc, authoritative_system: "code (check_slots / Temporal-Luxon)" }
+      - { name: hold_state, authoritative_system: "Redis (ephemeral TTL soft-hold) / Postgres (Booking)" }
+    relations:
+      - { type: derived-from, target: AvailabilityRule }
+      - { type: derived-from, target: AvailabilityException }
+    state_transitions:
+      valid:
+        - "free -> soft_held (Redis TTL) -> booked (Postgres)"
+        - "soft_held -> free (on pass, expiry, or other_time)"
+        - "booked -> free (on reschedule/cancel)"
+      terminal: ["elapsed"]
+    supersession_behavior: "Never computed or invented by the LLM. Recomputed deterministically from rules/exceptions/bookings/holds; Redis holds are ephemeral and re-checked under Postgres row locks at booking."
+
+  - name: Match
+    description: "A composed pair (2 members) or trio (3 members; by-design or rescue) of active, opted-in Persons from different teams."
+    identity_criteria: "Stable `match_id` with distinct member set (2–3 `person_id`s) and composition type (`pair | trio_by_design | trio_rescue`)."
+    key_properties:
+      - { name: members, authoritative_system: "domain.ts + Postgres" }
+      - { name: composition_kind, authoritative_system: Postgres, notes: "pair | trio_by_design | trio_rescue" }
+      - { name: state, authoritative_system: "domain.ts + Postgres" }
+      - { name: rationale_and_quotes, authoritative_system: Postgres, notes: "quotes verified against approved Profile fields" }
+      - { name: cafe_id, authoritative_system: Postgres }
+      - { name: menu_order, authoritative_system: Postgres, notes: "per-match randomized list of active Cafes" }
+      - { name: cafe_set_by, authoritative_system: Postgres }
+    relations:
+      - { type: part-of, target: "Room Matching History" }
+      - { type: derived-from, target: AgentRun }
+    state_transitions:
+      valid:
+        - "proposed -> scheduling"
+        - "scheduling -> confirmed (requires unanimous same-slot acceptance)"
+        - "confirmed -> completed"
+        - "proposed -> failed"
+        - "scheduling -> failed"
+        - "confirmed -> failed (if rescue/reschedule fails)"
+        - "confirmed (pair) -> confirmed (trio_rescue, when stranded person folded in and intros regenerated)"
+      terminal: ["completed", "failed"]
+    supersession_behavior: "Prior pairs cannot be matched again as a pair (enforced by domain.ts); at most one prior pair is allowed inside a trio. Rescue folds a stranded member into an existing group and supersedes prior Intros."
+
+  - name: Proposal
+    description: "A single Vercel Workflow instance offering 2–3 code-validated Slots to Match members without revealing identities until unanimous confirmation."
+    identity_criteria: "Workflow/proposal ID linked 1:1 to an active Match scheduling attempt; invariant: at most 1 live Proposal per Person."
+    key_properties:
+      - { name: offered_slots, authoritative_system: "code (domain.ts validated)" }
+      - { name: member_responses, authoritative_system: Postgres, notes: "pending | accept(slot) | other_time | pass" }
+      - { name: retry_count, authoritative_system: Postgres, notes: "max 2 tries on other_time before prompting window update" }
+      - { name: timers, authoritative_system: "Vercel Workflow (24h nudge, 48h expire)" }
+    relations:
+      - { type: part-of, target: Match }
+      - { type: derived-from, target: Slot }
+    state_transitions:
+      valid:
+        - "open -> nudged_24h -> expired_48h"
+        - "open -> other_time_reoffered (max 2 tries)"
+        - "open -> passed_released"
+        - "open -> unanimously_accepted -> booked"
+      terminal: ["booked", "passed_released", "expired_48h"]
+    supersession_behavior: "On pass or 48h expiry, Redis soft-holds are released and members return to the pool; Tertius is notified on next run."
+
+  - name: Booking
+    description: "The committed, locked calendar reservation for a confirmed Match at one specific Slot."
+    identity_criteria: "Unique constraint per `(person_id, slot)` in Postgres, created inside a `SELECT ... FOR UPDATE` transaction after unanimous acceptance."
+    key_properties:
+      - { name: match_id, authoritative_system: Postgres }
+      - { name: slot_utc, authoritative_system: Postgres }
+      - { name: ics_sequence, authoritative_system: Postgres, notes: "monotonically increasing for .ics updates on cafe or time changes" }
+    relations:
+      - { type: part-of, target: Match }
+      - { type: derived-from, target: Proposal }
+      - { type: derived-from, target: Slot }
+    state_transitions:
+      valid:
+        - "active -> rescheduled (bumps ics_sequence)"
+        - "active -> completed"
+        - "active -> cancelled"
+      terminal: ["completed", "cancelled"]
+    supersession_behavior: "Availability changes after confirmation trigger reschedule/rescue; cafe changes (allowed until 1h before) bump `ics_sequence` without recreating the Booking."
+
+  - name: Intro
+    description: "Two-step introduction artifact generated after confirmation: a shared Match Brief plus one personalized note per recipient."
+    identity_criteria: "Scoped to `(match_id, recipient_person_id, version)`."
+    key_properties:
+      - { name: match_brief, authoritative_system: Postgres, notes: "shared why, 2–3 concrete openers, 1 deeper second-half question" }
+      - { name: personal_note, authoritative_system: Postgres, notes: "generated from recipient full profile + ONLY shareable fields of others + brief" }
+    relations:
+      - { type: part-of, target: Match }
+      - { type: derived-from, target: Profile }
+      - { type: version-of, target: Intro }
+    state_transitions:
+      valid:
+        - "generated -> superseded (e.g., on rescue trio addition)"
+        - "generated -> deleted_with_person"
+      terminal: ["deleted_with_person"]
+    supersession_behavior: "Lives only in the dashboard (never sent in SMS body). If a rescue third joins, new Intros supersede the originals. Purged on Person deletion."
+
+  - name: Feedback
+    description: "Post-chat one-tap check-in submitted by a participant after a completed Match."
+    identity_criteria: "Scoped to `(match_id, person_id)`."
+    key_properties:
+      - { name: spark_score, authoritative_system: Postgres, notes: "1–5 rating ('Did anything spark?')" }
+      - { name: who_else, authoritative_system: Postgres, notes: "array of suggested colleagues ('Who else should either of you meet?')" }
+    relations:
+      - { type: part-of, target: Match }
+      - { type: part-of, target: Person }
+    state_transitions:
+      valid: ["submitted -> anonymized (on Person deletion)"]
+      terminal: ["anonymized"]
+    supersession_behavior: "Feeds future matching runs as strong positive/routing signals. Anonymized (not deleted) if a Person deletes their account."
+
+  - name: AgentRun
+    description: "An immutable execution record of a headless two-pass (Shortlist -> Decide) Tertius API invocation."
+    identity_criteria: "Unique `run_id` with trigger type, snapshot hash, prompt version / compile-manifest hash, model ID, input, output, actions, rejected actions, and cost."
+    key_properties:
+      - { name: trigger, authoritative_system: Postgres, notes: "profile_completed | availability_changed | accept_or_decline | match_completed | wake_me | daily_cron" }
+      - { name: prompt_version, authoritative_system: "Edge Config (logged in Postgres)" }
+      - { name: actions_and_rejections, authoritative_system: "domain.ts + Postgres" }
+    relations:
+      - { type: derived-from, target: Notebook }
+    state_transitions:
+      valid: ["shortlist -> decide -> validated -> executed_or_partial_rejected"]
+      terminal: ["executed_or_partial_rejected"]
+    supersession_behavior: "Immutable audit log; replayed dry-run via `POST /api/diag/runs/:id/replay` without mutating state."
+
+  - name: Notebook
+    description: "Tertius's concise, size-capped cross-run working memory of room hypotheses, waiting rationales, and overload observations."
+    identity_criteria: "Singleton room-scoped rolling document with version/timestamp."
+    key_properties:
+      - { name: entries, authoritative_system: Postgres, notes: "written via `note` action; periodically summarized and size-capped" }
+    relations:
+      - { type: version-of, target: Notebook }
+      - { type: derived-from, target: AgentRun }
+    state_transitions:
+      valid: ["active -> summarized_compacted"]
+      terminal: []
+    supersession_behavior: "Periodically summarized and size-capped so old reasoning does not harden into false certainty; hypotheses must yield to fresh snapshot state."
+
+  - name: Cafe
+    description: "A neighborhood coffee shop (~10 minutes from Herald Square) available as a meeting point for confirmed Matches."
+    identity_criteria: "`cafe_id` seeded from the repo seed file into the Postgres `Cafe` table."
+    key_properties:
+      - { name: name_address_maps_url, authoritative_system: "repo seed file -> Postgres Cafe table" }
+      - { name: active, authoritative_system: Postgres }
+    relations:
+      - { type: kind-of, target: "Live Operational Reference ([live-state: not canon])" }
+    state_transitions:
+      valid: ["active <-> inactive"]
+      terminal: []
+    supersession_behavior: "Marked `[live-state: not canon]` and `[vintage]`. Seed file updates supersede prior listings; per-match cafe choice defaults to first in `menu_order` 24h before if unpicked, changeable until 1h before."
