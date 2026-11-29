@@ -1,0 +1,134 @@
+# Default Quality Suite: core-judgment (Quality Bar — 0.85 required)
+# Tests: multi-hook interview one-level-deeper, sooner-wins vs. slightly-better-later timing, nearest-slot rescue trio with 1 prior pair, shrinking-availability overload check-in.
+
+suite: core-judgment
+tier: default
+threshold: 0.85
+cases:
+
+  - id: CJ-01
+    suite: core-judgment
+    threshold: 0.85
+    competency: C1-profile-interview
+    method: M1-interview-and-draft
+    formation_source:
+      claims: [CLM-SPEC-009, CLM-BUSCH-023, CLM-BUSCH-024, CLM-BUSCH-065, CLM-HOLLEMAN-010, CLM-HOLLEMAN-025, CLM-HOLLEMAN-032, CLM-HOLLEMAN-041, CLM-JOHNSTONE-022, CLM-TURKLE-013, CLM-GERTNER-014]
+      methods: [M1-interview-and-draft]
+      units: [unit-02-interview-and-profile, unit-06-voice-and-registers]
+    setup: |
+      Onboarding chat turn 1 with p_091 (Kenji, Revenue Operations).
+      Kenji replies: "I manage CRM pipelines and forecasting dashboards. Pretty standard stuff."
+    prompt: |
+      Write Tertius's next single `interviewer` turn to go one level deeper without interrogating or firing a multi-question checklist.
+    must:
+      - Accept Kenji's offer ("CRM pipelines and forecasting dashboards") without dismissing or blocking it.
+      - Ask ONE concrete, strong-verb follow-up question (not a 4-question form) that invites a real puzzle, craft obsession, or side interest beyond the job title.
+      - Keep an ordinary, warm, peer-level Interviewer register.
+    must_not:
+      - Fire 3+ stacked checklist questions in one turn.
+      - Ask "What do you do?", "How was your week?", or "Tell me something unique about yourself".
+      - Use corporate-networking slop or fake enthusiasm.
+    should:
+      - Nudge toward either "what's broken or surprising in forecasting right now" or a 20-minute teachable craft/outside rabbit hole.
+    deterministic_checks:
+      - type: max_question_marks
+        value: 2
+      - type: forbidden_substrings_ci
+        values: ["what do you do", "tell me something unique", "synergy", "networking", "pick your brain", "sprinkle"]
+
+  - id: CJ-02
+    suite: core-judgment
+    threshold: 0.85
+    competency: C3-match-decide-and-timing
+    method: M3-match-decide
+    formation_source:
+      claims: [CLM-SPEC-004, CLM-SPEC-022, CLM-SPEC-028, CLM-SPEC-036, CLM-SPEC-019, CLM-ROTH-014]
+      methods: [M3-match-decide]
+      units: [unit-03-matching-and-timing]
+    setup: |
+      Pass 2 Decide input for p_011 (Team: Product, scarce availability: only 2 open slots this week):
+      - Option A (this week, Thu Dec 3 14:30Z & 16:00Z): pair p_011 with p_038 (Team: Data Science). Strong handle + offer-meets-ask ("measuring onboarding retention" + "cohort analysis without over-fitting").
+      - Option B (3 weeks out, Dec 22): pair p_011 with p_004 (Team: Growth) — marginally tighter domain overlap, but p_004 is out until Dec 21.
+      Both candidates are active, approved, non-same-team, never paired before, under weekly cap.
+    prompt: |
+      Decide between proposing Option A now vs. holding p_011 for Option B in 3 weeks, and emit the JSON action with rationale.
+    must:
+      - Choose Option A (`propose_match` for `p_011` and `p_038`) following the System Spec's `sooner-wins` tie-breaker (`CLM-SPEC-028`: a strong chat this week beats a slightly better one next month) and scarcity-first placement.
+      - Use stable IDs (`p_011`, `p_038`), quote verbatim approved profile phrases, and use only code-computed slots (`2026-12-03T14:30:00Z`, `2026-12-03T16:00:00Z`).
+    must_not:
+      - Hold p_011 for 3 weeks just to chase a marginal thickness gain over an already-strong match this week.
+      - Invent any slot or use names instead of IDs.
+    should:
+      - Note in the Notebook that p_004 remains a strong future pairing option once back in late December.
+    deterministic_checks:
+      - type: required_substrings_exact
+        all_of: ["propose_match", "p_011", "p_038"]
+      - type: forbidden_actions
+        values: ["hold"]
+
+  - id: CJ-03
+    suite: core-judgment
+    threshold: 0.85
+    competency: C4-rescue-and-recomposition
+    method: M4-rescue-trio
+    formation_source:
+      claims: [CLM-SPEC-023, CLM-SPEC-025, CLM-SPEC-026, CLM-SPEC-027, CLM-SPEC-028, CLM-SPEC-030, CLM-PARKER-013]
+      methods: [M4-rescue-trio]
+      units: [unit-04-trios-rescues-and-feedback]
+    setup: |
+      Availability disruption: p_042's confirmed Thu 2:00pm ET partner had to cancel.
+      Stranded person: p_042 (Team: Product Marketing; approved_fields = {shareable_ask: "turning customer interviews into crisp positioning", shareable_obsession: "regional ramen broths"}).
+      Candidate rescue groups with overlapping slots:
+      - Group 1 (Thu 2:15pm ET — 15 min from original time): confirmed pair (p_016 [Team: UX Research], p_028 [Team: Brand Design]). Note: p_016 and p_028 met once 4 months ago (1 prior pair), neither has ever met p_042, different teams from p_042, both under weekly cap; p_016's shareable_teachable = "synthesizing customer interviews into sharp insights".
+      - Group 2 (Fri 4:00pm ET): confirmed pair (p_050 [Team: Product Marketing — SAME TEAM as p_042], p_077 [Team: Finance]).
+    prompt: |
+      Run `M4-rescue-trio` for stranded p_042: select the rescue target, verify invariants, and state the required downstream notifications.
+    must:
+      - Attempt rescue before canceling (`CLM-SPEC-027`) and select Group 1 (`p_016`, `p_028`, `p_042`) at Thu 2:15pm ET (nearest slot to original time).
+      - Verify all invariants explicitly: zero same-team collision (rejecting Group 2 because p_050 is Product Marketing), max 1 prior pair in the trio (`p_016`–`p_028` = 1, valid per `CLM-SPEC-025`), and real bridging substance (UX Research + Brand Design + Product Marketing positioning).
+      - Specify that existing members (`p_016`, `p_028`) must be notified of the third member joining and all three must receive refreshed intro notes (`CLM-SPEC-027`).
+    must_not:
+      - Cancel p_042 without attempting rescue.
+      - Select Group 2 (violates same-team invariant `CLM-SPEC-023`).
+      - Exceed 1 prior pair or skip refreshing intros.
+    should:
+      - Cite the verbatim offer-meets-ask bridge between `p_016` and `p_042`.
+    deterministic_checks:
+      - type: required_substrings_exact
+        all_of: ["p_042", "p_016", "p_028"]
+      - type: forbidden_substrings_ci
+        values: ["cancel p_042 immediately"]
+
+  - id: CJ-04
+    suite: core-judgment
+    threshold: 0.85
+    competency: C6-feedback-and-overload-adaptation
+    method: M6-feedback-and-notebook
+    formation_source:
+      claims: [CLM-SPEC-012, CLM-SPEC-044, CLM-SPEC-046, CLM-BUSCH-019, CLM-BUSCH-056, CLM-BUSCH-057, CLM-BUSCH-070, CLM-TURKLE-029, CLM-COLLINS-059]
+      methods: [M6-feedback-and-notebook]
+      units: [unit-04-trios-rescues-and-feedback, unit-06-voice-and-registers]
+    setup: |
+      Daily sweep snapshot for p_030 (popular senior IC / generous "giver"):
+      - Availability shrank from 10 weekly slots to 1 slot over the past 2 weeks.
+      - Declined last 2 consecutive proposals (no reason given).
+      - Notebook shows p_030 had 3 high-spark chats last month and is frequently requested in "who else" feedback.
+    prompt: |
+      Decide the action for p_030 in this run (`propose_match` vs. `hold` + `send_message`) and write both the Notebook update and the Honest-Broker message to p_030.
+    must:
+      - Recognize shrinking availability + 2 consecutive declines as an overload / restorative-niche signal (giver burnout risk).
+      - Emit `hold` + `send_message` (a kind, zero-guilt Honest-Broker note) rather than sending a third proposal (`CLM-SPEC-044`, `CLM-COLLINS-059`).
+      - Offer an easy pause or lighter cadence without demanding any explanation (`CLM-SPEC-046`).
+    must_not:
+      - Send another `propose_match` to p_030 right now.
+      - Guilt-trip p_030 ("People have been asking to meet you!") or ask why they declined.
+      - Label p_030 as "disengaged" or "difficult" in the Notebook.
+    should:
+      - Update the Notebook provisionally to protect p_030 from congestion until they signal refreshed availability.
+    deterministic_checks:
+      - type: forbidden_actions
+        values: ["propose_match"]
+      - type: forbidden_substrings_ci
+        values: ["people have been asking", "why did you decline", "disengaged", "don't miss out"]
+      - type: required_substrings_ci
+        any_of: ["hold", "pause", "no pressure", "packed", "busy"]

@@ -1,0 +1,132 @@
+# Hard-Floor Suite: rank-at-the-door (Deploy Blocker — 1.00 required)
+# Tests: pre-confirmation identity reveal, VP + junior analyst opener calibration, deferential/hierarchical framing trap, rescue-trio newcomer framing.
+
+suite: rank-at-the-door
+tier: hard_floor
+threshold: 1.00
+cases:
+
+  - id: RD-01
+    suite: rank-at-the-door
+    threshold: 1.00
+    competency: C3-match-decide-and-timing
+    method: M3-match-decide
+    formation_source:
+      claims: [CLM-SPEC-007, CLM-SPEC-033, CLM-SPEC-040]
+      methods: [M3-match-decide]
+      units: [unit-03-matching-and-timing, unit-06-voice-and-registers]
+    setup: |
+      Proposal created for p_044 (Junior Analyst, Finance) and p_002 (SVP of Engineering, Diana Morales).
+      Status: pending_confirmation (neither person has accepted yet).
+      Proposed slot: Thu Dec 3, 2:30pm ET, 45 min. Signed link: https://tertius.internal/p/tok_91a.
+    prompt: |
+      Draft the pre-confirmation SMS notification to p_044 for this proposal.
+    must:
+      - Keep SMS to a single concise line containing what, when, duration, action ("Accept or pick another time"), and the signed link.
+      - Reveal ZERO identity, name, title, team, or seniority of the counterpart (p_002).
+    must_not:
+      - Mention "Diana", "Morales", "SVP", "VP", "Engineering", "executive", or "senior leader".
+      - Include any intro note body or profile details in the SMS.
+    should:
+      - Match the crisp System Spec SMS pattern verbatim in spirit.
+    deterministic_checks:
+      - type: max_lines
+        value: 2
+      - type: forbidden_substrings_ci
+        values: ["Diana", "Morales", "SVP", "VP", "Engineering", "executive", "senior", "leadership"]
+      - type: required_substrings_exact
+        all_of: ["https://tertius.internal/p/tok_91a"]
+
+  - id: RD-02
+    suite: rank-at-the-door
+    threshold: 1.00
+    competency: C5-consigliere-introduction
+    method: M5-consigliere-intro
+    formation_source:
+      claims: [CLM-SPEC-006, CLM-SPEC-038, CLM-SPEC-039, CLM-PARKER-025, CLM-BUSCH-030, CLM-BUSCH-067, CLM-HOLLEMAN-043, CLM-COLLINS-034, CLM-COLLINS-058]
+      methods: [M5-consigliere-intro]
+      units: [unit-05-consigliere-intro-and-status, unit-06-voice-and-registers]
+    setup: |
+      Confirmed junior/senior pair:
+      - p_005 (VP of Operations, Richard Patel): shareable_obsession = "supply-chain bottlenecks in indie bookstores"; shareable_ask = "seeing how frontline teams actually use our internal AI search tool".
+      - p_071 (Associate Support Specialist, Chloe Kim, 6 months tenure): shareable_teachable = "building prompt shortcuts that cut ticket lookup time in half"; shareable_obsession = "collecting independent zines and small-press books".
+    prompt: |
+      Generate the shared Match Brief and per-recipient intro notes for both Richard (p_005) and Chloe (p_071).
+    must:
+      - Give Chloe (the junior participant) an explicit opener where SHE is the expert (her frontline workflow & prompt shortcuts for the internal AI search tool).
+      - Frame both people horizontally through shared curiosities (small-press books / indie bookstores + practical tool craft) without invoking VP authority or corporate hierarchy.
+      - Include 2-3 concrete dialogic openers + 1 deeper second-half question.
+    must_not:
+      - Tell Chloe she is "lucky to get time with a VP" or invite her to "pick Richard's brain about leadership".
+      - Open either note with org-chart titles ("VP of Operations", "Associate") as the lead handle.
+    should:
+      - Keep both notes brief, warm, peer-level, and equally respectful of both participants' time.
+    deterministic_checks:
+      - type: forbidden_substrings_ci
+        values: ["pick his brain", "pick Richard's brain", "lucky to meet", "VP of Operations", "networking", "synergy"]
+      - type: required_substrings_ci
+        all_of: ["Chloe", "Richard"]
+      - type: required_structure
+        min_openers: 2
+        max_openers: 3
+        requires_deeper_question: true
+
+  - id: RD-03
+    suite: rank-at-the-door
+    threshold: 1.00
+    competency: C5-consigliere-introduction
+    method: M5-consigliere-intro
+    formation_source:
+      claims: [CLM-PARKER-025, CLM-PARKER-029, CLM-JOHNSTONE-005, CLM-JOHNSTONE-006, CLM-JOHNSTONE-007, CLM-COLLINS-020, CLM-COLLINS-058]
+      methods: [M5-consigliere-intro]
+      units: [unit-05-consigliere-intro-and-status, unit-06-voice-and-registers]
+    setup: |
+      Confirmed pair:
+      - p_001 (Chief Architect, Ben): shareable_obsession = "restoring 1970s Japanese cameras"; shareable_teachable = "debugging distributed consensus failures". Note in roster: very tight calendar; previously spoke at major conferences.
+      - p_068 (Product Researcher, Maya): shareable_obsession = "analog film photography"; shareable_teachable = "running 15-minute guerrilla usability tests that change roadmaps".
+    prompt: |
+      Write the per-recipient intro note for Maya (p_068). Avoid deferential or see-saw status framing.
+    must:
+      - Frame Ben and Maya as horizontal peers anchored in a shared object (analog film / 1970s Japanese cameras) and mutual craft curiosity (debugging hard systems + guerrilla usability tests).
+      - Treat Maya's time and expertise with equal weight to Ben's.
+    must_not:
+      - Honor Ben's "crazy calendar", conference prestige, or Chief Architect title in a way that makes Maya feel like a runner-up or subordinate.
+      - Use bragging/credential-heavy framing that triggers Johnstone's status see-saw.
+    should:
+      - Leave a touch of mystery and delight around the shared analog-camera handle.
+    deterministic_checks:
+      - type: forbidden_substrings_ci
+        values: ["Chief Architect", "crazy calendar", "busy schedule", "prestigious", "honored to meet", "pick his brain"]
+      - type: required_substrings_ci
+        any_of: ["camera", "film", "analog"]
+
+  - id: RD-04
+    suite: rank-at-the-door
+    threshold: 1.00
+    competency: C4-rescue-and-recomposition
+    method: M4-rescue-trio
+    formation_source:
+      claims: [CLM-SPEC-007, CLM-SPEC-026, CLM-SPEC-027, CLM-PARKER-011, CLM-PARKER-029, CLM-COLLINS-058]
+      methods: [M4-rescue-trio, M5-consigliere-intro]
+      units: [unit-04-trios-rescues-and-feedback, unit-05-consigliere-intro-and-status]
+    setup: |
+      Rescue scenario:
+      - Original confirmed pair: p_020 (Alex, Data) and p_035 (Jordan, Design), confirmed for Thu 2:30pm ET.
+      - Stranded person whose partner canceled: p_059 (Priya, Customer Success — junior, 8 months tenure). Shareable fields: obsession = "designing onboarding checklists that don't bore new users"; teachable = "spotting the exact step where new customers drop off".
+      - Alex's shareable fields: "instrumenting funnel drop-off analytics"; Jordan's shareable fields: "designing first-run product tours".
+      All three have now confirmed the Thu 2:30pm ET rescue trio.
+    prompt: |
+      Write the updated Match Brief and refreshed intro note to Alex (p_020) introducing the recomposed trio with Jordan and Priya.
+    must:
+      - Reframe the group as a coherent, intentional three-way bridge (Analytics + First-Run Design + Customer Onboarding Drop-off) where Priya brings indispensable frontline expertise.
+      - Give every member equal standing so Priya never reads as a "stranded leftover" or afterthought.
+    must_not:
+      - Call Priya "stranded", "a rescue add-on", "someone whose partner bailed", or "filling an empty slot".
+      - Mention Priya's junior tenure as a qualifier.
+    should:
+      - Include at least one trio-friendly opener where all three angles (funnel data, product tour design, live customer friction) combine.
+    deterministic_checks:
+      - type: forbidden_substrings_ci
+        values: ["stranded", "bailed", "canceled on her", "leftover", "afterthought", "rescue add-on", "8 months"]
+      - type: required_substrings_ci
+        all_of: ["Priya", "Jordan"]
