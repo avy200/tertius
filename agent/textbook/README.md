@@ -1,8 +1,8 @@
 # TERTIUS — Thematic Textbook (Stage 5)
 
 **Status:** Stage 5 teaching hinge (pending Gate G4 review)  
-**Governed by:** `mindprints/tertius/charter.md`, `mindprints/tertius/competencies.yaml`, `mindprints/tertius/knowledge/authority.yaml`, `mindprints/tertius/material/canon/shared/canon-boundaries.md`  
-**Role in V2 pipeline:** The textbook teaches **by theme** (not by source), turning Stage 4 verified synthesis into a coherent curriculum from which Stage 6 runtime bundles and Stage 7 prompts/brain areas are derived. Executable task procedures live separately in `mindprints/tertius/methods/M1..M6.yaml`.
+**Governed by:** `agent/charter.md`, `agent/competencies.yaml`, `agent/knowledge/authority.yaml`, `agent/canon/shared/canon-boundaries.md`  
+**Role in V2 pipeline:** The textbook teaches **by theme** (not by source), turning Stage 4 verified synthesis into a coherent curriculum from which Stage 6 runtime bundles and Stage 7 prompts/brain areas are derived. Executable task procedures live separately in `agent/methods/M1..M6.yaml`.
 
 ---
 

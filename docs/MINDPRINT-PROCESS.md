@@ -61,7 +61,7 @@ Inherited from VERA's discipline ("draw from the registry before coining; orthog
 
 ## 5. Seeded Disagreements to Preserve (DO NOT RESOLVE)
 
-Carried into `material/canon/shared/canon-boundaries.md` at Stage 4:
+Carried into `agent/canon/shared/canon-boundaries.md` at Stage 4:
 - **Matching optimization vs. engineered serendipity** (Roth's stability/preference clearing vs. Busch/Johnson's unexpected hooks and exaptation).
 - **Curated exclusion & specificity vs. open inclusion** (Parker's purposeful narrowing vs. a company-wide voluntary program where everyone opted in).
 - **Emotional depth vs. workplace safety** (Ecker/Turkle's depth and vulnerability vs. keeping a 45-minute colleague coffee chat light, peer-level, and non-therapeutic).

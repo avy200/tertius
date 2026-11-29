@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stage 1/2 canon normalizer for Tertius (stdlib only: zipfile, ElementTree, html.parser).
 
-For each `kind: epub` entry in mindprints/tertius/material/canon/manifest.yaml:
+For each `kind: epub` entry in agent/canon/manifest.yaml:
   - copies the EPUB (from material/) into <track>/<slug>/source/raw/
   - walks the OPF spine and extracts each XHTML item to markdown
   - writes source/clean/{normalized.md, normalized.txt, spine.yaml, chapters/NN-slug.md,

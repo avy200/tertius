@@ -1,7 +1,7 @@
 /**
  * mindprint.ts — Compiled Mindprint Loader & Claude AI Gateway Client
  *
- * Loads the exact Gate-G5-compiled mindprint (`mindprints/tertius/compiled/`):
+ * Loads the exact Gate-G5-compiled mindprint (`agent/compiled/`):
  * - `system-prompt.md` (5 concatenated prompt sections)
  * - `bundles/<track>.md` (4 compressed Stage-6 runtime bundles)
  * - `compile-manifest.json` (exact `prompt_version_id` & SHA-256 hashes for AgentRun replay)

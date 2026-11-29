@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Stage 8A Mindprint Compiler & Knowledge Linter for Tertius (Python 3 stdlib only).
 
-Reads mindprints/tertius/config.yaml, runs Gate G5 mechanical checks, compiles:
-  - mindprints/tertius/compiled/system-prompt.md
-  - mindprints/tertius/compiled/bundles/<track>.md
-  - mindprints/tertius/compiled/compile-manifest.json
+Reads agent/config.yaml, runs Gate G5 mechanical checks, compiles:
+  - agent/compiled/system-prompt.md
+  - agent/compiled/bundles/<track>.md
+  - agent/compiled/compile-manifest.json
 
 Usage:
   python3 scripts/compile-mindprint.py              # lint + compile + write manifest
@@ -50,7 +50,7 @@ def sha256_file(path: Path) -> str:
 
 
 def parse_config(path: Path) -> dict:
-    """Parse the restricted YAML structure of mindprints/tertius/config.yaml (stdlib only)."""
+    """Parse the restricted YAML structure of agent/config.yaml (stdlib only)."""
     text = path.read_text(encoding="utf-8")
     cfg: dict = {
         "mindprinting_version": 2,
