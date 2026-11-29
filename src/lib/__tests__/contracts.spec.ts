@@ -13,9 +13,9 @@ import {
   MatchBriefOutputSchema,
   ProfileDraftOutputSchema,
   extractJsonFromModelText,
-} from "@/lib/tertius/schemas";
-import { validateActionAgainstSnapshot } from "@/lib/tertius/validate";
-import type { RoomSnapshot } from "@/lib/tertius/snapshot";
+} from "@/lib/agent/schemas";
+import { validateActionAgainstSnapshot } from "@/lib/agent/validate";
+import type { RoomSnapshot } from "@/lib/agent/snapshot";
 
 const BASE_SNAPSHOT: RoomSnapshot = {
   generatedAt: "2026-12-01T14:00:00.000Z",

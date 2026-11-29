@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { withDiagAuth } from "@/lib/auth";
 import { getDb, schema } from "@/db";
 import { desc } from "drizzle-orm";
-import { runTertiusMatching } from "@/lib/tertius/runner";
+import { runTertiusMatching } from "@/lib/agent/runner";
 
 export const GET = withDiagAuth(async () => {
   const db = getDb();

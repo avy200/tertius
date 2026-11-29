@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { asc, eq } from "drizzle-orm";
 import { getSessionPersonId } from "@/lib/auth";
-import { callTertiusClaude } from "@/lib/tertius/mindprint";
-import { ProfileDraftOutputSchema, extractJsonFromModelText } from "@/lib/tertius/schemas";
+import { callTertiusClaude } from "@/lib/agent/mindprint";
+import { ProfileDraftOutputSchema, extractJsonFromModelText } from "@/lib/agent/schemas";
 import { z } from "zod";
 
 const PostSchema = z.object({

@@ -11,7 +11,7 @@ import { describe, it, expect } from "vitest";
 import crypto from "crypto";
 import { getDb, schema } from "@/db";
 import { eq } from "drizzle-orm";
-import { createProposalForMatch, respondToProposal } from "@/lib/tertius/proposals";
+import { createProposalForMatch, respondToProposal } from "@/lib/agent/proposals";
 
 const runLive = process.env.RUN_DB_INTEGRATION === "true";
 

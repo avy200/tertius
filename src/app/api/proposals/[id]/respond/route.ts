@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSessionPersonId } from "@/lib/auth";
-import { respondToProposal } from "@/lib/tertius/proposals";
+import { respondToProposal } from "@/lib/agent/proposals";
 import { z } from "zod";
 
 const BodySchema = z.object({

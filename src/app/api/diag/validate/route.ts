@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { withDiagAuth } from "@/lib/auth";
-import { DecideOutputSchema } from "@/lib/tertius/schemas";
-import { buildRoomSnapshot } from "@/lib/tertius/snapshot";
-import { validateActionAgainstSnapshot } from "@/lib/tertius/validate";
+import { DecideOutputSchema } from "@/lib/agent/schemas";
+import { buildRoomSnapshot } from "@/lib/agent/snapshot";
+import { validateActionAgainstSnapshot } from "@/lib/agent/validate";
 
 /**
  * Checks proposed actions against Zod schemas and `domain.ts` without executing them.

@@ -29,7 +29,7 @@ Curated cross-disciplinary 45-minute coffee chats for a ~100-person organization
 │   │   ├── notifier.ts     # Telnyx SMS/Verify + ConsoleNotifier dev fallback
 │   │   ├── auth.ts         # Signed sessions, expiring SMS links, Diagnostics auth
 │   │   ├── calendar.ts     # Google, Outlook, Apple (.ics with incrementing SEQUENCE)
-│   │   └── tertius/        # Mindprint loader, snapshot builder, 2-pass runner, intros, proposals
+│   │   └── agent/        # Mindprint loader, snapshot builder, 2-pass runner, intros, proposals
 │   ├── db/                 # Drizzle schema (15 tables), Neon Pool, Herald Square cafe + demo seeds
 │   ├── components/         # Lazy R3F vaporwave backdrop + NavBar
 │   └── app/                # 9 mobile-first screens + 24 API routes (incl. 12 /api/diag/*)
@@ -47,7 +47,7 @@ Curated cross-disciplinary 45-minute coffee chats for a ~100-person organization
 2. **Verified Core (`src/lib/domain.ts` + LemmaScript)**
    - Pure TypeScript with LemmaScript `//@` contracts (`lsc gen/check --backend=dafny`) proving all 7 invariants: window/exception containment, ≤1 live proposal & ≤2 chats/week, no overlapping bookings, team/prior-pair/trio rules, unanimous confirmation state machine, `shareable`-only intro visibility isolation, and notification rate limits.
    - CI workflow in `.github/workflows/lemmascript.yml`.
-3. **Headless 2-Pass Matching Engine (`src/lib/tertius/`)**
+3. **Headless 2-Pass Matching Engine (`src/lib/agent/`)**
    - Redis debounced (`SET NX` 60s) → **Pass 1 (Shortlist)** on ordered whole-room snapshot (stable IDs only, never names) → code-computed shared slots & full profiles → **Pass 2 (Decide)** → Zod + verbatim quote check + `domain.ts` gate → `AgentRun` provenance for dry-run replay.
    - **Contemplation of scale:** At ~100 people, the full pool fits in one cached context window with zero retrieval infra. At 1,000+, `agent/bundles/` already maps 1:1 to on-demand brain areas and `snapshot.ts` can swap in cohort pre-filtering without changing `domain.ts` or the mindprint.
 4. **Diagnostics API (`/api/diag/*`)**

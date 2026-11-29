@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { sweepProposalTimers } from "@/lib/tertius/proposals";
-import { runTertiusMatching } from "@/lib/tertius/runner";
+import { sweepProposalTimers } from "@/lib/agent/proposals";
+import { runTertiusMatching } from "@/lib/agent/runner";
 import { getEnv, hasLlmCredentials } from "@/lib/env";
 
 export async function GET(req: Request) {

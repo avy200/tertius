@@ -14,7 +14,7 @@
 
 import fs from "fs";
 import path from "path";
-import { callTertiusClaude, getCompileManifest, BundleName } from "../src/lib/tertius/mindprint";
+import { callTertiusClaude, getCompileManifest, BundleName } from "../src/lib/agent/mindprint";
 
 interface EvalCaseSummary {
   id: string;

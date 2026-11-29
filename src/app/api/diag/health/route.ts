@@ -3,7 +3,7 @@ import { withDiagAuth } from "@/lib/auth";
 import { getDb } from "@/db";
 import { sql } from "drizzle-orm";
 import { pingRedis } from "@/lib/redis";
-import { getCompileManifest } from "@/lib/tertius/mindprint";
+import { getCompileManifest } from "@/lib/agent/mindprint";
 import { getEnv, getEnvHealthSummary } from "@/lib/env";
 
 export const GET = withDiagAuth(async () => {

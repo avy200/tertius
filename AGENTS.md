@@ -7,7 +7,7 @@ This file is the architectural map for coding agents and engineers working on **
 ```
 src/app/**              (UI screens + Next.js Route Handlers — thin I/O layer)
     ↓
-src/lib/tertius/**      (Headless agent orchestration: mindprint, snapshot, runner, validate, intros, proposals)
+src/lib/agent/**      (Headless agent orchestration: mindprint, snapshot, runner, validate, intros, proposals)
     ↓
 src/lib/domain.ts       (PURE verified core — 7 invariants + LemmaScript //@ contracts; ZERO I/O)
 src/lib/time.ts         (Deterministic America/New_York 15-min grid & slot math)
@@ -23,7 +23,7 @@ agent/                  (Mindprinting v2 source-of-truth -> agent/compiled/ is g
 | Concern | Authoritative Location | Rule |
 |---|---|---|
 | Business invariants (7 rules) | `src/lib/domain.ts` | Pure TS only; zero DB/HTTP/env/clock access. Regenerate `.dfy` with `lsc gen --backend=dafny src/lib/domain.ts` after edits. |
-| Action validation gate | `src/lib/tertius/validate.ts` | Canonical gate used by both `runner.ts` and `/api/diag/validate`. |
+| Action validation gate | `src/lib/agent/validate.ts` | Canonical gate used by both `runner.ts` and `/api/diag/validate`. |
 | Environment configuration | `src/lib/env.ts` | **No other file in `src/` may read `process.env` directly.** |
 | Diagnostics authentication | `withDiagAuth` in `src/lib/auth.ts` | **Every** route under `src/app/api/diag/**` must wrap its handler(s) in `withDiagAuth`. |
 | Time & slot arithmetic | `src/lib/time.ts` | All UTC/NY conversions, DST handling, and 45-min intersections live here — never in prompts or UI. |
@@ -64,7 +64,7 @@ pnpm verify:domain      # lsc check --backend=dafny src/lib/domain.ts
 When splitting work across multiple agents, keep ownership disjoint along these natural boundaries:
 - **Verified core & time:** `src/lib/domain.ts`, `src/lib/time.ts`, `src/lib/__tests__/`
 - **Data & infra adapters:** `src/db/`, `src/lib/env.ts`, `src/lib/redis.ts`, `src/lib/notifier.ts`, `src/lib/auth.ts`, `src/lib/calendar.ts`
-- **Headless Tertius engine:** `src/lib/tertius/`
+- **Headless Tertius engine:** `src/lib/agent/`
 - **Diagnostics API:** `src/app/api/diag/`
 - **Participant UI & APIs:** `src/app/` (excluding `api/diag/`) and `src/components/`
 - **Agent mindprint:** `agent/` + `scripts/`

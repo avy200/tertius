@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { withDiagAuth } from "@/lib/auth";
 import { getDb, schema } from "@/db";
 import { eq } from "drizzle-orm";
-import { runTertiusMatching } from "@/lib/tertius/runner";
-import type { RoomSnapshot } from "@/lib/tertius/snapshot";
+import { runTertiusMatching } from "@/lib/agent/runner";
+import type { RoomSnapshot } from "@/lib/agent/snapshot";
 
 /**
  * Re-runs a past snapshot as a dry run with the current prompt (or optional override model)
