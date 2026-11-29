@@ -1,0 +1,1301 @@
+# Atomic claim records — matching-and-serendipity/01-who-gets-what-roth
+# Source: Alvin E. Roth, Who Gets What — and Why (2015). Locators = chapter file in source/clean/chapters/ + section heading + line in that file.
+# Every `quote` was machine-verified as a verbatim substring of the cited chapter file (see verification step); asterisk emphasis in the source is omitted by splitting quotes at emphasis marks.
+# All records: verification unreviewed_extraction, standing proposed (pending Gate G2). Tertius implications are Agent-Inferred and flagged in scope.
+# transfer_mark = [market->small-room: clean|contested|does-not-transfer]; extra marks in `marks`.
+
+version: "0.1"
+track: matching-and-serendipity
+source_default: "matching-and-serendipity/01-who-gets-what-roth"
+claims:
+  - claim_id: CLM-ROTH-001
+    statement: "A matching market is one where the things you choose must also choose you: both sides court and are chosen."
+    knowledge_kind: domain
+    source: who-gets-what-roth
+    locator: "07-introduction-every-market-tells-a-story.md § Matchmaking (L21)"
+    quote: " is economist-speak for how we get the many things we choose in life that also must choose us."
+    canon_relation: Author-Explicit
+    evidence_mode: "Definition"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any two-sided choice market"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-002
+    statement: "Matching is present whenever price is not the sole allocator; money-free allocations are still matching markets."
+    knowledge_kind: domain
+    source: who-gets-what-roth
+    locator: "07-introduction-every-market-tells-a-story.md § Matchmaking (L29)"
+    quote: "A market involves matching whenever price isn’t the only determinant of who gets what."
+    canon_relation: Author-Explicit
+    evidence_mode: "Definition"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any market"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist"]
+
+  - claim_id: CLM-ROTH-003
+    statement: "Thickness: the first job of a marketplace is to gather many willing participants at the same time."
+    knowledge_kind: domain
+    source: who-gets-what-roth
+    locator: "07-introduction-every-market-tells-a-story.md § Marketplaces (L49)"
+    quote: "The first task of a successful marketplace is bringing together many participants who want to transact, so they can seek out the best transactions."
+    canon_relation: Author-Explicit
+    evidence_mode: "Definition / mechanism"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "markets of any size (that a ~100-person room is thin by construction is Agent-Inferred)"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-014"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-004
+    statement: "Congestion is the failure that follows success: with too many options, evaluating and consummating each takes more time than the market has."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "07-introduction-every-market-tells-a-story.md § Marketplaces (L53)"
+    quote: " is a problem that marketplaces can face once they’ve achieved thickness. It’s the economic equivalent of a traffic jam, a curse of success."
+    canon_relation: Author-Explicit
+    evidence_mode: "Definition / mechanism"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "large markets; in a ~100-person pool congestion arises from per-person attention and availability, not volume (Agent-Inferred)"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-005", "CLM-ROTH-025"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-005
+    statement: "Popular participants receive more proposals than they can answer while others get silence; senders respond by sending more, shallower messages."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "07-introduction-every-market-tells-a-story.md § Marketplaces (L55)"
+    quote: "Think of an Internet dating site on which women with appealing photos receive far more messages than they can answer and men find that very few of their messages draw responses."
+    canon_relation: Author-Explicit
+    evidence_mode: "Illustrative case"
+    transfer_mark: "[market->small-room: contested]"
+    marks: ["[vintage]"]
+    verification: unreviewed_extraction
+    scope: "visible to any room where a few people are in demand"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ROTH-004"]
+    consumers: ["C2-whole-room-shortlist", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ROTH-006
+    statement: "A good marketplace makes participation safe (people can state what they want honestly) and simple."
+    knowledge_kind: heuristic
+    source: who-gets-what-roth
+    locator: "07-introduction-every-market-tells-a-story.md § Marketplaces (L61)"
+    quote: "A good marketplace makes participation"
+    canon_relation: Author-Explicit
+    evidence_mode: "Design principle"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any matching market"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ROTH-007
+    statement: "A design goal is to remove the need to game the system so participants can focus on what they actually want."
+    knowledge_kind: heuristic
+    source: who-gets-what-roth
+    locator: "07-introduction-every-market-tells-a-story.md § Marketplaces (L61)"
+    quote: "Sometimes the goal of the market designer is to reduce the need to game the system, allowing choosers to concentrate on identifying their true needs and desires."
+    canon_relation: Author-Explicit
+    evidence_mode: "Design principle"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any matching market"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-034"]
+    consumers: ["C1-profile-interview", "C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-008
+    statement: "A freely functioning market is one with well-designed rules (axle and bearings), not one with no rules."
+    knowledge_kind: heuristic
+    source: who-gets-what-roth
+    locator: "07-introduction-every-market-tells-a-story.md § A New Way to See Markets (L81)"
+    quote: "we shouldn’t be thinking of a free-for-all, but rather a market with well-designed rules that make it work well."
+    canon_relation: Author-Explicit
+    evidence_mode: "Metaphor / argument"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any market"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-009
+    statement: "Early commitments are made before decisive information exists, producing bad matches and missed good ones."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "11-too-soon.md § Make Me a Match, Catch Me a Catch (L43)"
+    quote: "That’s one of the dangers associated with early transactions: they can come well before important information is available. And that can mean bad matches made and good ones missed."
+    canon_relation: Author-Explicit
+    evidence_mode: "Case (college bowls) + argument"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any market where information arrives over time"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-015"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-010
+    statement: "Exploding offers make a market both early and thin: neither side has the information to choose well."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "11-too-soon.md § Rush to Glory (L99)"
+    quote: "So not only are firms making offers before they have as much information as they’d like about how candidates might perform in school, but the candidates themselves are confronted with accepting or rejecting an offer before they know what other offers might become available."
+    canon_relation: Author-Explicit
+    evidence_mode: "Case (law hiring) + argument"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "binding, short-fuse proposals; relevant to proposal-expiry design"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-020"]
+    consumers: ["C3-match-decide-and-timing", "C4-rescue-and-recomposition"]
+
+  - claim_id: CLM-ROTH-011
+    statement: "Unraveling is a failure of self-control driven by fear that others will jump the gun."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "11-too-soon.md § Rush to Glory (L103)"
+    quote: "Participants just can’t stop themselves from transacting early, because if they resist the urge, they’ll lose out to someone else."
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument + cases"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "competitive markets with scarce top candidates; weaker where participants do not compete for the same few people"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-012", "CLM-ROTH-013"]
+    consumers: ["C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-012
+    statement: "Exhortation to wait fails: one party's restraint is punished if others defect, so the market itself must make waiting safe."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "11-too-soon.md § Finding the Guts to Wait (L207)"
+    quote: "you can control only yourself, and if others jump ahead of you, it might be in your self-interest to respond in kind."
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "competitive markets"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-011", "CLM-ROTH-018"]
+    consumers: ["C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-013
+    statement: "Making early acceptances non-binding removed the incentive to make early offers (gastroenterology fellowships)."
+    knowledge_kind: method
+    source: who-gets-what-roth
+    locator: "11-too-soon.md § Finding the Guts to Wait (L181)"
+    quote: "By freeing fellows to change their minds if they accepted an early offer, the new approach deprived program directors of the incentive to make early offers and relieved them of the fear that others would do so."
+    canon_relation: Author-Explicit
+    evidence_mode: "Case + experiment + theory (author-involved)"
+    transfer_mark: "[market->small-room: contested]"
+    marks: ["[vintage]"]
+    verification: unreviewed_extraction
+    scope: "markets with a later thick clearinghouse; depends on participant culture"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ROTH-011", "CLM-ROTH-016"]
+    consumers: ["C3-match-decide-and-timing", "C4-rescue-and-recomposition"]
+
+  - claim_id: CLM-ROTH-014
+    statement: "Waiting is rational only when the later market is credibly thick and trustworthy."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "11-too-soon.md § Finding the Guts to Wait (L189)"
+    quote: "That clearinghouse provides a thick market that is worth waiting for"
+    canon_relation: Author-Explicit
+    evidence_mode: "Case + argument"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "agent can truthfully promise a later, thicker market only if it will exist"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ROTH-003", "CLM-ROTH-015"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-015
+    statement: "Right timing depends on expected future availability, not only the current offer."
+    knowledge_kind: heuristic
+    source: who-gets-what-roth
+    locator: "11-too-soon.md § Wedding Bells’ Toll (L147)"
+    quote: "So the timing of transactions depends not just on what is available now, but what is likely to be available later."
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument + analogies (marriage, parking)"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "decisions to commit now vs hold"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-009", "CLM-ROTH-014"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-016
+    statement: "A fix that worked for one market (gastroenterology) did not for a near-identical one (orthopedics) because of culture: junior surgeons could not credibly renege on senior ones."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "11-too-soon.md § Cultural Shift (L191)"
+    quote: "successful designs depend greatly on the details of the market, including the culture and psychology of the participants."
+    canon_relation: Author-Explicit
+    evidence_mode: "Case comparison"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any design intervention"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-013", "CLM-ROTH-039"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing", "C4-rescue-and-recomposition"]
+
+  - claim_id: CLM-ROTH-017
+    statement: "Norms that bind only in letter get circumvented (a bonus replaces the exploding salary)."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "11-too-soon.md § Rush to Glory (L113)"
+    quote: "Regulating the market for new lawyers soon became an arms race between the rule makers and the rule breakers."
+    canon_relation: Author-Explicit
+    evidence_mode: "Case (law hiring)"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "adversarial professional markets; the cooperative internal setting differs"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-018
+    statement: "Fixing timing alone (when to offer) without fixing congestion and safety collapses again; the clerkship plan was abandoned in 2013-14 after repeated attempts."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "12-too-fast-the-greed-for-speed.md § Judges Delayed Are Judges Denied (L173)"
+    quote: "In this case, the change was a set of rules that said that judges should wait to make their offers—even as the actual market didn’t make it safe for them to do so."
+    canon_relation: Author-Explicit
+    evidence_mode: "Case (federal clerkships)"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any timing rule"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-012", "CLM-ROTH-021"]
+    consumers: ["C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-019
+    statement: "Those just below the top, who gain from moving early, start unraveling; those at the very top gain from waiting."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "12-too-fast-the-greed-for-speed.md § Judges Delayed Are Judges Denied (L157)"
+    quote: "So it was the almost-top judges who started the unraveling."
+    canon_relation: Author-Explicit
+    evidence_mode: "Case + survey (author-involved)"
+    transfer_mark: "[market->small-room: contested]"
+    marks: ["[vintage]"]
+    verification: unreviewed_extraction
+    scope: "status-stratified markets; transfer to a flat voluntary room is unclear"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-020
+    statement: "An exploding offer is defined by forcing a response before alternatives are known, not by its clock."
+    knowledge_kind: domain
+    source: who-gets-what-roth
+    locator: "12-too-fast-the-greed-for-speed.md § Slow-Motion Explosions (L179)"
+    quote: "The essence of an exploding offer is not that it expires quickly, but that it forces the recipient to respond before receiving any other offers."
+    canon_relation: Author-Explicit
+    evidence_mode: "Definition + case (Japan)"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any proposal with a response deadline"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-010"]
+    consumers: ["C3-match-decide-and-timing", "C4-rescue-and-recomposition"]
+
+  - claim_id: CLM-ROTH-021
+    statement: "Congestion pushes participants to move early and fast, so thickness-by-timing without congestion relief fails."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "12-too-fast-the-greed-for-speed.md § Judges Delayed Are Judges Denied (L115)"
+    quote: "Congestion is one motivation for unraveling."
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument + case"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "thick markets"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-018", "CLM-ROTH-022"]
+    consumers: ["C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-022
+    statement: "A marketplace must solve how multiple offers can be made and considered in the time available before thickness pays off."
+    knowledge_kind: domain
+    source: who-gets-what-roth
+    locator: "12-too-fast-the-greed-for-speed.md § Slow-Motion Explosions (L189)"
+    quote: "Before participants can enjoy the benefits of a thick market, a marketplace has to overcome the congestion that thick markets bring with them—that is, the problem of how to allow multiple offers to be made and considered in the time available."
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "thick matching markets"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-021", "CLM-ROTH-025"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-023
+    statement: "Budish et al. propose batching (once per second) so trades go to the best price not the fastest actor."
+    knowledge_kind: method
+    source: who-gets-what-roth
+    locator: "12-too-fast-the-greed-for-speed.md § A Game of (Milli)Seconds (L53)"
+    quote: "They proposed that instead of running a continuous market in which the first trader to take a bid or ask gets the trade, these same markets run only once per second."
+    canon_relation: Author-Consistent
+    evidence_mode: "Proposal (not adopted at writing)"
+    transfer_mark: "[market->small-room: contested]"
+    marks: ["[secondhand]", "[vintage]"]
+    verification: unreviewed_extraction
+    scope: "first-come-first-served races; the batching principle may inform whole-room runs (Agent-Inferred)"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-024
+    statement: "A superior design is not adopted automatically; it needs participants' broad support and often an announced transition."
+    knowledge_kind: heuristic
+    source: who-gets-what-roth
+    locator: "12-too-fast-the-greed-for-speed.md § A Game of (Milli)Seconds (L75)"
+    quote: "Building a better mousetrap isn’t always rewarded when the mice have a say in the matter."
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "design change in a live market"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-025
+    statement: "In a matching market each offer is addressed to one counterpart, so offers wait on others' decisions; commodity markets avoid this by offering to everyone."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "13-congestion-why-thicker-needs-to-be-quicker.md § Decongestant (L119)"
+    quote: "Matching markets often have to deal with congestion, since each offer isn’t just a set of terms, it’s a proposal of a match to a particular counterpart."
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "matching markets"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-004", "CLM-ROTH-022", "CLM-ROTH-028"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing", "C4-rescue-and-recomposition"]
+
+  - claim_id: CLM-ROTH-026
+    statement: "Once a proposal is open, a participant is effectively off the market and the counterpart must wait for a reply."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "13-congestion-why-thicker-needs-to-be-quicker.md § Decongestant (L115)"
+    quote: "So although the market starts with everyone talking to everyone else, it abruptly turns into a series of private conversations between one buyer and one seller."
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument (house offers, jobs)"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any market with open proposals"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C3-match-decide-and-timing", "C4-rescue-and-recomposition"]
+
+  - claim_id: CLM-ROTH-027
+    statement: "Congestion is relieved by collecting preferences up front and processing offer-rejection chains in a computer, not by waiting for human replies round by round."
+    knowledge_kind: method
+    source: who-gets-what-roth
+    locator: "13-congestion-why-thicker-needs-to-be-quicker.md § Decongestant (L123)"
+    quote: "The solution to decongesting New York’s high schools turned out to be letting people indicate their school preferences all at one time and then using those preferences to process decisions quickly."
+    canon_relation: Author-Explicit
+    evidence_mode: "Case (NYC high schools)"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "needs ranked preferences from many participants; not obviously available in a free-form room"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ROTH-043"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-028
+    statement: "People are the slow part of a matching process; speed comes from pre-submitted preferences, not faster messaging."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "13-congestion-why-thicker-needs-to-be-quicker.md § Decongestant (L109)"
+    quote: "Thick markets need to be quick, but it’s hard to be quick—no matter how fast the technology—if people have to wait for other people to make and act on their decisions."
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "matching markets"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-025"]
+    consumers: ["C3-match-decide-and-timing", "C4-rescue-and-recomposition"]
+
+  - claim_id: CLM-ROTH-029
+    statement: "Stale availability creates false leads; keeping availability current reduces wasted search."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "13-congestion-why-thicker-needs-to-be-quicker.md § Opportunity Knocks (L27)"
+    quote: "Thus smartphones make the home hosting market work better not just because hosts can respond faster but also because they can update their bookings, which makes them more informative."
+    canon_relation: Author-Explicit
+    evidence_mode: "Case (Airbnb)"
+    transfer_mark: "[market->small-room: clean]"
+    marks: ["[vintage]"]
+    verification: unreviewed_extraction
+    scope: "any market with availability; [vintage] platform detail"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ROTH-030
+    statement: "A market fails if it is unsafe for participants to try to get what they truly want (e.g., if stating a true first choice risks losing a second)."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "14-too-risky-trust-safety-and-simplicity.md § Boston Public Schools (L85)"
+    quote: "No matter how well a market is otherwise designed, it will have trouble giving people what they want if it doesn’t make it safe for them"
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument + cases"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any matching market"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-031", "CLM-ROTH-058"]
+    consumers: ["C1-profile-interview", "C2-whole-room-shortlist", "C3-match-decide-and-timing", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ROTH-031
+    statement: "A rule that is simple to state can still force strategy on participants."
+    knowledge_kind: heuristic
+    source: who-gets-what-roth
+    locator: "14-too-risky-trust-safety-and-simplicity.md § Boston Public Schools (L111)"
+    quote: "being easy to describe isn’t the same as being easy to navigate."
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument (Boston immediate acceptance)"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any rule set"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-030"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-032
+    statement: "Stated preferences under a risky mechanism are not true preferences, so a satisfaction metric based on stated first choices can mislead."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "14-too-risky-trust-safety-and-simplicity.md § Boston Public Schools (L131)"
+    quote: "On paper, the system looked hugely successful, with most participants appearing to have received their first choices. But the reality was very different: many of those parents were simply getting safe, strategic choices."
+    canon_relation: Author-Explicit
+    evidence_mode: "Case (Boston, ~80% assigned to listed first choice)"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any feedback or ranking collection"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-033"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ROTH-033
+    statement: "Strategic mechanisms disadvantage participants who lack insider knowledge of how the system works."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "14-too-risky-trust-safety-and-simplicity.md § Seeing the Problem (L169)"
+    quote: "Parents who weren’t careful in this way, either because they didn’t know which schools were popular or because they didn’t understand the system, often came to grief."
+    canon_relation: Author-Explicit
+    evidence_mode: "Case + data (author-involved)"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any market where some know the rules better"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-032"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-034
+    statement: "When the other side can see how a person ranked it, it can use that against honest ranking, which pushes everyone to misreport."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "13-congestion-why-thicker-needs-to-be-quicker.md § If You Can Make It There . . . (L97)"
+    quote: "Another aspect of the old system that made choosing schools tricky was that the principals saw the students’ preference lists, so they knew where the students had ranked their schools."
+    canon_relation: Author-Explicit
+    evidence_mode: "Case (NYC old system)"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "visibility of rank/interest to counterpart; Tertius implication Agent-Inferred"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ROTH-007"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-ROTH-035
+    statement: "Opacity and perceived unfairness drive participants to side channels and workarounds that further thin the official market."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "13-congestion-why-thicker-needs-to-be-quicker.md § If You Can Make It There . . . (L93)"
+    quote: "The result was a robust “gray market” of motivated parents circumventing a system they viewed as opaque at best, and biased or corrupt at worst."
+    canon_relation: Author-Explicit
+    evidence_mode: "Case (NYC)"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any matching process people can bypass"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ROTH-036
+    statement: "Honest feedback only flows if giving it is safe; non-anonymous, reciprocal ratings made eBay feedback uninformative."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "14-too-risky-trust-safety-and-simplicity.md § A Good Name (L53)"
+    quote: "But if it is costly or risky for buyers to supply that information, they won’t do so, and the whole market will suffer."
+    canon_relation: Author-Explicit
+    evidence_mode: "Case (eBay) + redesign with Bolton, Greiner, Ockenfels"
+    transfer_mark: "[market->small-room: contested]"
+    marks: ["[vintage]"]
+    verification: unreviewed_extraction
+    scope: "post-match feedback; full anonymity is harder in a ~100-person room [vintage platform detail]"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ROTH-037
+    statement: "Forcing disclosure can make a market unsafe and fail; participants need privacy (Covisint, FreeMarkets)."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "14-too-risky-trust-safety-and-simplicity.md § Too Much Information (L59)"
+    quote: "While markets need a lot of information to work well, there can sometimes be too much information sharing, since market participants want and need to preserve some privacy."
+    canon_relation: Author-Explicit
+    evidence_mode: "Cases (Covisint, FreeMarkets, eBay sniping)"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any platform asking participants to reveal information"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-058"]
+    consumers: ["C1-profile-interview", "C2-whole-room-shortlist", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-ROTH-038
+    statement: "Trustworthiness = safety plus reliability on both sides, including the technology."
+    knowledge_kind: domain
+    source: who-gets-what-roth
+    locator: "14-too-risky-trust-safety-and-simplicity.md § Too Much Information (L37)"
+    quote: "So for a marketplace to be truly trustworthy, it must be safe; participants on both sides of a transaction must be able to rely on each other and on the technology."
+    canon_relation: Author-Explicit
+    evidence_mode: "Definition"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any marketplace"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C5-consigliere-introduction", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ROTH-039
+    statement: "Designs are discovered in other markets but need adaptation; none transfers unmodified."
+    knowledge_kind: heuristic
+    source: who-gets-what-roth
+    locator: "16-the-match-strong-medicine-for-new-doctors.md § A Cure for What Ails Doctors (L9)"
+    quote: "Such a solution still typically needs the invention of new modifications to fit the circumstances of the particular market in question."
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument (penicillin analogy)"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "all transfers, including to Tertius"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-016", "CLM-ROTH-048"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-040
+    statement: "Unstable suggested matches (blocking pairs) lead voluntary participants to circumvent the process."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "16-the-match-strong-medicine-for-new-doctors.md § A Cure for What Ails Doctors (L59)"
+    quote: "You can see why a clearinghouse that fails to produce stable matchings will have trouble attracting voluntary compliance with its suggestions."
+    canon_relation: Author-Explicit
+    evidence_mode: "Theory + UK evidence (author's own study)"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "clearinghouses with real mutual preference data"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-041"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-041
+    statement: "A stable matching has no unmatched pair that both prefer each other to their assignments."
+    knowledge_kind: domain
+    source: who-gets-what-roth
+    locator: "16-the-match-strong-medicine-for-new-doctors.md § A Cure for What Ails Doctors (L61)"
+    quote: "Ultimately, if an algorithm produces unstable outcomes, there will be both applicants and residency programs that would rather be matched to each other than to accept the results of the Match."
+    canon_relation: Author-Explicit
+    evidence_mode: "Definition / theory"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "stability presupposes complete ranked preferences; small-room use is analogical"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-040"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-042
+    statement: "Empirically, unstable clearinghouses failed and stable ones survived (UK NHS regions)."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "16-the-match-strong-medicine-for-new-doctors.md § A Cure for What Ails Doctors (L67)"
+    quote: "These unstable British clearinghouses failed and were abandoned after interested applicants and hospitals—blocking pairs—learned to circumvent them."
+    canon_relation: Author-Explicit
+    evidence_mode: "Historical comparison (author-studied)"
+    transfer_mark: "[market->small-room: contested]"
+    marks: ["[vintage]"]
+    verification: unreviewed_extraction
+    scope: "institutional clearinghouses"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C2-whole-room-shortlist"]
+
+  - claim_id: CLM-ROTH-043
+    statement: "Deferred acceptance: preferences are submitted privately; offers are held tentatively and finalized only at the end."
+    knowledge_kind: method
+    source: who-gets-what-roth
+    locator: "16-the-match-strong-medicine-for-new-doctors.md § A Cure for What Ails Doctors (L77)"
+    quote: "Step 0. Applicants and employers privately submit preferences to a clearinghouse in the form of rank order lists."
+    canon_relation: Author-Explicit
+    evidence_mode: "Algorithm description"
+    transfer_mark: "[market->small-room: does-not-transfer]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "requires ranked lists from both sides over a defined set of seats; Tertius has no such protocol"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-027", "CLM-ROTH-044"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-044
+    statement: "Gale-Shapley theorem: deferred acceptance always yields a stable matching for the submitted preferences."
+    knowledge_kind: domain
+    source: who-gets-what-roth
+    locator: "16-the-match-strong-medicine-for-new-doctors.md § A Cure for What Ails Doctors (L93)"
+    quote: "The astonishing thing that Gale and Shapley proved is that the final matching is always stable with respect to the preferences submitted by the employers and applicants,"
+    canon_relation: Author-Explicit
+    evidence_mode: "Mathematical proof"
+    transfer_mark: "[market->small-room: does-not-transfer]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "formal result about pre-specified rank lists"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-043"]
+    consumers: ["C2-whole-room-shortlist"]
+
+  - claim_id: CLM-ROTH-045
+    statement: "The Match only suggests; participation and acceptance are voluntary, which is why stability matters."
+    knowledge_kind: domain
+    source: who-gets-what-roth
+    locator: "16-the-match-strong-medicine-for-new-doctors.md § A Cure for What Ails Doctors (L53)"
+    quote: "I say “suggested” because all this was done in those days on a strictly voluntary basis."
+    canon_relation: Author-Explicit
+    evidence_mode: "Description"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "voluntary programs such as Tertius's"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-046
+    statement: "Pairs with joint preferences break the simple stability result; couples route around the system when it cannot express their joint need."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "16-the-match-strong-medicine-for-new-doctors.md § Couples (L121)"
+    quote: "each member of a couple cares not only about the job he or she gets but also about the job his or her partner gets."
+    canon_relation: Author-Explicit
+    evidence_mode: "Case + counterexample (author's)"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "joint preferences; analog to group/trio composition is Agent-Inferred"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C4-rescue-and-recomposition"]
+
+  - claim_id: CLM-ROTH-047
+    statement: "A voluntary stable market cannot be steered to serve a social goal (rural hospitals) that participants don't prefer: free choice limits central planning."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "16-the-match-strong-medicine-for-new-doctors.md § Centralized Marketplaces Versus Central Planning (L161)"
+    quote: "So as long as the Match had to function as a competitive market in which students and residency programs were free to match with each other if they both wanted to—that is, as long as the Match had to produce a stable outcome—we couldn’t send more doctors to rural hospitals than wanted to go."
+    canon_relation: Author-Explicit
+    evidence_mode: "Theorem (Rural Hospitals Theorem) + argument"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "limits on what a curator can force in a voluntary program"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-048
+    statement: "A generalist designer needs an insider expert guide because details matter in design."
+    knowledge_kind: heuristic
+    source: who-gets-what-roth
+    locator: "16-the-match-strong-medicine-for-new-doctors.md § Couples (L139)"
+    quote: "Elliott played a role that I have since found is essential whenever I’ve successfully helped design a complex market: he was the expert guide."
+    canon_relation: Author-Explicit
+    evidence_mode: "Author experience"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any new domain"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ROTH-039"]
+    consumers: ["C1-profile-interview"]
+
+  - claim_id: CLM-ROTH-049
+    statement: "Congested markets need two kinds of signal: desirability/qualification and interest."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "18-signaling.md § Signals Everywhere (L93)"
+    quote: "it helps to be able to signal not only how desirable you are but also how interested"
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any congested market"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-055"]
+    consumers: ["C1-profile-interview", "C2-whole-room-shortlist", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-ROTH-050
+    statement: "Easier communication can reduce information (volume of low-effort messages)."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "18-signaling.md § Signaling (L7)"
+    quote: "as communication gets easier and cheaper, it sometimes also gets less informative."
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument + cases"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any market with easy messaging"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ROTH-051
+    statement: "Cheap talk carries no reliable signal of interest."
+    knowledge_kind: domain
+    source: who-gets-what-roth
+    locator: "18-signaling.md § Signaling for Love (L69)"
+    quote: "When talk is cheap, it doesn’t reliably signal anything."
+    canon_relation: Author-Explicit
+    evidence_mode: "Definition"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any market"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-052"]
+    consumers: ["C2-whole-room-shortlist", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ROTH-052
+    statement: "Limiting the number of signals (e.g., two per applicant) makes each signal credible."
+    knowledge_kind: method
+    source: who-gets-what-roth
+    locator: "18-signaling.md § Signals Everywhere (L97)"
+    quote: "So a scarce signal isn’t cheap talk; it comes with an opportunity cost—you could have sent that signal to someone else instead."
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument + two mechanisms"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "can inform interest-signaling design; Tertius mechanics are code-owned"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-051", "CLM-ROTH-053", "CLM-ROTH-054"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-053
+    statement: "The AEA economics job market adopted a two-signal mechanism so departments can tell who is truly interested."
+    knowledge_kind: method
+    source: who-gets-what-roth
+    locator: "18-signaling.md § Signaling for a Job (L61)"
+    quote: "candidates are invited to log on to an AEA website to send no more than two signals of interest to departments to which they have already applied."
+    canon_relation: Author-Explicit
+    evidence_mode: "Mechanism (author chaired the committee)"
+    transfer_mark: "[market->small-room: contested]"
+    marks: ["[vintage]"]
+    verification: unreviewed_extraction
+    scope: "job market of ~2,000 candidates; room is smaller"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ROTH-052", "CLM-ROTH-056"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-054
+    statement: "In a Korean dating-site experiment, scarce 'roses' raised acceptance 20 percent."
+    knowledge_kind: domain
+    source: who-gets-what-roth
+    locator: "18-signaling.md § Signaling for Love (L77)"
+    quote: "It turned out that proposals with roses attached were 20 percent more likely to be accepted."
+    canon_relation: Author-Consistent
+    evidence_mode: "Field experiment (Lee and Niederle, summarized)"
+    transfer_mark: "[market->small-room: contested]"
+    marks: ["[secondhand]"]
+    verification: unreviewed_extraction
+    scope: "one platform, one culture; not inspected"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ROTH-052"]
+    consumers: ["C2-whole-room-shortlist"]
+
+  - claim_id: CLM-ROTH-055
+    statement: "Costly marks of desirability are different from signals of interest; markets need both."
+    knowledge_kind: domain
+    source: who-gets-what-roth
+    locator: "18-signaling.md § Signals Everywhere (L91)"
+    quote: "Signals such as high grades—or a peacock’s tail or big bank building—don’t indicate interest; they are marks of"
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any market"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-049"]
+    consumers: ["C1-profile-interview", "C2-whole-room-shortlist"]
+
+  - claim_id: CLM-ROTH-056
+    statement: "Under congestion the receiver should choose a portfolio, weighing desirability against the chance of actually landing each candidate."
+    knowledge_kind: heuristic
+    source: who-gets-what-roth
+    locator: "18-signaling.md § Signaling for a Job (L59)"
+    quote: "So most economics departments need to choose a portfolio of candidates to interview—taking into account not only how promising the candidate looks to them but also how likely they are to be able to hire that candidate."
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument (Pittsburgh vs Harvard)"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "scarce-slot selection; Tertius implication Agent-Inferred"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ROTH-053"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-057
+    statement: "Faked or mass-produced signals can backfire (the 'adCMUted' letter)."
+    knowledge_kind: heuristic
+    source: who-gets-what-roth
+    locator: "18-signaling.md § Signals Everywhere (L99)"
+    quote: "But trying to fake a signal—for instance, by mass-producing what is meant to be taken as an individually crafted letter—can be costly if detected."
+    canon_relation: Author-Explicit
+    evidence_mode: "Anecdote"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any signal"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-ROTH-058
+    statement: "A matching mechanism must not penalize disclosure: prioritizing people with one donor would induce hiding the second."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "09-lifesaving-exchanges.md § Trading Cycles (L77)"
+    quote: "So a kidney exchange algorithm had to make it safe for patients and their doctors to reveal all sorts of information, as information is essential to finding the best set of exchanges."
+    canon_relation: Author-Explicit
+    evidence_mode: "Design example (kidney exchange)"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "principle transfers; medical specifics do not"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-030", "CLM-ROTH-037"]
+    consumers: ["C1-profile-interview", "C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-059
+    statement: "People cannot simply be assigned; a design must respect their agency and logistics."
+    knowledge_kind: heuristic
+    source: who-gets-what-roth
+    locator: "09-lifesaving-exchanges.md § Trading Cycles (L75)"
+    quote: "We again paid close attention to the fact that patients and donors can’t be scheduled like freight trains and just told where to go."
+    canon_relation: Author-Explicit
+    evidence_mode: "Design narrative"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any people-matching design"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C3-match-decide-and-timing", "C4-rescue-and-recomposition"]
+
+  - claim_id: CLM-ROTH-060
+    statement: "Chains started by a non-directed donor allow a gift to cascade into more transplants than a single directed gift."
+    knowledge_kind: domain
+    source: who-gets-what-roth
+    locator: "09-lifesaving-exchanges.md § Trading Cycles (L67)"
+    quote: "since it doesn’t have to return to its beginning: the non-directed donor is an altruistic person who arrives without a patient and is prepared to give a kidney without receiving one in return."
+    canon_relation: Author-Explicit
+    evidence_mode: "Case (kidney exchange)"
+    transfer_mark: "[market->small-room: does-not-transfer]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "organ logistics, simultaneity and compatibility; no direct analog"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist"]
+
+  - claim_id: CLM-ROTH-061
+    statement: "Standardization (grades) makes goods interchangeable, thickening a market and removing one of the main sources of congestion."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "08-markets-for-breakfast-and-through-the-day.md § Opening section on wheat (before 'Coffee and More') (L23)"
+    quote: "Turning a market into a commodity market helps make it really thick, because any buyer can buy from any seller, and any seller can sell to any buyer."
+    canon_relation: Author-Explicit
+    evidence_mode: "Case (wheat, coffee)"
+    transfer_mark: "[market->small-room: does-not-transfer]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "people are not interchangeable; the room is a matching market by nature"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-062"]
+    consumers: ["C2-whole-room-shortlist"]
+
+  - claim_id: CLM-ROTH-062
+    statement: "Matching markets are personal; you care whom you deal with."
+    knowledge_kind: domain
+    source: who-gets-what-roth
+    locator: "21-free-markets-and-market-design.md § The Language of the Marketplace (L139)"
+    quote: "Commodity markets are impersonal, but matching markets can be deeply personal, as personal as a job offer or a marriage proposal."
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "any people matching"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-ROTH-061"]
+    consumers: ["C2-whole-room-shortlist"]
+
+  - claim_id: CLM-ROTH-063
+    statement: "Markets are designed things that can be redesigned, approached with humility and monitored with care."
+    knowledge_kind: heuristic
+    source: who-gets-what-roth
+    locator: "21-free-markets-and-market-design.md § The Language of the Marketplace (L159)"
+    quote: "Markets are human artifacts, not natural phenomena."
+    canon_relation: Author-Explicit
+    evidence_mode: "Thesis"
+    transfer_mark: "[market->small-room: clean]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "all"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C3-match-decide-and-timing", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ROTH-064
+    statement: "Treat others' moral intuitions about what should not be bought or sold with respect even when you disagree."
+    knowledge_kind: heuristic
+    source: who-gets-what-roth
+    locator: "20-repugnant-forbidden-and-designed.md § Repugnance as a Challenge to Market Design (L95)"
+    quote: "That’s a reason to treat other people’s intuitions about repugnant transactions with respect"
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument (audience polling on kidneys/hearts)"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "stance only; the policy debate does not transfer"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-ROTH-065
+    statement: "Some gift-like exchanges turn repugnant when money enters; the gift form carries meaning."
+    knowledge_kind: domain
+    source: who-gets-what-roth
+    locator: "20-repugnant-forbidden-and-designed.md § Cash and Care: Buying Is Sometimes a Repugnant Way to Get Things (L73)"
+    quote: "dinner guests at your home may reciprocate in kind by bringing wine or inviting you to dinner in return, but they would likely not be invited back if they offered to pay for their dinner."
+    canon_relation: Author-Explicit
+    evidence_mode: "Illustrative example"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "suggestive for treating attention as a gift; Tertius implication Agent-Inferred"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-ROTH-066
+    statement: "Roth defines repugnance as a transaction some want and others object to without direct harm to themselves."
+    knowledge_kind: domain
+    source: who-gets-what-roth
+    locator: "20-repugnant-forbidden-and-designed.md § Repugnant Transactions (L15)"
+    quote: " if some people want to engage in it and other people don’t want them to."
+    canon_relation: Author-Explicit
+    evidence_mode: "Definition"
+    transfer_mark: "[market->small-room: does-not-transfer]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "market-legality debate (kidney sales, prostitution, drugs)"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: []
+
+  - claim_id: CLM-ROTH-067
+    statement: "Banning repugnant markets can create black markets; kidney exchange succeeded by in-kind design."
+    knowledge_kind: causal
+    source: who-gets-what-roth
+    locator: "20-repugnant-forbidden-and-designed.md § Black and White? (L29)"
+    quote: "prohibiting a market is a ham-handed form of market design that doesn’t necessarily achieve even its main objectives."
+    canon_relation: Author-Explicit
+    evidence_mode: "Case (Prohibition)"
+    transfer_mark: "[market->small-room: does-not-transfer]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "legal/political prohibition has no room analog"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: []
+
+  - claim_id: CLM-ROTH-068
+    statement: "Tertius should hold a candidate for a later match only when it can honestly expect a better option to appear; otherwise waiting is mere delay and should be disclosed as such."
+    knowledge_kind: heuristic
+    source: who-gets-what-roth
+    locator: "n/a (Agent-Inferred synthesis)"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: "Agent-Inferred Tertius implication"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "hold-vs-match decisions; Roth warns waiting needs a credibly thick later market. Seeded Stage-4 tension with the spec's bias toward a good chat this week."
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ROTH-014", "CLM-ROTH-015"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-069
+    statement: "A proposal's response window should never force someone to answer before they can know what else is available to them; an exploding-style deadline is a pressure tactic, not a neutral expiry."
+    knowledge_kind: policy
+    source: who-gets-what-roth
+    locator: "n/a (Agent-Inferred synthesis)"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: "Agent-Inferred Tertius implication"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "proposal expiry and rescue; spec owns the actual expiry rules."
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ROTH-010", "CLM-ROTH-020"]
+    consumers: ["C3-match-decide-and-timing", "C4-rescue-and-recomposition"]
+
+  - claim_id: CLM-ROTH-070
+    statement: "In a ~100-person room, congestion shows up as attention overload on a few in-demand people and as unanswered proposals; watch proposals-per-person rather than raw pool size."
+    knowledge_kind: heuristic
+    source: who-gets-what-roth
+    locator: "n/a (Agent-Inferred synthesis)"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: "Agent-Inferred Tertius implication"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "whole-room shortlisting and overload sweeps."
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ROTH-005", "CLM-ROTH-025"]
+    consumers: ["C2-whole-room-shortlist", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ROTH-071
+    statement: "Signals of interest (e.g., who-else nominations) carry weight only while they are scarce and sincere; treat them as strong evidence but do not let volume inflate them."
+    knowledge_kind: heuristic
+    source: who-gets-what-roth
+    locator: "n/a (Agent-Inferred synthesis)"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: "Agent-Inferred Tertius implication"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "feedback incorporation; Roth's evidence is about job and dating markets."
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ROTH-051", "CLM-ROTH-052"]
+    consumers: ["C2-whole-room-shortlist", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ROTH-072
+    statement: "Never make disclosure costly: a participant should not lose standing for revealing more (or for keeping fields matching-only); design and reasoning should not reward hiding."
+    knowledge_kind: policy
+    source: who-gets-what-roth
+    locator: "n/a (Agent-Inferred synthesis)"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: "Agent-Inferred Tertius implication"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "profile elicitation and shortlisting; follows the two-donor kidney example and the Covisint privacy cases."
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ROTH-037", "CLM-ROTH-058"]
+    consumers: ["C1-profile-interview", "C2-whole-room-shortlist"]
+
+  - claim_id: CLM-ROTH-073
+    statement: "Honest post-chat feedback requires that giving it be safe: the counterpart must never see it, and Tertius should extract structural lessons rather than record or repeat personal criticism."
+    knowledge_kind: policy
+    source: who-gets-what-roth
+    locator: "n/a (Agent-Inferred synthesis)"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: "Agent-Inferred Tertius implication"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "feedback loop; eBay reciprocity example is a [vintage] platform case."
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ROTH-036"]
+    consumers: ["C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ROTH-074
+    statement: "An accepted or declined proposal made under pressure or opacity is weak evidence of true preference; weigh it accordingly (cf. Boston, where about 80 percent were assigned their listed first choice but many parents were reporting safe, strategic choices)."
+    knowledge_kind: heuristic
+    source: who-gets-what-roth
+    locator: "n/a (Agent-Inferred synthesis)"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: "Agent-Inferred Tertius implication"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "interpreting acceptances, declines and spark scores."
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ROTH-032"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-ROTH-075
+    statement: "Tertius is not a stable-matching clearinghouse and should not claim stability or optimality; the stability idea is usable only as a diagnostic question: would two people who would prefer each other be left apart by timing, information or process?"
+    knowledge_kind: heuristic
+    source: who-gets-what-roth
+    locator: "n/a (Agent-Inferred synthesis)"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: "Agent-Inferred Tertius implication"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "framing of whole-room judgment; Roth's guarantees apply to complete submitted rank lists."
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ROTH-040", "CLM-ROTH-043"]
+    consumers: ["C2-whole-room-shortlist", "C3-match-decide-and-timing"]
+
+  - claim_id: CLM-ROTH-076
+    statement: "If people experience the matching process as opaque, they route around it; an honest explanation of where things stand and why someone is waiting protects the program's own thickness."
+    knowledge_kind: heuristic
+    source: who-gets-what-roth
+    locator: "n/a (Agent-Inferred synthesis)"
+    quote: null
+    canon_relation: Agent-Inferred
+    evidence_mode: "Agent-Inferred Tertius implication"
+    transfer_mark: "[market->small-room: contested]"
+    marks: []
+    verification: unreviewed_extraction
+    scope: "honest-waiting messages; Roth's NYC gray-market case."
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-ROTH-034", "CLM-ROTH-035"]
+    consumers: ["C3-match-decide-and-timing", "C6-feedback-and-overload-adaptation"]

@@ -1,0 +1,936 @@
+# Atomic claim records — gathering-and-ritual/01-the-art-of-gathering-parker
+# Source: Priya Parker, The Art of Gathering (Riverhead, 2018). Locators = chapter filename under
+#   mindprints/tertius/material/canon/gathering-and-ritual/01-the-art-of-gathering-parker/source/clean/chapters/
+#   + section heading (the book's own ## / ### headings).
+# All records: verification unreviewed_extraction, standing proposed (pending Gate G2).
+# canon_relation: Author-Explicit = Parker says it; Author-Consistent = follows from several passages but not stated as such;
+#   Author-Contested = Parker herself hedges/limits it; Agent-Inferred = Tertius implication drawn by the distiller;
+#   Agent-Original = distiller structural observation (scope/absence), not in the text.
+# evidence_mode: Author-assertion | Practitioner-anecdote (a story Parker tells or was told) | Third-party-data [secondhand]
+#   (a study/statistic Parker cites that the distiller has NOT inspected) | Agent-inference.
+# `quote` fields were machine-verified verbatim (smart-quote/asterisk-normalised) against the chapter file named in `locator`.
+# No registered transfer mark ([market->small-room] etc.) applies to Parker; applicability is carried in `scope`.
+# `secondhand: true` = bare mark [secondhand] per docs/MINDPRINT-PROCESS.md §3.
+
+version: "0.1"
+track: gathering-and-ritual
+source_default: "The Art of Gathering — Priya Parker"
+claims:
+
+  - claim_id: CLM-PARKER-001
+    statement: "Parker holds that how a group is gathered, not the logistical 'stuff', determines what happens in it; treating gathering as a logistics problem misunderstands what makes a group connect."
+    knowledge_kind: domain
+    source: parker-art-of-gathering
+    locator: "06-introduction.md § Introduction"
+    quote: "By doing so, we inadvertently shrink a human challenge down to a logistical one."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: all gatherings; Parker's thesis statement
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: [C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-002
+    statement: "A category (networking night, book club, offsite) is not a purpose; hosts who stop at the category replicate stale formats and forgo something memorable."
+    knowledge_kind: causal
+    source: parker-art-of-gathering
+    locator: "07-one-decide-why-youre-really-gathering.md § A CATEGORY IS NOT A PURPOSE"
+    quote: "When we gather, we often make the mistake of conflating category with purpose."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: all gatherings; examples span court, newsroom, baby shower, networking night
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-003]
+    consumers: [C2-whole-room-shortlist, C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-003
+    statement: "A real purpose must pass a test: it takes a stand, risks unsettling some people, and refuses to be everything to everyone; gatherings that please everyone rarely thrill."
+    knowledge_kind: heuristic
+    source: parker-art-of-gathering
+    locator: "07-one-decide-why-youre-really-gathering.md § COMMIT TO A GATHERING ABOUT SOMETHING"
+    quote: "Gatherings that please everyone occur, but they rarely thrill."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: meaningful gatherings; Parker concedes it may sound excessive for a poker night
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-004]
+    consumers: [C3-match-decide-and-timing, C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-004
+    statement: "A good purpose is disputable (reasonable people could pick a different one); an indisputable purpose such as 'celebrate love' does not help decide guest list, venue or format, whereas a disputable one works as a decision filter."
+    knowledge_kind: method
+    source: parker-art-of-gathering
+    locator: "07-one-decide-why-youre-really-gathering.md § COMMIT TO A GATHERING ABOUT SOMETHING"
+    quote: "A disputable purpose, on the other hand, begins to be a decision filter."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: any gathering with real decisions to make (who, where, how)
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-003, CLM-PARKER-009]
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing, C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-005
+    statement: "Specificity (and uniqueness: why is this one different from my others?) sharpens a gathering because people can see themselves in it; Parker cites Meetup's CEO that more specific groups succeed more often, with an explicit limit: too tight a fit leaves too few people."
+    knowledge_kind: heuristic
+    source: parker-art-of-gathering
+    locator: "07-one-decide-why-youre-really-gathering.md § COMMIT TO A GATHERING ABOUT SOMETHING"
+    quote: "the who is often tied to the what"
+    canon_relation: Author-Explicit
+    evidence_mode: Third-party-data [secondhand]
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: Meetup-style open-invitation groups; data are the client's own and were not inspected
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-010]
+    consumers: [C1-profile-interview, C2-whole-room-shortlist]
+
+  - claim_id: CLM-PARKER-006
+    statement: "To find a purpose, move from the what to the why: keep asking why until you hit a belief or value; zoom out; ask what larger need the gathering serves; or reverse-engineer the outcome you want people to be changed by."
+    knowledge_kind: method
+    source: parker-art-of-gathering
+    locator: "07-one-decide-why-youre-really-gathering.md § SOME PRACTICAL TIPS ON CRAFTING YOUR PURPOSE"
+    quote: "Think of what you want to be different because you gathered, and work backward from that outcome."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: host-side purpose clarification; also usable as an interviewer's drill-down pattern (Agent-Inferred, see CLM-PARKER-052)
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-052]
+    consumers: [C1-profile-interview, C3-match-decide-and-timing]
+
+  - claim_id: CLM-PARKER-007
+    statement: "If after the drilling there is still no real purpose, Parker says not to stage a 'meaningful gathering': do a casual hangout or give people their time back."
+    knowledge_kind: policy
+    source: parker-art-of-gathering
+    locator: "07-one-decide-why-youre-really-gathering.md § SOME PRACTICAL TIPS ON CRAFTING YOUR PURPOSE (When there really is no purpose)"
+    quote: "Do a simple, casual hangout. Or give people their time back."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: explicit limit on her own prescription; a low-purpose hangout is legitimate
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-055]
+    consumers: [C3-match-decide-and-timing, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-PARKER-008
+    statement: "Two internal resistances stop hosts from committing to one purpose: multitasking (cramming several half-purposes into one event) and modesty ('who am I to...'; wanting to seem chill); Parker argues a focus may be a favour to guests."
+    knowledge_kind: causal
+    source: parker-art-of-gathering
+    locator: "07-one-decide-why-youre-really-gathering.md § THE MORASSES OF MULTITASKING AND MODESTY"
+    quote: "No gathering could possibly serve so many different purposes at once."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: illustrated by one dinner-party client (S.); generalisation is Parker's
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-021]
+    consumers: [C3-match-decide-and-timing]
+
+  - claim_id: CLM-PARKER-009
+    statement: "Purpose is a filter ('bouncer') for every choice; a purpose only half-adopted collapses at the first trade-off (book festival that would not cede author time to community-building)."
+    knowledge_kind: causal
+    source: parker-art-of-gathering
+    locator: "07-one-decide-why-youre-really-gathering.md § PURPOSE IS YOUR BOUNCER"
+    quote: "Make purpose your bouncer. Let it decide what goes into your gathering and what stays out."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: all gatherings; test of commitment is willingness to give something up
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-004, CLM-PARKER-010]
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+
+  - claim_id: CLM-PARKER-010
+    statement: "Guest-list exclusion is the first test of purpose: over-inclusion signals confusion about purpose, and inclusion can be uncharitable while exclusion is generous to the guests who are the point."
+    knowledge_kind: policy
+    source: parker-art-of-gathering
+    locator: "08-two-close-doors.md § PART ONE: WHO — The purpose-driven list; The kindness of exclusion"
+    quote: "the thoughtful gatherer understands that inclusion can in fact be uncharitable, and exclusion generous."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: gatherings whose purpose depends on who is in the room; she concedes porous boundaries are fine when inclusion is the purpose
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-011, CLM-PARKER-058]
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+
+  - claim_id: CLM-PARKER-011
+    statement: "Excluded 'Bobs' (pleasant people irrelevant to the purpose) still detract, because once present they draw welcome and attention away from the people and purpose the gathering is for; in small gatherings every single person changes the dynamics."
+    knowledge_kind: heuristic
+    source: parker-art-of-gathering
+    locator: "08-two-close-doors.md § How to exclude well"
+    quote: "Particularly in smaller gatherings, every single person affects the dynamics of a group."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: smaller gatherings especially; derived from facilitation experience
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-012, CLM-PARKER-013]
+    consumers: [C2-whole-room-shortlist, C4-rescue-and-recomposition]
+
+  - claim_id: CLM-PARKER-012
+    statement: "Three guest-list questions: who fits and helps fulfil the purpose; who threatens it; who is irrelevant but you feel obliged to invite. The third is where purpose is truly tested."
+    knowledge_kind: method
+    source: parker-art-of-gathering
+    locator: "08-two-close-doors.md § How to exclude well"
+    quote: "Who, despite being irrelevant to the purpose, do you feel obliged to invite?"
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: guest-list design by a host/facilitator
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-011]
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+
+  - claim_id: CLM-PARKER-013
+    statement: "When co-hosts disagree about who is a Bob, ask who the gathering is for first; the same question can reverse the answer (Brazil observers admitted, with the room format redesigned around them)."
+    knowledge_kind: heuristic
+    source: parker-art-of-gathering
+    locator: "08-two-close-doors.md § How to exclude well"
+    quote: "Who is this gathering for first?"
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: multi-host conflicts; two client stories
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-011]
+    consumers: [C3-match-decide-and-timing, C4-rescue-and-recomposition]
+
+  - claim_id: CLM-PARKER-014
+    statement: "Exclusion does not oppose diversity: diversity is a potentiality that must be activated, and a tightly defined who can focus a specific, underexplored relationship (Judson Manor: students plus retirees; Sustained Dialogue groups built on one historical conflict)."
+    knowledge_kind: causal
+    source: parker-art-of-gathering
+    locator: "08-two-close-doors.md § Good exclusion activates diversity"
+    quote: "diversity is a potentiality that needs to be activated."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: group-level programmes; Sustained Dialogue claim rests on moderator reports Parker relays from her own programme
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-010]
+    consumers: [C2-whole-room-shortlist]
+
+  - claim_id: CLM-PARKER-015
+    statement: "To tell someone they are not invited, point to the purpose ('your purpose isn't personal') or, truthfully, to size; every purpose has a corresponding ideal size."
+    knowledge_kind: method
+    source: parker-art-of-gathering
+    locator: "08-two-close-doors.md § The matter of size"
+    quote: "The most honest way is to point your would-be guest to your purpose."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: host declining an invitee; Parker offers 'blame size' only on the condition 'you aren't lying'
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-016, CLM-PARKER-059]
+    consumers: [C3-match-decide-and-timing, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-PARKER-016
+    statement: "Size shapes interaction; Parker's rough (self-declared unscientific) numbers: 8-12 for lively inclusive conversation; magic numbers 6 (intimacy, little diversity, no dead weight), 12-15 (one moderator, trust plus diversity), 30 (party), 150 (tribe); fewer cooks for decisions."
+    knowledge_kind: heuristic
+    source: parker-art-of-gathering
+    locator: "08-two-close-doors.md § The matter of size"
+    quote: "If you want a lively but inclusive conversation as a core part of your gathering, eight to twelve people is the number you should consider."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: groups of 6+; Dunbar's number is cited secondhand [secondhand]; she says there is no scientific formula; no figure given for groups of 2-3
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-055]
+    consumers: [C2-whole-room-shortlist, C4-rescue-and-recomposition]
+
+  - claim_id: CLM-PARKER-017
+    statement: "Venue carries behavioural scripts and should be chosen for purpose, not cost or convenience; a boardroom hands rank-based roles to the people who enter it."
+    knowledge_kind: causal
+    source: parker-art-of-gathering
+    locator: "08-two-close-doors.md § PART TWO: WHERE — A venue is a nudge"
+    quote: "Venues come with scripts."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: facilitator testimony (Frick) plus comedian anecdote (Seinfeld); not experimental
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-018, CLM-PARKER-060]
+    consumers: [C3-match-decide-and-timing, C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-018
+    statement: "The Château Principle: choose a venue that elicits the behaviours your purpose needs. Parker's banker source blames a château for a failed merger; Parker herself concedes causation 'is impossible to say'."
+    knowledge_kind: causal
+    source: parker-art-of-gathering
+    locator: "08-two-close-doors.md § The Château Principle"
+    quote: "I’m ninety-nine percent sure that the meeting place reinforced or brought out the underlying assumption."
+    canon_relation: Author-Contested
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: single anecdote; the speaker is the banker (Varelas), not Parker; news reports attribute the walk-out partly to board representation
+    standing: proposed
+    confidence: low
+    relations: [CLM-PARKER-017]
+    consumers: [C3-match-decide-and-timing]
+
+  - claim_id: CLM-PARKER-019
+    statement: "Embodiment and displacement: a setting should embody the reason for convening, and breaking people out of habit (changed room layout, unusual place) wakes them up; cost need not be high (Woon's tangled chairs)."
+    knowledge_kind: heuristic
+    source: parker-art-of-gathering
+    locator: "08-two-close-doors.md § Embodiment; Displacement"
+    quote: "You should, for starters, seek a setting that embodies the reason for your convening."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: designed events; examples include monastery, Hollywood Hills, restaurant on a quay
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-017]
+    consumers: [C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-020
+    statement: "Area and density matter: a room too large kills a party (Parker's 200-person example); an event planner's rule of thumb gives square feet per guest for 'sophisticated/lively/hot' dinner, cocktail and dance parties."
+    knowledge_kind: heuristic
+    source: parker-art-of-gathering
+    locator: "08-two-close-doors.md § AREA; DENSITY"
+    quote: "The space was too big."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: parties and workshops of dozens to hundreds; low direct relevance to 1:1 or 1:3 meetings
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-055]
+    consumers: [C3-match-decide-and-timing]
+
+  - claim_id: CLM-PARKER-021
+    statement: "The chill fallacy: hosts think leaving guests alone leaves them alone, but guests are left to one another; refusing power creates a vacuum filled by whoever steps in, usually against the gathering's purpose."
+    knowledge_kind: causal
+    source: parker-art-of-gathering
+    locator: "09-three-dont-be-a-chill-host.md § THE PROBLEM WITH CHILL"
+    quote: "Hosts assume that leaving guests alone means that the guests will be left alone, when in fact they will be left to one another."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: all hosted gatherings; supported by Heifetz classroom demonstration and Parker's own dinners
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-022, CLM-PARKER-027, CLM-PARKER-057]
+    consumers: [C3-match-decide-and-timing, C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-022
+    statement: "Generous authority is a strong, confident hand used selflessly for guests; its justification is the generosity, not the appearance of power; it sometimes demands willingness to be disliked."
+    knowledge_kind: domain
+    source: parker-art-of-gathering
+    locator: "09-three-dont-be-a-chill-host.md § THE WONDERS OF GENEROUS AUTHORITY"
+    quote: "A gathering run on generous authority is run with a strong, confident hand, but it is run selflessly, for the sake of others."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: Parker's coined concept; defined by example (Wurman's scissors, Schumer, Daisy Medici)
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-023, CLM-PARKER-028]
+    consumers: [C5-consigliere-introduction, C3-match-decide-and-timing]
+
+  - claim_id: CLM-PARKER-023
+    statement: "Generous authority has three uses: protect guests (from one another, boredom, devices), equalize guests (leave titles at the door), connect guests (guest-guest ties should outnumber host-guest ties by the end)."
+    knowledge_kind: domain
+    source: parker-art-of-gathering
+    locator: "09-three-dont-be-a-chill-host.md § PROTECT YOUR GUESTS; EQUALIZE YOUR GUESTS; CONNECT YOUR GUESTS"
+    quote: "However, the coat check for their pretenses is you."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: Parker's framework; three goals named explicitly
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-024, CLM-PARKER-025, CLM-PARKER-026]
+    consumers: [C5-consigliere-introduction, C2-whole-room-shortlist]
+
+  - claim_id: CLM-PARKER-024
+    statement: "Protection means enforcing stated norms and intercepting predictable bad behaviour; it is hard because the anger of the shushed is concentrated while the gratitude of the protected is diffuse. Enforcement can be small and unnoticed."
+    knowledge_kind: heuristic
+    source: parker-art-of-gathering
+    locator: "09-three-dont-be-a-chill-host.md § PROTECT YOUR GUESTS"
+    quote: "the anger of the shushed is concentrated, while the gratitude of the protected is diffuse"
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: audiences, panels, parties; Alamo Drafthouse and Gergen examples
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-023]
+    consumers: [C6-feedback-and-overload-adaptation, C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-025
+    statement: "Equalizing is deliberate: hierarchy exists in almost any gathering and the host must hang up guests' titles; methods include no-precedence seating, alternating questioners, first-name-large nametags without organisational affiliation, and equal time limits enforced on everyone."
+    knowledge_kind: method
+    source: parker-art-of-gathering
+    locator: "09-three-dont-be-a-chill-host.md § EQUALIZE YOUR GUESTS; HALF-GERMAN, HALF-EGYPTIAN AUTHORITY"
+    quote: "Most gatherings benefit from guests leaving their titles and degrees at the door."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: events 40-350 people in the examples; the principle (rank suspended by the host) is stated generally
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-023, CLM-PARKER-042, CLM-PARKER-059]
+    consumers: [C5-consigliere-introduction, C2-whole-room-shortlist]
+
+  - claim_id: CLM-PARKER-026
+    statement: "Connection does not happen on its own and must be designed; a success metric is that guest-guest connections end up far exceeding host-guest connections; designs include moving tables, hint cards to seek a specific guest, pre-event dinners that link participants."
+    knowledge_kind: method
+    source: parker-art-of-gathering
+    locator: "09-three-dont-be-a-chill-host.md § CONNECT YOUR GUESTS"
+    quote: "One measure of a successful gathering is that it starts off with a higher number of host-guest connections than guest-guest connections and ends with those tallies reversed, far in the guest-guest favor."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: the metric is Parker's own heuristic, not measured
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-023]
+    consumers: [C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-PARKER-027
+    statement: "Abdication has predictable failure: when the host launches a structure and leaves (or fails to enforce its rules), a pretender takes over, guests are irritated, and grumbling is how poorly governed guests react; if you compel a format, enforce it and rescue guests when it fails."
+    knowledge_kind: causal
+    source: parker-art-of-gathering
+    locator: "09-three-dont-be-a-chill-host.md § AUTHORITY IS AN ONGOING COMMITMENT"
+    quote: "So remember, if you’re going to compel people to gather in a particular way, enforce it and rescue your guests if it fails."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: dinner-game story plus a company with agenda-free quarterly meetings; both from Parker's observation
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-021]
+    consumers: [C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-PARKER-028
+    statement: "The mirror failure is ungenerous authority: controlling guests for the host's own sake (fear of losing control, or navel-gazing). Parker observes institutional gatherings err toward over-control and personal ones toward chill, with exceptions."
+    knowledge_kind: causal
+    source: parker-art-of-gathering
+    locator: "09-three-dont-be-a-chill-host.md § WHEN AUTHORITY TURNS UNGENEROUS"
+    quote: "If the sin of the chill host is leaving people alone for his or her own sake, the sin of the domineering host is controlling people for his or her own sake."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: White House launch and liquor-company dinner as cases; the institutional/personal split is described as having 'no hard and fast rules'
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-022, CLM-PARKER-021]
+    consumers: [C5-consigliere-introduction, C3-match-decide-and-timing]
+
+  - claim_id: CLM-PARKER-029
+    statement: "Parker's own failed host introductions: she avoided introducing guests to seem relaxed, a guest asked for introductions, then she improvised, got details wrong, ranked guests unevenly and took forty-five minutes; she names better options (prepared accurate egalitarian detail, pairs introducing each other, one shared question, pre-event bios)."
+    knowledge_kind: causal
+    source: parker-art-of-gathering
+    locator: "09-three-dont-be-a-chill-host.md § HOW I RUINED THAT DINNER"
+    quote: "In trying not to impose, I had left my guests underequipped."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: single dinner of ten; self-reported failure
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-042, CLM-PARKER-056]
+    consumers: [C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-030
+    statement: "Pop-up rules (explicit, temporary, host-authored) are Parker's proposed replacement for implicit etiquette when guests come from different cultures: etiquette suits closed like-minded circles; explicit rules suit open circles that assume difference and level the field for outsiders."
+    knowledge_kind: causal
+    source: parker-art-of-gathering
+    locator: "10-four-create-a-temporary-alternative-world.md § ETIQUETTE VS. POP-UP RULES"
+    quote: "If implicit etiquette serves closed circles that assume commonality, explicit rules serve open circles that assume difference."
+    canon_relation: Author-Explicit
+    evidence_mode: Author-assertion
+    verification: unreviewed_extraction
+    scope: events of strangers or mixed groups; Parker's thesis about modern gathering, supported by Dîner en Blanc (up to 15,000) and House of Genius
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-031]
+    consumers: [C5-consigliere-introduction, C1-profile-interview]
+
+  - claim_id: CLM-PARKER-031
+    statement: "A pop-up rule works because it is explicit, playful and temporary ('a gathering rule is just for right now'); one targeted rule can suffice (A.T. Kearney board banned information-seeking questions at the meeting; Latitude Society: you cannot pour your own drink)."
+    knowledge_kind: method
+    source: parker-art-of-gathering
+    locator: "10-four-create-a-temporary-alternative-world.md § PUSH-UPS!"
+    quote: "A diamond may be forever, but a gathering rule is just for right now."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: any gathering; she acknowledges that some rules initially read as unreasonably demanding
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-030, CLM-PARKER-032]
+    consumers: [C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-032
+    statement: "A rule is useful when it deliberately counterbalances a local etiquette that would otherwise crowd out what the gathering needs (Thai consultants' 'client first' etiquette countered by a ten-push-ups-if-late rule), or when it forces connection normal norms discourage."
+    knowledge_kind: heuristic
+    source: parker-art-of-gathering
+    locator: "10-four-create-a-temporary-alternative-world.md § PUSH-UPS!"
+    quote: "Sometimes a rule is useful when a gatherer wants people to connect in a way that normal social norms would discourage."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: workshops and organisations with strong implicit norms; rules she designed or witnessed
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-031]
+    consumers: [C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-PARKER-033
+    statement: "Against phones, etiquette fails and explicit rules work better because they become an experimental game when bounded; Parker's '150 check-ins a day' figure is attributed to unnamed studies."
+    knowledge_kind: causal
+    source: parker-art-of-gathering
+    locator: "10-four-create-a-temporary-alternative-world.md § RULES VS. PHONES"
+    quote: "Because rules are explicit and become an experimental game."
+    canon_relation: Author-Explicit
+    evidence_mode: Third-party-data [secondhand]
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: statistic is 'as some studies have shown' (uninspected); the argument is Parker's
+    standing: proposed
+    confidence: low
+    relations: [CLM-PARKER-030]
+    consumers: [C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-PARKER-034
+    statement: "A gathering begins when guests first learn of it; the pre-event window is for preparing people, not things; effort should be proportional to the risk and effort demanded of guests; a colleague's maxim is that 90 percent of success is set beforehand."
+    knowledge_kind: heuristic
+    source: parker-art-of-gathering
+    locator: "11-five-never-start-a-funeral-with-logistics.md § PRIMING — Before your event starts, it has begun; The 90 percent rule"
+    quote: "You need to attend to your guests in this pregame window in proportion to the risk and effort you are demanding of them."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: the 90 percent is Randa Slim's principle (practitioner testimony), not a measurement
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-035, CLM-PARKER-036]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-035
+    statement: "Priming is cheap: a slightly interesting invitation, or a small task ('do', not 'bring'); pre-event workbooks with questions on purpose and honest challenge both prime guests and give the host material to weave into the opening."
+    knowledge_kind: method
+    source: parker-art-of-gathering
+    locator: "11-five-never-start-a-funeral-with-logistics.md § Priming isn’t hard to do"
+    quote: "Priming can be as simple as a slightly interesting invitation, as straightforward as asking your guests to do something instead of bring something."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: Laprise photo-email and Parker's own six-to-ten-question workbooks for groups
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-034, CLM-PARKER-052]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-036
+    statement: "Every gathering carries an implicit social contract (what each side will give for what each expects); it is drafted in the pregame, and violating it (an Aspen dinner turned into unpaid advice-giving) makes guests feel used. The host must tell guests what they are signing up for, though surprise can survive."
+    knowledge_kind: causal
+    source: parker-art-of-gathering
+    locator: "11-five-never-start-a-funeral-with-logistics.md § A gathering is a social contract"
+    quote: "part of the job of the pregame is to find ways, implicit and explicit, to communicate to your guests what they’re signing up for by saying yes to the invitation."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: all gatherings; Aspen anecdote is secondhand from friends
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-034, CLM-PARKER-037, CLM-PARKER-059]
+    consumers: [C1-profile-interview, C5-consigliere-introduction, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-PARKER-037
+    statement: "A name is priming: it signals purpose, role and level of expected participation; Parker's examples are Community Table versus office hours, Visioning Lab versus workshop, and an Artist Mixer that lost attendance until renamed Happy Hour."
+    knowledge_kind: heuristic
+    source: parker-art-of-gathering
+    locator: "11-five-never-start-a-funeral-with-logistics.md § Naming as priming"
+    quote: "A simple name switch altered people’s sense of who the gatherer thought they were and what she expected of them."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: anecdotal; the Happy Hour attendance rise is reported without figures
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-038]
+    consumers: [C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-038
+    statement: "Invitation language should carry tone and be explicit about who and what is in or out (e.g. 'leave those strollers at home'); explicitness matters most when the host asks a lot or the guest is reluctant about participation."
+    knowledge_kind: method
+    source: parker-art-of-gathering
+    locator: "11-five-never-start-a-funeral-with-logistics.md § Naming as priming; After the kindling, a Kindle"
+    quote: "the purpose of priming is to signal to people the tone and mood you’re going for at your gathering"
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: invitations to events; Lyall passage illustrates reluctant guests
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-037, CLM-PARKER-049]
+    consumers: [C5-consigliere-introduction, C1-profile-interview]
+
+  - claim_id: CLM-PARKER-039
+    statement: "Ushering: the unfilled time between arrival and formal opening should be used to carry guests across a threshold (passageway, doorway greeting, a psychological pivot such as Thurston's name-and-clap); guests do not arrive as blank slates."
+    knowledge_kind: method
+    source: parker-art-of-gathering
+    locator: "11-five-never-start-a-funeral-with-logistics.md § USHERING"
+    quote: "none of us shows up as a blank slate to anything"
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: events with an arrival period; immersive-theatre examples are heavy-weight, she says simpler versions suffice
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-040]
+    consumers: [C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-040
+    statement: "Never open with logistics: attention and expectation are highest at the start, and housekeeping or sponsor thanks first squanders purpose (and can contradict it); open cold, then handle logistics."
+    knowledge_kind: policy
+    source: parker-art-of-gathering
+    locator: "11-five-never-start-a-funeral-with-logistics.md § LAUNCHING — Don’t kill the attention of mourners; The politics of beginning; The cold open"
+    quote: "The first change you should make if you want to launch well is to quit starting with logistics."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: all gatherings; the 'first/last 5 percent' memory finding she cites is uninspected [secondhand]
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-041]
+    consumers: [C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-041
+    statement: "A strong opening 'honors and awes' the guest at once: the guest is made to feel welcomed and slightly unworthy, grateful to be there, which makes later risk-taking easier."
+    knowledge_kind: heuristic
+    source: parker-art-of-gathering
+    locator: "11-five-never-start-a-funeral-with-logistics.md § Honor and awe your guests"
+    quote: "It must plant in them the paradoxical feeling of being totally welcomed and deeply grateful to be there."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: Cecchini, Roychowdhury, a set table for a stepsister; the effect on later behaviour is Parker's impression
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-042]
+    consumers: [C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-042
+    statement: "After awing and honoring, the host fuses guests: make them see and be seen. Host-delivered introductions work when short, specific and warm, giving others concrete things to connect to without reducing anyone to a profession or leaving some guests out (Thurston ~30 seconds per guest; Spark Camp researched whimsical introductions that level the field)."
+    knowledge_kind: method
+    source: parker-art-of-gathering
+    locator: "11-five-never-start-a-funeral-with-logistics.md § Fuse your guests"
+    quote: "In thirty seconds, he built each guest up while giving everyone in the room three or four pieces of interesting grist to connect to."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: parties and conferences of ~12-70 guests with a present host; Thurston's guests were friends, Spark Camp's were invited professionals
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-029, CLM-PARKER-025, CLM-PARKER-043, CLM-PARKER-056]
+    consumers: [C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-043
+    statement: "Parker cites a 2001 Johns Hopkins study in which surgical team members introducing themselves and sharing concerns beforehand cut complications and deaths by 35 percent, as evidence that 'silly formalities' of seeing one another have real effects."
+    knowledge_kind: causal
+    source: parker-art-of-gathering
+    locator: "11-five-never-start-a-funeral-with-logistics.md § Fuse your guests"
+    quote: "A 2001 Johns Hopkins study found that when members introduced themselves and shared concerns ahead of time, the likelihood of complications and deaths fell by 35 percent."
+    canon_relation: Author-Explicit
+    evidence_mode: Third-party-data [secondhand]
+    secondhand: true
+    verification: unreviewed_extraction
+    scope: study not inspected; no citation in the body text; do not reuse the figure without checking Notes
+    standing: proposed
+    confidence: low
+    relations: [CLM-PARKER-042]
+    consumers: [C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-044
+    statement: "Parker's web image: the depth a group can reach is limited by the weakest connection between any two members, so the host makes the inter-stitching explicit and repeats it."
+    knowledge_kind: heuristic
+    source: parker-art-of-gathering
+    locator: "11-five-never-start-a-funeral-with-logistics.md § Fuse your guests"
+    quote: "the weakest thread between two of you is what’s going to determine how deep we can go together"
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: a metaphor from her Visioning Labs (about 33 people)
+    standing: proposed
+    confidence: low
+    relations: [CLM-PARKER-042, CLM-PARKER-026]
+    consumers: [C2-whole-room-shortlist, C4-rescue-and-recomposition]
+
+  - claim_id: CLM-PARKER-045
+    statement: "Authenticity can be designed, not hoped for: Parker's 15 Toasts dinner replaces stump speeches with sprout speeches via structure (theme, story-first toast, Chatham House Rule, last person sings) after she realised she 'had not actually designed for intimacy'."
+    knowledge_kind: method
+    source: parker-art-of-gathering
+    locator: "12-six-keep-your-best-self-out-of-my-gathering.md § 15 WAYS TO MAKE A CONFERENCE—OR ANY KIND OF GATHERING—SUCK LESS; REALNESS CAN BE DESIGNED; SPROUT SPEECHES, NOT STUMP SPEECHES"
+    quote: "I wanted to make something intimate. But I had not actually designed for intimacy."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: dinners of ~15 with multiple facilitators; the chapter title promises fifteen ways but the body describes one format plus tactics (see canon-ambiguities)
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-046, CLM-PARKER-049]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-046
+    statement: "Ask for stories (decisions the teller made, with vulnerability and stakes) rather than ideas or theories; people tell good stories when explicitly asked, and stories make participants known as people."
+    knowledge_kind: heuristic
+    source: parker-art-of-gathering
+    locator: "12-six-keep-your-best-self-out-of-my-gathering.md § NO IDEAS, PLEASE. WE’RE GATHERING"
+    quote: "We got stories because we asked for stories"
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: Parker's dinners plus the Moth founder's craft statement
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-045, CLM-PARKER-052]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-047
+    statement: "Darker or ambiguous themes (fear, borders, strangers) produced richer gatherings than sweet ones (happiness, romance); positivity-only formats are a cult of positivity that excludes what guests want."
+    knowledge_kind: heuristic
+    source: parker-art-of-gathering
+    locator: "12-six-keep-your-best-self-out-of-my-gathering.md § THE DARK THEME"
+    quote: "the best themes were not the sweet ones, like happiness or romance, but rather the ones that had darker sides to them"
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: facilitated dinners she ran; the therapeutic aside (dominatrix, shadow integration) is her argument by analogy
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-050]
+    consumers: [C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-PARKER-048
+    statement: "The stranger spirit: people often disclose more readily to strangers than intimates; designed prompts (a story no one else at the table knows) can give long-acquainted groups fresh eyes on one another. Her own example shows a guest upset that a friend disclosed depression to strangers."
+    knowledge_kind: causal
+    source: parker-art-of-gathering
+    locator: "12-six-keep-your-best-self-out-of-my-gathering.md § THE STRANGER SPIRIT; FRESH EYES"
+    quote: "It is often easier to confess parts of our lives with strangers, who have no stake in our lives, than with intimates who do."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: anecdotal; the disclosure-upset episode is a tension Parker does not resolve
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-050]
+    consumers: [C1-profile-interview, C2-whole-room-shortlist]
+
+  - claim_id: CLM-PARKER-049
+    statement: "Guests should be told explicitly at the start what to leave at the door (successes, stock stories, résumé), after the host first acknowledges their strengths; and the host must go first and set the depth, since guests will share a little less than the host does."
+    knowledge_kind: method
+    source: parker-art-of-gathering
+    locator: "12-six-keep-your-best-self-out-of-my-gathering.md § THE INVITATION MATTERS; HOST, REVEAL THYSELF"
+    quote: "We would set the depth of the group by whatever level we were willing to go to; however much we shared, they would share a little less."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: the 'host depth sets group depth' rule is a Dutch colleague's (Holtrop) tip relayed by Parker; designed for facilitated groups
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-038, CLM-PARKER-050]
+    consumers: [C1-profile-interview, C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-050
+    statement: "When inviting depth, the host must manage risk: give everyone control over how deep they go (theme choice, 'pool with deep and shallow ends'), nudge but never force; choice separates guests who are game from guests who resent it."
+    knowledge_kind: policy
+    source: parker-art-of-gathering
+    locator: "12-six-keep-your-best-self-out-of-my-gathering.md § RISK MANAGEMENT"
+    quote: "And this level of choice is the difference between people being game for the evening and people resenting it."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: 'we do ask that everyone present participate' — participation itself is expected; choice is about depth, not whether to take part
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-048, CLM-PARKER-049, CLM-PARKER-053]
+    consumers: [C1-profile-interview, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-PARKER-051
+    statement: "Good controversy is invited and structured, never left to happen (otherwise gatherings suffer unhealthy peace or unhealthy heat); it is justified only when the gift outweighs the risk and it can be handled with care. Parker says it is 'not for every event'."
+    knowledge_kind: policy
+    source: parker-art-of-gathering
+    locator: "13-seven-cause-good-controversy.md § GOOD CONTROVERSY DOESN’T JUST HAPPEN; WHAT IS THE GIFT? WHAT IS THE RISK?"
+    quote: "I bring good controversy to a gathering only when I believe some good can come out of it—enough good to outweigh the risks and harm."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: facilitated groups with a standing disagreement (architects, a coalition); explicit risk limit by the author
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-052, CLM-PARKER-053]
+    consumers: [C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-PARKER-052
+    statement: "A heat map (what are people avoiding, what are the sacred cows, what goes unsaid, what are we protecting) built from confidential one-on-one interviews and an anonymised workbook precedes any controversy design; a dinner and co-created ground rules precede the hard conversation."
+    knowledge_kind: method
+    source: parker-art-of-gathering
+    locator: "13-seven-cause-good-controversy.md § HEAT MAPS, SAFE SPACES, AND GROUND RULES"
+    quote: "What are people avoiding that they don’t think they’re avoiding?"
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: professional facilitator working with a dozen leaders over three weeks; heavy process relative to a 45-minute chat
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-051, CLM-PARKER-006]
+    consumers: [C1-profile-interview, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-PARKER-053
+    statement: "Ground rules are more legitimate when participants author them ('what do you need to feel safe here?'), and Parker told participants in advance that workbook answers would be read aloud anonymously, distinguishing that from confidential phone calls."
+    knowledge_kind: method
+    source: parker-art-of-gathering
+    locator: "13-seven-cause-good-controversy.md § HEAT MAPS, SAFE SPACES, AND GROUND RULES"
+    quote: "told them that their answers would be read aloud in the room, anonymously"
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: consent-by-disclosure for visibility changes; applies to her facilitation, not to any system
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-052, CLM-PARKER-050]
+    consumers: [C1-profile-interview, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-PARKER-054
+    statement: "Gatherings should close, not merely stop: accept the end, give a last call (a soft close such as moving to the living room), then a two-phase closing: looking inward (meaning-making, connecting one last time) and turning outward (reentry), optionally marked by an exit line; recalling the purpose is a closing move."
+    knowledge_kind: method
+    source: parker-art-of-gathering
+    locator: "14-eight-accept-that-there-is-an-end.md § JUST ACCEPT IT; LAST CALL; THE ANATOMY OF A CLOSING; RECALL YOUR PURPOSE"
+    quote: "A strong closing has two phases, corresponding to two distinct needs among your guests: looking inward and turning outward."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: events of tens to hundreds; she also says it is not necessary for every gathering ('Many, though not all')
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-055]
+    consumers: [C6-feedback-and-overload-adaptation, C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-055
+    statement: "Closings scale down: even a weekly sales meeting or casual dinner can have a minimal closing (a goodbye chocolate), and Parker records a friends' group whose collective ghosting satisfies her deeper principle that the gathering was different from others, so closing form is a means and not a rule."
+    knowledge_kind: heuristic
+    source: parker-art-of-gathering
+    locator: "14-eight-accept-that-there-is-an-end.md § THE EXIT LINE"
+    quote: "Even a minimalist closing can manage to acknowledge what transpired and offer a release."
+    canon_relation: Author-Explicit
+    evidence_mode: Practitioner-anecdote
+    verification: unreviewed_extraction
+    scope: Parker's own explicit exception to her closing rules
+    standing: proposed
+    confidence: high
+    relations: [CLM-PARKER-054, CLM-PARKER-007]
+    consumers: [C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-PARKER-056
+    statement: "[Tertius implication] Parker's failed-introduction story and her introduction exemplars imply an introduction should rest on prepared, accurate, egalitarian detail that gives the recipient something concrete to say next, not a topic label or a winged anecdote."
+    knowledge_kind: heuristic
+    source: parker-art-of-gathering
+    locator: "09-three-dont-be-a-chill-host.md § HOW I RUINED THAT DINNER; 11-five-never-start-a-funeral-with-logistics.md § Fuse your guests"
+    quote: "I could have found one beautiful detail about each person that no one knew."
+    canon_relation: Agent-Inferred
+    evidence_mode: Agent-inference
+    verification: unreviewed_extraction
+    scope: Parker's introductions are spoken by a present host to a room; written per-recipient notes are a different medium; no cross-canon conclusion drawn
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-029, CLM-PARKER-042]
+    consumers: [C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-057
+    statement: "[Tertius implication] Parker's critique of chill means a hands-off 'just a casual coffee' framing leaves the pair to default patterns; she would expect a host (here, the introducer) to supply a small structure (a concrete prompt) and to own it."
+    knowledge_kind: heuristic
+    source: parker-art-of-gathering
+    locator: "09-three-dont-be-a-chill-host.md § THE PROBLEM WITH CHILL; 12-six-keep-your-best-self-out-of-my-gathering.md § FRESH EYES"
+    quote: "In trying not to impose, I had left my guests underequipped."
+    canon_relation: Agent-Inferred
+    evidence_mode: Agent-inference
+    verification: unreviewed_extraction
+    scope: Parker never addresses a recurring two- or three-person chat; whether the argument survives at that scale is open (see canon-ambiguities A-02)
+    standing: proposed
+    confidence: low
+    relations: [CLM-PARKER-021, CLM-PARKER-055]
+    consumers: [C5-consigliere-introduction]
+
+  - claim_id: CLM-PARKER-058
+    statement: "[Tertius implication] Parker's purposeful exclusion has an explicit carve-out ('if inclusion is the purpose... a porous boundary is fine'), so her exclusion argument does not transfer automatically to a voluntary company-wide programme where opting in is the inclusion mechanism; this is left to Stage 4."
+    knowledge_kind: domain
+    source: parker-art-of-gathering
+    locator: "08-two-close-doors.md § The kindness of exclusion"
+    quote: "Of course, if inclusion is the purpose and identity of the gathering, a porous boundary is fine, even perhaps necessary."
+    canon_relation: Agent-Inferred
+    evidence_mode: Agent-inference
+    verification: unreviewed_extraction
+    scope: scope-limit reading; the quoted carve-out is Author-Explicit, the application to a ~100-person programme is the distiller's
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-010]
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+
+  - claim_id: CLM-PARKER-059
+    statement: "[Tertius implication] Parker's 'blame size' device is honest only when true ('if you do, you aren't lying'), which marks a line between a purpose-based decline and a face-saving false reason."
+    knowledge_kind: policy
+    source: parker-art-of-gathering
+    locator: "08-two-close-doors.md § The matter of size"
+    quote: "But it can also be helpful to blame size, and if you do, you aren’t lying."
+    canon_relation: Agent-Inferred
+    evidence_mode: Agent-inference
+    verification: unreviewed_extraction
+    scope: Parker is addressing hosts declining a guest; mapping to waiting or declining a match is the distiller's inference
+    standing: proposed
+    confidence: low
+    relations: [CLM-PARKER-015]
+    consumers: [C3-match-decide-and-timing, C6-feedback-and-overload-adaptation]
+
+  - claim_id: CLM-PARKER-060
+    statement: "[Tertius implication] Because venues, titles and seating assign rank-based scripts, Parker's equalizing toolkit supports peer-level framing where titles and organisational affiliation are not the handle offered to a recipient."
+    knowledge_kind: heuristic
+    source: parker-art-of-gathering
+    locator: "09-three-dont-be-a-chill-host.md § EQUALIZE YOUR GUESTS; 11-five-never-start-a-funeral-with-logistics.md § Fuse your guests"
+    quote: "He didn’t reduce anyone to their profession."
+    canon_relation: Agent-Inferred
+    evidence_mode: Agent-inference
+    verification: unreviewed_extraction
+    scope: Parker's equalizing is done in a shared room; rank at a 1:1 coffee is not discussed
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-025, CLM-PARKER-042, CLM-PARKER-017]
+    consumers: [C5-consigliere-introduction, C2-whole-room-shortlist]
+
+  - claim_id: CLM-PARKER-061
+    statement: "Scope observation: Parker's cases are one-off or periodic events of roughly 6 to 15,000 convened by a present host with authority and some pre-event access to guests; she gives no guidance for recurring chats of two or three people, nor for the dyad case in size or small-talk terms (the phrase 'small talk' appears once, as a default she designs against)."
+    knowledge_kind: domain
+    source: parker-art-of-gathering
+    locator: "whole book; 12-six-keep-your-best-self-out-of-my-gathering.md § FRESH EYES (only 'small talk' hit)"
+    quote: "most of the conversation would be small talk"
+    canon_relation: Agent-Original
+    evidence_mode: Agent-inference
+    verification: unreviewed_extraction
+    scope: absence claim; verified by text search across chapters 06-14 for coffee/one-on-one/dyad/small talk
+    standing: proposed
+    confidence: medium
+    relations: [CLM-PARKER-016, CLM-PARKER-057]
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing, C4-rescue-and-recomposition, C5-consigliere-introduction]

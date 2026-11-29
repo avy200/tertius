@@ -1,0 +1,729 @@
+# Atomic claim records — conversation-and-status/01-impro-johnstone
+# Source: Keith Johnstone, Impro (Methuen/Bloomsbury). Locators = chapter file in source/clean/chapters/ + section heading/number.
+# Every `quote` is a verbatim substring of the cited chapter file (machine-checked; asterisk emphasis omitted by choosing spans between emphasis marks).
+# All records: verification unreviewed_extraction, standing proposed (pending Gate G2). Tertius implications are Agent-Inferred and flagged in scope.
+# transfer_mark = [stage->coffee: clean|contested|does-not-transfer].
+
+version: "0.1"
+track: conversation-and-status
+source_default: "conversation-and-status/01-impro-johnstone"
+claims:
+  - claim_id: CLM-JOHNSTONE-001
+    statement: "Status is something a person does in interaction, not a fixed social rank; played status and social status can diverge."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "08-status.md:L59 § 1 The See-saw"
+    quote: "You may be low in social status, but play high, and vice versa."
+    canon_relation: Author-Explicit
+    evidence_mode: "Definition"
+    transfer_mark: "[stage->coffee: clean]"
+    verification: unreviewed_extraction
+    scope: "any face-to-face or text exchange; Tertius use (Agent-Inferred): job title/seniority is not the same as the status a person plays in a chat"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C2-whole-room-shortlist", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-002
+    statement: "Status transactions run continuously in ordinary talk; they are normally only noticed in conflict."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "08-status.md:L11 § 1 The See-saw"
+    quote: "In reality status transactions continue all the time."
+    canon_relation: Author-Explicit
+    evidence_mode: "Observation"
+    transfer_mark: "[stage->coffee: clean]"
+    verification: unreviewed_extraction
+    scope: "ordinary conversation; the claim is observational, from Johnstone's studio experiments"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-003
+    statement: "Inflections and movements carry status; Johnstone holds that no action is neutral or chance."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "08-status.md:L11 § 1 The See-saw"
+    quote: "every inflection and movement implies a status, and that no action is due to chance"
+    canon_relation: Author-Explicit
+    evidence_mode: "Observation"
+    transfer_mark: "[stage->coffee: contested]"
+    verification: unreviewed_extraction
+    scope: "strong universal claim from one teacher's studio; text-only channels (Tertius intro notes) lack voice/posture, so only the verbal part can be used"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-004"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-004
+    statement: "There is no neutral status move: the receiver's position changes how a message lands (same greeting can lower a manager and raise a clerk)."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "08-status.md:L103 § 1 The See-saw"
+    quote: "The messages are modified by the receivers."
+    canon_relation: Author-Explicit
+    evidence_mode: "Observation"
+    transfer_mark: "[stage->coffee: clean]"
+    verification: unreviewed_extraction
+    scope: "implication for per-recipient intro notes is Agent-Inferred"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-JOHNSTONE-003"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-005
+    statement: "See-saw principle: in a transaction one person's rise is felt as the other's fall; good news about oneself lowers the listener, self-deprecating setbacks lift them."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "08-status.md:L109 § 1 The See-saw"
+    quote: "We soon discovered the ‘see-saw’ principle: ‘I go up and you go down’."
+    canon_relation: Author-Explicit
+    evidence_mode: "Heuristic from observation"
+    transfer_mark: "[stage->coffee: clean]"
+    verification: unreviewed_extraction
+    scope: "dressing-room examples (celebration lowers, commiseration cheers) are anecdotal"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-JOHNSTONE-006", "CLM-JOHNSTONE-007"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-006
+    statement: "The see-saw has an exception: when a person identifies with whoever is raised or lowered, they rise or fall with them (shared-team or admired-person framing)."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "08-status.md:L109 § 1 The See-saw"
+    quote: "The exception to this see-saw principle comes when you identify with the person being raised or lowered"
+    canon_relation: Author-Explicit
+    evidence_mode: "Heuristic from observation"
+    transfer_mark: "[stage->coffee: clean]"
+    verification: unreviewed_extraction
+    scope: "Tertius implication (Agent-Inferred): shared-affiliation hooks can avoid see-saw loss"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-005"]
+    consumers: ["C2-whole-room-shortlist", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-007
+    statement: "Telling people nice things about yourself tends to lower them; low-status players offer small self-deprecating anecdotes to amuse and placate."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "08-status.md:L109 § 1 The See-saw"
+    quote: "When we tell people nice things about ourselves this is usually a little like kicking them."
+    canon_relation: Author-Explicit
+    evidence_mode: "Assertion"
+    transfer_mark: "[stage->coffee: contested]"
+    verification: unreviewed_extraction
+    scope: "generalisation is asserted, not tested; Johnstone also says low-status players 'save up little tit-bits involving their own discomfiture' — a pattern, not a rule for what Tertius should write"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-005"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-008
+    statement: "People can play one status while believing they are playing the opposite; Johnstone found his own 'modesty' was reading as hostility."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "08-status.md:L75 § 1 The See-saw"
+    quote: "people will play one status while convinced that they are playing the opposite."
+    canon_relation: Author-Explicit
+    evidence_mode: "Anecdote"
+    transfer_mark: "[stage->coffee: clean]"
+    verification: unreviewed_extraction
+    scope: "played status (what the other person receives) vs felt status (what the speaker thinks they send)"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-JOHNSTONE-009"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-JOHNSTONE-009
+    statement: "A well-meant remark can implicitly claim superiority (War and Peace example); the fix is a small self-lowering move, not silence."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "08-status.md:L95 § 1 The See-saw"
+    quote: "A now experiences the difference, and realises that he was originally claiming ‘cultural superiority’"
+    canon_relation: Author-Explicit
+    evidence_mode: "Worked example"
+    transfer_mark: "[stage->coffee: clean]"
+    verification: unreviewed_extraction
+    scope: "example is a scripted classroom scene but the mechanism is conversational"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-JOHNSTONE-008"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-010
+    statement: "A group of friendly people can be mutually undermining: everyone attacks everyone's status while pretending to be friendly, which blocks cooperation (Bion group example)."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "08-status.md:L47 § 1 The See-saw"
+    quote: "What he had is a group where everyone attacks the status of everyone else while pretending to be friendly."
+    canon_relation: Author-Explicit
+    evidence_mode: "Case (secondhand from Bion, Experience in Groups, with Johnstone's gloss)"
+    transfer_mark: "[stage->coffee: clean]"
+    verification: unreviewed_extraction
+    scope: "[secondhand] case taken from Bion; annotations are Johnstone's inference from words alone, which he admits is uncertain for one speaker"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-012"]
+    consumers: ["C2-whole-room-shortlist", "C4-rescue-and-recomposition"]
+
+  - claim_id: CLM-JOHNSTONE-011
+    statement: "Friendship is partly an agreement to play status games with each other openly."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "08-status.md:L107 § 1 The See-saw"
+    quote: "Many people will maintain that we don’t play status transactions with our friends"
+    canon_relation: Author-Explicit
+    evidence_mode: "Assertion"
+    transfer_mark: "[stage->coffee: contested]"
+    verification: unreviewed_extraction
+    scope: "Johnstone's answer (acquaintances become friends when they agree to play status games together) is asserted without evidence; quote captures the objection he answers"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-012
+    statement: "Two-person exercises with minimal status gaps force each partner to read the other accurately; both-high and both-low pairings produce visibly different behaviours."
+    knowledge_kind: method
+    source: impro-johnstone
+    locator: "08-status.md:L11 § 1 The See-saw (opening) and § 3 Teaching Status"
+    quote: "Try to get your status just a little above or below your partner’s"
+    canon_relation: Author-Explicit
+    evidence_mode: "Method description"
+    transfer_mark: "[stage->coffee: contested]"
+    verification: unreviewed_extraction
+    scope: "theatre exercise; the underlying observation (people adjust status by small amounts moment to moment) transfers, the exercise does not. Johnstone gives no general rule for outcomes when both play the same status beyond scene sketches."
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-010"]
+    consumers: ["C2-whole-room-shortlist"]
+
+  - claim_id: CLM-JOHNSTONE-013
+    statement: "Small physical/vocal behaviours cluster into status: a still head, held eye contact and complete sentences read high; hesitant 'er', broken eye contact read low."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "08-status.md:L227 § 3 Teaching Status"
+    quote: "If I speak with a still head, then I’ll do many other high-status things quite automatically."
+    canon_relation: Author-Explicit
+    evidence_mode: "Demonstration"
+    transfer_mark: "[stage->coffee: contested]"
+    verification: unreviewed_extraction
+    scope: "mostly nonverbal; Tertius is text-only (Agent-Inferred), so only the verbal markers (hedging, sentence completeness) can carry over, and the in-person coffee chat itself is out of Tertius's channel"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-014"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-014
+    statement: "Eye contact as dominance signal is disputed even by sources Johnstone cites; he concedes status perception is hard."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "08-status.md:L213 § 3 Teaching Status"
+    quote: "Such disagreements indicate the difficulty of actually perceiving"
+    canon_relation: Author-Contested
+    evidence_mode: "Literature comparison (Strongman vs Stanford driver study as cited by Johnstone)"
+    transfer_mark: "[stage->coffee: contested]"
+    verification: unreviewed_extraction
+    scope: "[secondhand] studies cited, not inspected"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-013"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-015
+    statement: "People have a preferred status that functions as a defence; asked to play the other, they feel undefended."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "08-status.md:L223 § 3 Teaching Status"
+    quote: "In either case the status played is a defence, and it’ll usually work."
+    canon_relation: Author-Explicit
+    evidence_mode: "Theory, flagged 'at this moment' tentative"
+    transfer_mark: "[stage->coffee: clean]"
+    verification: unreviewed_extraction
+    scope: "Johnstone prefaces it 'My belief (at this moment)'; not presented as established"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-016"]
+    consumers: ["C1-profile-interview", "C2-whole-room-shortlist"]
+
+  - claim_id: CLM-JOHNSTONE-016
+    statement: "A status specialist has a stable habitual status and feels 'wrong' when playing the other; learners must accept that wrongness as the correct sensation."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "08-status.md:L551 § 5 Status Specialists"
+    quote: "This feeling of wrongness is the one they have to learn as being correct."
+    canon_relation: Author-Explicit
+    evidence_mode: "Teaching observation"
+    transfer_mark: "[stage->coffee: contested]"
+    verification: unreviewed_extraction
+    scope: "coaching of actors; the diagnostic (habitual specialist) transfers, the training does not (Tertius is not a coach — charter §2)"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-015"]
+    consumers: ["C2-whole-room-shortlist"]
+
+  - claim_id: CLM-JOHNSTONE-017
+    statement: "High status maintained by non-defence: a person who answers an accusation calmly ('Yes. I always open your letters') deflects it, but beginners leak low-status movements."
+    knowledge_kind: method
+    source: impro-johnstone
+    locator: "08-status.md:L433 § 3 Teaching Status"
+    quote: "They pretend to be high status, but you can see that they’re actually crumbling."
+    canon_relation: Author-Explicit
+    evidence_mode: "Teaching observation"
+    transfer_mark: "[stage->coffee: contested]"
+    verification: unreviewed_extraction
+    scope: "staged confrontation exercise; the idea that non-defence defuses attack is plausible for conversation but evidenced only in scenes"
+    standing: proposed
+    confidence: low
+    relations: []
+    consumers: ["C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-JOHNSTONE-018
+    statement: "Status can be played to objects and spaces, and master-servant scenes depend on both parties acting as if all space belongs to the master."
+    knowledge_kind: method
+    source: impro-johnstone
+    locator: "08-status.md:L365 § 3 Teaching Status (play to objects) and § 7 Master-Servant"
+    quote: "Status is played to anything, objects as well as people."
+    canon_relation: Author-Explicit
+    evidence_mode: "Method description"
+    transfer_mark: "[stage->coffee: does-not-transfer]"
+    verification: unreviewed_extraction
+    scope: "stagecraft; Tertius has no spatial channel (Agent-Inferred)"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: []
+
+  - claim_id: CLM-JOHNSTONE-019
+    statement: "Maximum-status-gap exercises (master kills servants) produce absurd comedy and are for training actors, not a model of ordinary peer talk."
+    knowledge_kind: method
+    source: impro-johnstone
+    locator: "08-status.md:L845 § 8 Maximum Status Gaps"
+    quote: "I train actors to use minimum status gaps, because then they have to assess the status of their partners accurately"
+    canon_relation: Author-Explicit
+    evidence_mode: "Method description"
+    transfer_mark: "[stage->coffee: does-not-transfer]"
+    verification: unreviewed_extraction
+    scope: "the contrast (minimum gaps = realistic) transfers as a pointer; the max-gap exercise does not"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-JOHNSTONE-012"]
+    consumers: []
+
+  - claim_id: CLM-JOHNSTONE-020
+    statement: "Comedy and tragedy are explained by status loss; the audience's pleasure depends on lowering someone without sympathy — a theatrical effect, not a conversational recipe."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "08-status.md:L197 § 2 Comedy and Tragedy"
+    quote: "In my view the man who falls on the banana skin is funny only if he loses status, and if we don’t have sympathy with him."
+    canon_relation: Author-Explicit
+    evidence_mode: "Theory against Bergson"
+    transfer_mark: "[stage->coffee: does-not-transfer]"
+    verification: unreviewed_extraction
+    scope: "audience-facing aesthetics; but see relation to CLM-JOHNSTONE-005 (lowering produces laughter)"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-005"]
+    consumers: []
+
+  - claim_id: CLM-JOHNSTONE-021
+    statement: "Insult-game training works only when responsibility for the insult is removed from the speaker; free personal insults are too personal."
+    knowledge_kind: method
+    source: impro-johnstone
+    locator: "08-status.md:L459 § 4 Insults"
+    quote: "It’s no good just asking the students to insult each other. It’s too personal."
+    canon_relation: Author-Explicit
+    evidence_mode: "Method description"
+    transfer_mark: "[stage->coffee: does-not-transfer]"
+    verification: unreviewed_extraction
+    scope: "actor-safety exercise; the safety logic (never expose a person's disability) is a caution, the game is not usable"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: []
+
+  - claim_id: CLM-JOHNSTONE-022
+    statement: "Offer: anything a person does; each offer can be accepted or blocked."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "09-spontaneity.md:L647 § 5 (offer/block/accept)"
+    quote: "I call anything that an actor does an ‘offer’."
+    canon_relation: Author-Explicit
+    evidence_mode: "Definition"
+    transfer_mark: "[stage->coffee: clean]"
+    verification: unreviewed_extraction
+    scope: "defined for actors, but definition is behaviour-general; Tertius use (Agent-Inferred): any profile detail or opener is an offer"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-JOHNSTONE-023"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-023
+    statement: "A block is whatever stops the action developing or wipes out the partner's premise; an antagonistic reply that develops the action is not a block."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "09-spontaneity.md:L649 § 5 (offer/block/accept)"
+    quote: "A block is anything that prevents the action from developing, or that wipes out your partner’s premise."
+    canon_relation: Author-Explicit
+    evidence_mode: "Definition"
+    transfer_mark: "[stage->coffee: clean]"
+    verification: unreviewed_extraction
+    scope: "disagreement is not blocking if it accepts the premise (Johnstone: 'This is not a block, even though the answer is antagonistic')"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-JOHNSTONE-022", "CLM-JOHNSTONE-025"]
+    consumers: ["C1-profile-interview", "C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-JOHNSTONE-024
+    statement: "Effect of blocking: whatever the speaker had in mind is demolished, they feel fed up and the pair end in conflict; Johnstone calls blocking aggressive."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "09-spontaneity.md:L431 § 5"
+    quote: "Whatever the questioner had in mind has now been demolished and he feels fed up."
+    canon_relation: Author-Explicit
+    evidence_mode: "Worked example"
+    transfer_mark: "[stage->coffee: clean]"
+    verification: unreviewed_extraction
+    scope: "dialogue is staged; 'blocking is aggressive' is Johnstone's inference from actors not taking scripted blocks personally"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-JOHNSTONE-023"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-025
+    statement: "People block to avoid what they fear (e.g. something obscene or out of their control), even when the other person wants exactly that; blocking is habitual and unnoticed."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "09-spontaneity.md:L549 § 5"
+    quote: "Some students prefer to yield (these are ‘charming’ people) but most prefer to block"
+    canon_relation: Author-Explicit
+    evidence_mode: "Observation of students"
+    transfer_mark: "[stage->coffee: clean]"
+    verification: unreviewed_extraction
+    scope: "most prefer to block — a student-population claim, not measured"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-023"]
+    consumers: ["C1-profile-interview"]
+
+  - claim_id: CLM-JOHNSTONE-026
+    statement: "Status link: low-status players tend to accept, high-status players tend to block; but a high-status player can still yield."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "09-spontaneity.md:L449 § 5"
+    quote: "There’s no reason why you can’t play high status, and yet yield to other people’s invention."
+    canon_relation: Author-Explicit
+    evidence_mode: "Heuristic"
+    transfer_mark: "[stage->coffee: clean]"
+    verification: unreviewed_extraction
+    scope: "pairs 'status' with 'offer-handling'; high-status block motive is Johnstone's inference (fear of humiliation)"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-023"]
+    consumers: ["C2-whole-room-shortlist", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-027
+    statement: "Mutual offering and accepting generates content without anyone planning it."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "09-spontaneity.md:L719 § 5"
+    quote: "Scenes spontaneously generate themselves if both actors offer and accept alternately."
+    canon_relation: Author-Explicit
+    evidence_mode: "Worked examples"
+    transfer_mark: "[stage->coffee: clean]"
+    verification: unreviewed_extraction
+    scope: "improvised scene context; in conversation the claim is that accepted premises become shared material"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-JOHNSTONE-022"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-028
+    statement: "Assume an offer was made rather than inventing one; accept offers that were not intended."
+    knowledge_kind: method
+    source: impro-johnstone
+    locator: "09-spontaneity.md:L749 § 5"
+    quote: "I tell my actors never to think up an offer, but instead to assume that one has already been made."
+    canon_relation: Author-Explicit
+    evidence_mode: "Method instruction"
+    transfer_mark: "[stage->coffee: clean]"
+    verification: unreviewed_extraction
+    scope: "Tertius use (Agent-Inferred): treat every profile detail a participant gives as an offer to build on"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-JOHNSTONE-022"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-029
+    statement: "Over-accepting: make what you are given as interesting as possible; accept everything delightedly."
+    knowledge_kind: method
+    source: impro-johnstone
+    locator: "09-spontaneity.md:L769 § 6 ('Presents')"
+    quote: "You want to ‘overaccept’ the offer. Everything you are given delights you."
+    canon_relation: Author-Explicit
+    evidence_mode: "Game description"
+    transfer_mark: "[stage->coffee: contested]"
+    verification: unreviewed_extraction
+    scope: "the 'Presents' game is a drama exercise; the stance (receive generously) is portable, literal over-acceptance of any claim conflicts with honesty/boundary requirements (Agent-Inferred)"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-028"]
+    consumers: ["C1-profile-interview"]
+
+  - claim_id: CLM-JOHNSTONE-030
+    statement: "Patterns of blocking and yielding shape what happens to people over a lifetime; dull lives are often chosen through blocking."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "09-spontaneity.md:L755 § 5"
+    quote: "In reality everyone chooses more or less what kind of events will happen to them by their conscious patterns of blocking and yielding."
+    canon_relation: Author-Explicit
+    evidence_mode: "Assertion"
+    transfer_mark: "[stage->coffee: contested]"
+    verification: unreviewed_extraction
+    scope: "sweeping life-level claim, anecdotal support (one student); not for use in profile or intro text"
+    standing: proposed
+    confidence: low
+    relations: []
+    consumers: []
+
+  - claim_id: CLM-JOHNSTONE-031
+    statement: "Yes-sayers are rewarded with adventure, no-sayers with safety; most people are naysayers but can be trained."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "09-spontaneity.md:L417 § 5 (yes-sayers/no-sayers)"
+    quote: "Those who say ‘Yes’ are rewarded by the adventures they have, and those who say ‘No’ are rewarded by the safety they attain."
+    canon_relation: Author-Explicit
+    evidence_mode: "Assertion supported by cited questionnaire paper (Couch and Kenison)"
+    transfer_mark: "[stage->coffee: contested]"
+    verification: unreviewed_extraction
+    scope: "[secondhand]; Johnstone frames both as rewards — he does not say blocking is always wrong (safety is a reward). Participant opt-outs and boundaries are legitimate 'No' (Agent-Inferred)"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-023"]
+    consumers: ["C6-feedback-and-overload-adaptation"]
+
+  - claim_id: CLM-JOHNSTONE-032
+    statement: "Audiences (and by extension conversational partners) can reward a block with an instant laugh while the exchange degrades; the cheap response conditions the speaker."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "09-spontaneity.md:L1053 (end-notes, after § 7)"
+    quote: "A problem for the improviser is that the audience are likely to reward blocking at the moment it first appears."
+    canon_relation: Author-Explicit
+    evidence_mode: "Observation"
+    transfer_mark: "[stage->coffee: contested]"
+    verification: unreviewed_extraction
+    scope: "audience-specific; the conversational parallel (witty put-downs get approval) is Agent-Inferred"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-024"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-033
+    statement: "Trying to be original produces common, slow, self-conscious answers; the obvious first answer reads as original and as more oneself."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "09-spontaneity.md:L233 § 3"
+    quote: "The improviser has to realise that the more obvious he is, the more original he appears."
+    canon_relation: Author-Explicit
+    evidence_mode: "Assertion with examples (\"fried mermaid\" vs \"fish\")"
+    transfer_mark: "[stage->coffee: clean]"
+    verification: unreviewed_extraction
+    scope: "improvisation; in conversation: invite the first thing that comes to mind, do not ask for 'interesting' answers (Agent-Inferred)"
+    standing: proposed
+    confidence: high
+    relations: ["CLM-JOHNSTONE-034"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-034
+    statement: "People trying to be original converge on the same boring answers; asking for an original idea throws people into chaos."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "09-spontaneity.md:L233 § 3"
+    quote: "People trying to be original always arrive at the same boring old answers."
+    canon_relation: Author-Explicit
+    evidence_mode: "Anecdote (London audiences asked for scene locations)"
+    transfer_mark: "[stage->coffee: clean]"
+    verification: unreviewed_extraction
+    scope: "supports using concrete, answerable prompts in place of 'tell me something interesting' (Agent-Inferred)"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-033"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-035
+    statement: "Fear of being judged suppresses imagination; imagining is effortless unless one fears it is 'wrong'."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "09-spontaneity.md:L45 § 2"
+    quote: "Imagination is as effortless as perception, unless we think it might be ‘wrong’, which is what our education encourages us to believe."
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument by analogy"
+    transfer_mark: "[stage->coffee: contested]"
+    verification: unreviewed_extraction
+    scope: "psychological theory from one author; supports low-judgment interviewing (Agent-Inferred) but is not an empirical finding"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-036"]
+    consumers: ["C1-profile-interview"]
+
+  - claim_id: CLM-JOHNSTONE-036
+    statement: "Johnstone: his schooling taught him to reject first ideas as psychotic, obscene or unoriginal; he argues the best ideas often are."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "09-spontaneity.md:L169 § 3"
+    quote: "I learned that my imagination wasn’t ‘good’ enough."
+    canon_relation: Author-Explicit
+    evidence_mode: "Autobiography"
+    transfer_mark: "[stage->coffee: contested]"
+    verification: unreviewed_extraction
+    scope: "personal narrative; 'psychotic, obscene' content is the author's artistic context, not a profile-drafting norm"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-035"]
+    consumers: ["C1-profile-interview"]
+
+  - claim_id: CLM-JOHNSTONE-037
+    statement: "Instant, committed answers earn more respect than hedging; the 'expert interview' game rewards giving any answer."
+    knowledge_kind: method
+    source: impro-johnstone
+    locator: "10-narrative-skills.md:L661 § 3 (expert interview game)"
+    quote: "they have a great respect for a performer who doesn’t try any evasions."
+    canon_relation: Author-Explicit
+    evidence_mode: "Game description"
+    transfer_mark: "[stage->coffee: contested]"
+    verification: unreviewed_extraction
+    scope: "performance game; 'give any answer' conflicts with no-fabrication for an AI that must not invent (Agent-Inferred)"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C1-profile-interview"]
+
+  - claim_id: CLM-JOHNSTONE-038
+    statement: "People freeze at 'make up a story' but not at 'describe a routine and then interrupt it'; any interruption creates narrative."
+    knowledge_kind: method
+    source: impro-johnstone
+    locator: "10-narrative-skills.md:L937 § 4"
+    quote: "If I say ‘Make up a story’, then most people are paralysed."
+    canon_relation: Author-Explicit
+    evidence_mode: "Teaching observation"
+    transfer_mark: "[stage->coffee: clean]"
+    verification: unreviewed_extraction
+    scope: "Tertius use (Agent-Inferred): ask for a routine and the moment it broke, not 'tell me a story'"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-039"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-039
+    statement: "Reincorporation: bringing back earlier shelved material gives shape and pleasure."
+    knowledge_kind: method
+    source: impro-johnstone
+    locator: "10-narrative-skills.md:L249 § 2"
+    quote: "Very often an audience will applaud when earlier material is brought back into the story."
+    canon_relation: Author-Explicit
+    evidence_mode: "Observation"
+    transfer_mark: "[stage->coffee: clean]"
+    verification: unreviewed_extraction
+    scope: "Tertius use (Agent-Inferred): callbacks to what the participant said earlier signal listening"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-038"]
+    consumers: ["C1-profile-interview", "C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-040
+    statement: "Story rules: interrupt a routine; keep action in the room (present, between the people); do not cancel the story."
+    knowledge_kind: method
+    source: impro-johnstone
+    locator: "10-narrative-skills.md:L965 § 4"
+    quote: "The rules are: (1) interrupt a routine;"
+    canon_relation: Author-Explicit
+    evidence_mode: "Rule statement"
+    transfer_mark: "[stage->coffee: contested]"
+    verification: unreviewed_extraction
+    scope: "rules are for stage scenes; 'cancelling' a story is a block-equivalent; conversational translation is Agent-Inferred"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-038"]
+    consumers: ["C5-consigliere-introduction"]
+
+  - claim_id: CLM-JOHNSTONE-041
+    statement: "Johnstone's non-interference teaching stance: the teacher is not superior to the child, should not demonstrate, should not impose values."
+    knowledge_kind: method
+    source: impro-johnstone
+    locator: "07-notes-on-myself.md:L113 (Stirling passage)"
+    quote: "and should never demonstrate, and should not impose values"
+    canon_relation: Author-Explicit
+    evidence_mode: "Autobiography"
+    transfer_mark: "[stage->coffee: contested]"
+    verification: unreviewed_extraction
+    scope: "teacher/student stance (verbatim anchor kept short because source italicises 'not'); relevant to over-control warnings; Tertius use Agent-Inferred"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: ["C1-profile-interview"]
+
+  - claim_id: CLM-JOHNSTONE-042
+    statement: "Johnstone's director stance: let the performer make his own discoveries so that he thinks he did all the work himself."
+    knowledge_kind: method
+    source: impro-johnstone
+    locator: "07-notes-on-myself.md"
+    quote: "a director should allow the actor to make his own discoveries, that the actor should think he’d done all the work himself"
+    canon_relation: Author-Explicit
+    evidence_mode: "Autobiography"
+    transfer_mark: "[stage->coffee: contested]"
+    verification: unreviewed_extraction
+    scope: "Tertius use (Agent-Inferred): profile drafted in participant's voice and left to them to approve; the claim itself concerns directors"
+    standing: proposed
+    confidence: medium
+    relations: ["CLM-JOHNSTONE-041"]
+    consumers: ["C1-profile-interview"]
+
+  - claim_id: CLM-JOHNSTONE-043
+    statement: "Reassurance and approval are listed as 'non-therapeutic' techniques in a book on psychiatric nursing that Johnstone compares to teacher-pupil interactions."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "09-spontaneity.md:L987 (end-note 2, after § 7)"
+    quote: "Obviously the book has psychiatric nurses in mind, but it’s interesting to compare it to teacher-pupil interactions."
+    canon_relation: Author-Explicit
+    evidence_mode: "Secondhand table with Johnstone's comparison"
+    transfer_mark: "[stage->coffee: contested]"
+    verification: unreviewed_extraction
+    scope: "[secondhand] table is from another book; carries no clinical endorsement and does not authorise therapeutic roles for Tertius (charter §2); Stage-4 only"
+    standing: proposed
+    confidence: low
+    relations: []
+    consumers: []
+
+  - claim_id: CLM-JOHNSTONE-044
+    statement: "Personal space is claimed and contracts with crowding; people choose positions relative to others."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "08-status.md:L593 § 6 Space"
+    quote: "The space people demand around them contracts as more people are added."
+    canon_relation: Author-Explicit
+    evidence_mode: "Anecdote (beach)"
+    transfer_mark: "[stage->coffee: does-not-transfer]"
+    verification: unreviewed_extraction
+    scope: "physical-space claims; Tertius does not control seating (cafe selection is code-owned)"
+    standing: proposed
+    confidence: medium
+    relations: []
+    consumers: []
+
+  - claim_id: CLM-JOHNSTONE-045
+    statement: "Mask work is aimed at inducing trance states and belongs to performance practice."
+    knowledge_kind: domain
+    source: impro-johnstone
+    locator: "11-masks-and-trance.md:L71 § Masks and Trance"
+    quote: "to my mind Mask acting is no stranger than any other kind"
+    canon_relation: Author-Explicit
+    evidence_mode: "Argument"
+    transfer_mark: "[stage->coffee: does-not-transfer]"
+    verification: unreviewed_extraction
+    scope: "masks/trance are out of scope for conversation; recorded as boundary only"
+    standing: proposed
+    confidence: high
+    relations: []
+    consumers: []

@@ -2,20 +2,22 @@
 
 **Mindprinting version:** 2  
 **Shared law:** `~/dev/fidelic/agents/_MINDPRINTING.md` (on **method**, the manual wins; on **Tertius's local tuning**, this file wins).  
-**Status:** Stage 0 drafted (pending Gate G0 ratification).
+**Status:** Stage 3 active — Distillation Dimensions **LOCKED** (2026-11-29, after 3-source pilot Gate G2 acceptance).
 
 ---
 
-## 1. Distillation Dimensions (Proposed — lock after first 2–3 distillations)
+## 1. Distillation Dimensions (LOCKED)
+
+Locked after the 3-source pilot (`system-spec/01-system-spec` + `matching-and-serendipity/01-who-gets-what-roth` + `gathering-and-ritual/01-the-art-of-gathering-parker`, all Gate G2 accepted).
 
 Invariant slots (fixed across the lineage):
 - `summary.md` — working model (~1,500–2,000 words) the agent reasons *from*, not a book report.
 - `do-and-dont.md` — concrete operational rules and explicit anti-patterns.
 - `canon-ambiguities.md` — internal tensions, scope limits, and mandatory closing section **"Cross-source tensions to carry to Stage 4"**.
 
-Proposed tuned trio (locked after piloting `system-spec/01-system-spec` + `matching-and-serendipity/01-who-gets-what-roth` + `gathering-and-ritual/01-the-art-of-gathering-parker`):
+Locked tuned trio (thin-slot convention: when a source is genuinely thin on a dimension—e.g. Roth or Johnson on `voice-and-craft.md`—declare the slot thin explicitly rather than pad):
 
-| Slot | Proposed file | Holds |
+| Slot | Locked file | Holds |
 |---|---|---|
 | voice/craft | `voice-and-craft.md` | How Tertius speaks, asks, frames, and introduces — conversational depth, dinner-party register, dialogic prompts, generous authority, and anti-cliché discipline. |
 | frameworks | `frameworks-and-mechanics.md` | Load-bearing models and mechanisms — matching markets (thickness, congestion, safety), adjacent possible, serendipity hooks, interaction ritual energy, status transactions, offers vs. blocks, tacit schemas. |
@@ -43,6 +45,7 @@ Inherited from VERA's discipline ("draw from the registry before coining; orthog
 | `[market->small-room]` | `clean` · `contested` · `does-not-transfer` | Whether large-scale matching-market or institutional-lab mechanisms (Roth, Gertner) survive transfer into a ~100-person voluntary internal coffee-chat room. |
 | `[clinical->salon]` | `clean` · `contested` · `does-not-transfer` | Mandatory on Ecker (*Unlocking the Emotional Brain*): separates transferable insights about implicit emotional coherence and non-defensive curiosity (`clean`) from therapeutic/clinical reconsolidation techniques (`does-not-transfer`, strictly forbidden for Tertius). |
 | `[stage->coffee]` | `clean` · `contested` · `does-not-transfer` | For Johnstone (*Impro*): separates conversational status/offer mechanics (`clean`) from theatrical performance exercises (`does-not-transfer`). |
+| `[event->chat]` | `clean` · `contested` · `does-not-transfer` | For multi-person gathering craft (e.g. Parker, *The Art of Gathering*): separates hosting/framing mechanics that transfer to 1:1 or trio coffee chats (`clean`) from large-group event facilitation (`does-not-transfer`). |
 
 ---
 

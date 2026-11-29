@@ -1,0 +1,852 @@
+# Atomic claim records — matching-and-serendipity/02-where-good-ideas-come-from-johnson
+# Source: Steven Johnson, Where Good Ideas Come From (2010). Locators = chapter file in source/clean/chapters/ + line number (chNN = file prefix NN-*.md).
+# Quotes verified verbatim against the cited line (script-checked). verification: unreviewed_extraction; standing: proposed.
+# canon_relation vocabulary: Author-Explicit | Author-Contested. Tertius implications are NOT claims here; they appear as Agent-Inferred in prose outputs.
+# transfer_mark uses PROCESS §3 marks; [market->small-room] is applied by analogy (Johnson is not Roth/Gertner) and is only a use-guard.
+version: "0.1"
+track: matching-and-serendipity
+source_slug: 02-where-good-ideas-come-from-johnson
+source_year: 2010
+chapter_files:
+  ch09: 09-the-superlinear-city.md
+  ch10: 10-i-the-adjacent-possible.md
+  ch11: 11-ii-liquid-networks.md
+  ch12: 12-iii-the-slow-hunch.md
+  ch13: 13-iv-serendipity.md
+  ch14: 14-v-error.md
+  ch15: 15-vi-exaptation.md
+  ch16: 16-vii-platforms.md
+  ch17: 17-conclusion.md
+claims:
+  - claim_id: CLM-JOHNSON-001
+    statement: "The adjacent possible is the set of first-order combinations reachable from the present state; it limits as well as enables change: at any moment only certain changes can happen."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch10:L27 (10-i-the-adjacent-possible.md)"
+    quote: "The adjacent possible is a kind of shadow future, hovering on the edges of the present state of things"
+    canon_relation: Author-Explicit
+    evidence_mode: mechanism
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Johnson's gloss of Kauffman; biological and cultural change"
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-JOHNSON-002], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-002
+    statement: "The adjacent possible expands as it is explored: each new combination opens new doors (the house-with-expanding-rooms image)."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch10:L29 (10-i-the-adjacent-possible.md)"
+    quote: "its boundaries grow as you explore those boundaries"
+    canon_relation: Author-Explicit
+    evidence_mode: mechanism
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Metaphor-level mechanism"
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-JOHNSON-001], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-003
+    statement: "Ideas are recombinations of available parts (bricolage), not creations from nothing; the available parts constrain what ideas are possible."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch10:L19 (10-i-the-adjacent-possible.md)"
+    quote: "ideas are works of bricolage; they’re built out of that detritus"
+    canon_relation: Author-Explicit
+    evidence_mode: traceable author statement
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Johnson's general thesis"
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-JOHNSON-038], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-004
+    statement: "Independent simultaneous discovery (\"multiples\") is explained by availability of parts, not zeitgeist. Johnson relays Ogburn and Thomas's count of 148 independent innovations."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch10:L41 (10-i-the-adjacent-possible.md)"
+    quote: "Good ideas are not conjured out of thin air; they are built out of a collection of existing parts"
+    canon_relation: Author-Explicit
+    evidence_mode: field study (secondhand)
+    transfer_mark: "[secondhand]"
+    verification: unreviewed_extraction
+    scope: "Historical science and invention; Ogburn and Thomas survey not inspected"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-003], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-005
+    statement: "Ideas that skip ahead of the adjacent possible tend to be short-term failures ('ahead of their time')."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch10:L45 (10-i-the-adjacent-possible.md)"
+    quote: "those ideas almost always end up being short-term failures, precisely because they have skipped ahead"
+    canon_relation: Author-Explicit
+    evidence_mode: case (anecdote)
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Illustrated by Babbage's Analytical Engine and 1995 YouTube; anecdotal"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-001], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-006
+    statement: "Innovative environments help inhabitants explore the adjacent possible by exposing a wide and diverse sample of parts and encouraging novel recombination; environments that punish experimentation, hide options, or make the status quo too satisfying produce fewer innovations."
+    knowledge_kind: heuristic
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch10:L63 (10-i-the-adjacent-possible.md)"
+    quote: "innovative environments are better at helping their inhabitants explore the adjacent possible, because they expose a wide and diverse sample of spare parts"
+    canon_relation: Author-Explicit
+    evidence_mode: traceable author statement
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Johnson's answer to his framing question; 'on average' qualifier is his"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-001, CLM-JOHNSON-007], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-007
+    statement: "Practical upshot of chapter I: the trick to good ideas is getting more (diverse) parts on the table rather than thinking big thoughts in isolation."
+    knowledge_kind: heuristic
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch10:L67 (10-i-the-adjacent-possible.md)"
+    quote: "The trick is to get more parts on the table."
+    canon_relation: Author-Explicit
+    evidence_mode: traceable author statement
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Johnson's closing prescription for chapter I"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-006], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-008
+    statement: "Liquid network: the innovation engine has two properties: capacity to connect with many other elements, and a randomizing environment that encourages collisions."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch11:L37 (11-ii-liquid-networks.md)"
+    quote: "First, a capacity to make new connections with as many other elements as possible."
+    canon_relation: Author-Explicit
+    evidence_mode: mechanism
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Derived from carbon/water analogy; analogy-level, not a tested social law"
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-JOHNSON-009], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-009
+    statement: "Innovative systems sit between order and anarchy: gas (too chaotic, new configurations torn apart), solid (stable but cannot change), liquid (new configurations form and survive)."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch11:L39 (11-ii-liquid-networks.md)"
+    quote: "But a liquid network creates a more promising environment for the system to explore the adjacent possible."
+    canon_relation: Author-Explicit
+    evidence_mode: mechanism
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Langton 'edge of chaos' relayed by Johnson; analogy"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-008], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-010
+    statement: "Johnson's own caveat: the density-innovation link in early cities is a correlation; causation cannot be documented from the chart, though he finds the circumstantial evidence strong."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch11:L45 (11-ii-liquid-networks.md)"
+    quote: "The chart alone cannot tell us"
+    canon_relation: Author-Explicit
+    evidence_mode: traceable author statement
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "First cities; limitation stated by the author"
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-JOHNSON-046, CLM-JOHNSON-047], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-011
+    statement: "Networks do not make the crowd smart; they make individuals smarter. Johnson explicitly rejects the 'hive mind' or global-brain reading."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch11:L57 (11-ii-liquid-networks.md)"
+    quote: "It’s not that the network itself is smart; it’s that the individuals get smarter because they’re connected to the network."
+    canon_relation: Author-Explicit
+    evidence_mode: traceable author statement
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Johnson's framing of networked innovation"
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-JOHNSON-015], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-012
+    statement: "Dunbar's in vivo study of four molecular biology labs found that most important ideas emerged in lab meetings, not at the bench; group exchange recontextualized problems, challenged assumptions and surfaced analogies across specialties."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch11:L67 (11-ii-liquid-networks.md)"
+    quote: "most important ideas emerged during regular lab meetings"
+    canon_relation: Author-Explicit
+    evidence_mode: field study (secondhand)
+    transfer_mark: "[secondhand]"
+    verification: unreviewed_extraction
+    scope: "Four molecular biology labs, early 1990s; Johnson's summary of Dunbar"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-035, CLM-JOHNSON-040], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C5-consigliere-introduction]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-013
+    statement: "Physical environments matter: private offices freeze liquid networks; fully nonterritorial offices failed by trading too much order for too much chaos; the best spaces balance the two (MIT Building 20)."
+    knowledge_kind: heuristic
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch11:L73 (11-ii-liquid-networks.md)"
+    quote: "it traded excessive order for excessive chaos"
+    canon_relation: Author-Explicit
+    evidence_mode: case (anecdote)
+    transfer_mark: "[vintage]"
+    verification: unreviewed_extraction
+    scope: "Workplace design case studies, 2000s; Johnson's judgment"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [], conflicts_with: [], supersedes: []}
+    consumers: [C5-consigliere-introduction]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-014
+    statement: "A slow hunch is a vague, hard-to-describe sense of an unproposed solution that lingers in the mind, sometimes for decades, assembling connections; most important innovations unfold this way rather than as snap judgments."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch12:L41 (12-iii-the-slow-hunch.md)"
+    quote: "They start with a vague, hard-to-describe sense that there’s an interesting solution to a problem that hasn’t yet been proposed"
+    canon_relation: Author-Explicit
+    evidence_mode: case (anecdote)
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Illustrated by Priestley, Darwin, Berners-Lee; narrative evidence"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-018, CLM-JOHNSON-019], conflicts_with: [], supersedes: []}
+    consumers: [C1-profile-interview, C2-whole-room-shortlist, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-015
+    statement: "Liquid networks help complete ideas: most great ideas begin partial, and the missing piece is often another person's hunch; networks act like a dating service for hunches."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch12:L33 (12-iii-the-slow-hunch.md)"
+    quote: "Liquid networks create an environment where those partial ideas can connect; they provide a kind of dating service for promising hunches."
+    canon_relation: Author-Explicit
+    evidence_mode: traceable author statement
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Johnson's mechanism claim; supported by the Phoenix/Minnesota case"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-016, CLM-JOHNSON-022, CLM-JOHNSON-011], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-016
+    statement: "Hunches that do not connect stay hunches; the failure of the Phoenix memo is attributed to environment (closed circulation), not to the idea."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch12:L35 (12-iii-the-slow-hunch.md)"
+    quote: "Hunches that don’t connect are doomed to stay hunches."
+    canon_relation: Author-Explicit
+    evidence_mode: case (anecdote)
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "FBI pre-9/11 case; counterfactual"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-015, CLM-JOHNSON-022], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-017
+    statement: "Johnson preserves uncertainty on the 9/11 counterfactual: connecting the hunches might have mattered but this cannot be known."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch12:L31 (12-iii-the-slow-hunch.md)"
+    quote: "We cannot know for certain whether that information alone would have led the authorities to Mohamed Atta in time"
+    canon_relation: Author-Explicit
+    evidence_mode: traceable author statement
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Scope limit stated by author; do not cite the case as proof"
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-JOHNSON-022], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-018
+    statement: "Slow hunches are the rule in the history of ideas; hindsight blurs them into eureka stories (Darwin/Gruber reconstruction)."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch12:L43 (12-iii-the-slow-hunch.md)"
+    quote: "the slow hunch is the rule, not the exception"
+    canon_relation: Author-Explicit
+    evidence_mode: field study (secondhand)
+    transfer_mark: "[secondhand]"
+    verification: unreviewed_extraction
+    scope: "Relies on Gruber's reading of Darwin's notebooks; author generalizes from cases"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-014], conflicts_with: [], supersedes: []}
+    consumers: [C1-profile-interview, C2-whole-room-shortlist]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-019
+    statement: "Cultivating hunches requires capturing them; the commonplace-book tradition says write everything down."
+    knowledge_kind: heuristic
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch12:L67 (12-iii-the-slow-hunch.md)"
+    quote: "So part of the secret of hunch cultivation is simple: write everything down."
+    canon_relation: Author-Explicit
+    evidence_mode: case (anecdote)
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Individual practice; Darwin and commonplace books"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-020], conflicts_with: [], supersedes: []}
+    consumers: [C1-profile-interview, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-020
+    statement: "Capture hunches without over-categorizing them: categories can wall ideas off from each other."
+    knowledge_kind: heuristic
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch12:L87 (12-iii-the-slow-hunch.md)"
+    quote: "You need a system for capturing hunches, but not necessarily categorizing them, because categories can build barriers between disparate ideas"
+    canon_relation: Author-Explicit
+    evidence_mode: expert judgment
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Individual and organizational notebooks; Johnson's judgment"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-019], conflicts_with: [], supersedes: []}
+    consumers: [C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-021
+    statement: "Hunch-sustaining work environments carve out protected time and also let hunches travel to other minds; Berners-Lee at CERN is the exemplar, the FBI the antimatter."
+    knowledge_kind: heuristic
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch12:L101 (12-iii-the-slow-hunch.md)"
+    quote: "He needed a work environment that carved out a space for slow hunches, cordoned off from all the immediate dictates of the day’s agenda."
+    canon_relation: Author-Explicit
+    evidence_mode: case (anecdote)
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Organizational environments; case-based"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-023], conflicts_with: [], supersedes: []}
+    consumers: [C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-022
+    statement: "Johnson describes the pre-9/11 FBI as a hunch-killing system: labeling a report 'speculative' stopped its advance and stovepipe architecture kept hunches from circulating."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch12:L107 (12-iii-the-slow-hunch.md)"
+    quote: "In a real sense, the FBI in the months leading up to 9/11 was a hunch-killing system"
+    canon_relation: Author-Explicit
+    evidence_mode: case (anecdote)
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Johnson's characterization of one organization; hindsight account"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-016, CLM-JOHNSON-017], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-023
+    statement: "Google-style 20-percent time is presented as a hunch-sustaining practice; Johnson relays Marissa Mayer's claim that over 50 percent of Google's new products derive from it."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch12:L111 (12-iii-the-slow-hunch.md)"
+    quote: "claims that over 50 percent of Google’s new products derive from Innovation Time Off hunches"
+    canon_relation: Author-Explicit
+    evidence_mode: field study (secondhand)
+    transfer_mark: "[secondhand] [vintage]"
+    verification: unreviewed_extraction
+    scope: "Google circa 2010; company-reported figure"
+    standing: proposed
+    confidence: low
+    relations: {related_to: [CLM-JOHNSON-021], conflicts_with: [], supersedes: []}
+    consumers: [C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-024
+    statement: "Serendipity is not mere chance: a happy accident is happy because the discovery is meaningful to you (it completes a hunch or opens an overlooked door)."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch13:L49 (13-iv-serendipity.md)"
+    quote: "what makes them happy is the fact that the discovery you’ve made is meaningful to you"
+    canon_relation: Author-Explicit
+    evidence_mode: traceable author statement
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Johnson's definition; answers brief question 4"
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-JOHNSON-025, CLM-JOHNSON-027], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-025
+    statement: "Serendipity needs both unlikely collisions and an anchor (prior preparation) for the discovery."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch13:L49 (13-iv-serendipity.md)"
+    quote: "Serendipity needs unlikely collisions and discoveries, but it also needs something to anchor those discoveries."
+    canon_relation: Author-Explicit
+    evidence_mode: case (anecdote)
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Kekulé's serpent case; mechanism claim"
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-JOHNSON-024], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-026
+    statement: "Serendipitous discoveries often involve exchanges across traditional disciplines."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch13:L49 (13-iv-serendipity.md)"
+    quote: "Serendipitous discoveries often involve exchanges across traditional disciplines."
+    canon_relation: Author-Explicit
+    evidence_mode: traceable author statement
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Johnson's statement; illustrated by Kekulé"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-024], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-027
+    statement: "Serendipity cannot be directly targeted: you set out for elsewhere and lose your bearings (Barth, quoted)."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch13:L47 (13-iv-serendipity.md)"
+    quote: "You don’t reach Serendip by plotting a course for it."
+    canon_relation: Author-Explicit
+    evidence_mode: traceable author statement
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Quoted novelist; informal"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-024], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-028
+    statement: "Compressing intake (reading a large, varied stack in a short period) gives ideas more chances to network because recent material is easier to recall."
+    knowledge_kind: heuristic
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch13:L61 (13-iv-serendipity.md)"
+    quote: "it’s easier to remember something that you read yesterday than it is to remember something you read six months ago"
+    canon_relation: Author-Explicit
+    evidence_mode: case (anecdote)
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Individual practice; Gates/Ozzie anecdote"
+    standing: proposed
+    confidence: low
+    relations: {related_to: [], conflicts_with: [], supersedes: []}
+    consumers: [C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-029
+    statement: "Contested within the source: critics (McKeen, Darlin, Sunstein) say the Web reduces serendipity through filters and group-think; Johnson argues the Web has pushed culture toward more serendipitous encounters while conceding that filters reduce serendipity."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch13:L91 (13-iv-serendipity.md)"
+    quote: "I happen to believe that the Web, as a medium, has pushed the culture toward more serendipitious encounters."
+    canon_relation: Author-Contested
+    evidence_mode: case (anecdote)
+    transfer_mark: "[vintage]"
+    verification: unreviewed_extraction
+    scope: "Web circa 2010; Johnson states it as his belief"
+    standing: proposed
+    confidence: low
+    relations: {related_to: [CLM-JOHNSON-030], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-030
+    statement: "Johnson concedes filters reduce serendipity (unless the user seeks surprise), and says filters are a later addition to the Web architecture."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch13:L89 (13-iv-serendipity.md)"
+    quote: "Filters reduce serendipity"
+    canon_relation: Author-Explicit
+    evidence_mode: traceable author statement
+    transfer_mark: "[vintage]"
+    verification: unreviewed_extraction
+    scope: "Web circa 2010"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-029], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-031
+    statement: "Walls around ideas (patents, secrecy, closed R&D) protect ideas from copycats but also from other ideas that might improve them."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch13:L101 (13-iv-serendipity.md)"
+    quote: "Protecting ideas from copycats and competitors also protects them from other ideas that might improve them"
+    canon_relation: Author-Explicit
+    evidence_mode: traceable author statement
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Corporate R&D; author's argument"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-050], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-032
+    statement: "One-off brainstorm sessions are finite in time and space; the odds of bringing the right two people with complementary fragments together at the right time are poor; persistent networks work better."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch13:L105 (13-iv-serendipity.md)"
+    quote: "the odds against getting the right people from Arizona and Minnesota together at the right time would have been astronomical"
+    canon_relation: Author-Explicit
+    evidence_mode: case (anecdote)
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Counterfactual FBI illustration; Johnson cites unnamed studies that brainstorming is less effective than practitioners think [secondhand]"
+    standing: proposed
+    confidence: low
+    relations: {related_to: [CLM-JOHNSON-015, CLM-JOHNSON-022], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-033
+    statement: "Error often creates a path out of comfortable assumptions: being right keeps you in place; being wrong forces exploration. But error alone is rarely enough: it generates value when it connects to a slow hunch."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch14:L33 (14-v-error.md)"
+    quote: "Being right keeps you in place. Being wrong forces you to explore."
+    canon_relation: Author-Explicit
+    evidence_mode: case (anecdote)
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Inventors and scientists (de Forest, Greatbatch); anecdotal"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-034], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-034
+    statement: "Error alone is rarely enough; generative mistakes were generative because they connected to slow hunches."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch14:L27 (14-v-error.md)"
+    quote: "Yet error on its own is rarely enough."
+    canon_relation: Author-Explicit
+    evidence_mode: case (anecdote)
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Greatbatch pacemaker and others"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-033], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-035
+    statement: "In Dunbar's labs more than half the data deviated from predictions and scientists tended to dismiss surprises as flaws; outsiders working on other problems were less likely to dismiss apparent error as noise."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch14:L39 (14-v-error.md)"
+    quote: "outsiders working on different problems were much less likely to dismiss the apparent error as useless noise"
+    canon_relation: Author-Explicit
+    evidence_mode: field study (secondhand)
+    transfer_mark: "[secondhand]"
+    verification: unreviewed_extraction
+    scope: "Molecular biology labs; Johnson's summary of Dunbar"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-012], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C5-consigliere-introduction]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-036
+    statement: "Nemeth's experiments (relayed): exposure to inaccurate dissent made participants' free associations more original; Johnson concludes innovative environments contain some noise and error."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch14:L55 (14-v-error.md)"
+    quote: "good ideas are more likely to emerge in environments that contain a certain amount of noise and error"
+    canon_relation: Author-Explicit
+    evidence_mode: field study (secondhand)
+    transfer_mark: "[secondhand]"
+    verification: unreviewed_extraction
+    scope: "Small-group lab and jury/boardroom settings as described by Johnson; Nemeth's studies not inspected"
+    standing: proposed
+    confidence: low
+    relations: {related_to: [CLM-JOHNSON-037], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C5-consigliere-introduction]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-037
+    statement: "Johnson qualifies the pro-error argument: mistakes are not the goal, too much error is deadly, and innovative environments suffer when quality control overwhelms them."
+    knowledge_kind: heuristic
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch14:L75 (14-v-error.md)"
+    quote: "Innovative environments thrive on useful mistakes, and suffer when the demands of quality control overwhelm them."
+    canon_relation: Author-Explicit
+    evidence_mode: traceable author statement
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Johnson's balance claim; 'It’s not that mistakes are the goal'"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-036], conflicts_with: [], supersedes: []}
+    consumers: [C3-match-decide-and-timing, C6-feedback-and-overload-adaptation]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-038
+    statement: "Exaptation: a trait or idea optimized for one use is hijacked for another; many cultural innovations are exaptations (Gutenberg's wine press)."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch15:L17 (15-vi-exaptation.md)"
+    quote: "An organism develops a trait optimized for a specific use, but then the trait gets hijacked for a completely different function."
+    canon_relation: Author-Explicit
+    evidence_mode: mechanism
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Gould and Vrba concept applied by analogy to culture"
+    standing: proposed
+    confidence: high
+    relations: {related_to: [CLM-JOHNSON-039], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-039
+    statement: "Gutenberg's breakthrough came from reaching beyond his own field to borrow an older technology."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch15:L15 (15-vi-exaptation.md)"
+    quote: "his ability to reach out beyond his specific field of expertise and concoct new uses for an older technology"
+    canon_relation: Author-Explicit
+    evidence_mode: case (anecdote)
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Case; sparse documentary record acknowledged by Johnson"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-038], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-040
+    statement: "Collisions across fields, not mere encouragement among like-minded people, produce creativity; shared 'third places' (coffeehouse, salon, Homebrew) bring different expertise into proximity."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch15:L49 (15-vi-exaptation.md)"
+    quote: "the collisions that happen when different fields of expertise converge in some shared physical or intellectual space"
+    canon_relation: Author-Explicit
+    evidence_mode: case (anecdote)
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Historic third places; Johnson's assertion (camaraderie helps engagement but 'encouragement does not necessarily lead to creativity')"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-041, CLM-JOHNSON-042], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C5-consigliere-introduction]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-041
+    statement: "Ruef's study of 766 Stanford GSB graduates (relayed): the most innovative individuals had broad networks reaching outside their organization into diverse fields; Burt's Raytheon study: innovative thinking came from people bridging structural holes."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch15:L59 (15-vi-exaptation.md)"
+    quote: "the most creative individuals in Ruef’s survey consistently had broad social networks that extended outside their organization and involved people from diverse fields of expertise"
+    canon_relation: Author-Explicit
+    evidence_mode: field study (secondhand)
+    transfer_mark: "[secondhand]"
+    verification: unreviewed_extraction
+    scope: "Entrepreneur and corporate samples as summarized; studies not inspected"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-042], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-042
+    statement: "Weak ties matter for innovation both for speed of transmission and because they import ideas from a different 'idea-space', promoting exaptation."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch15:L61 (15-vi-exaptation.md)"
+    quote: "The value of the weak tie lies not just in the speed with which it transmits information across a network; it also promotes the exaptation of those ideas."
+    canon_relation: Author-Explicit
+    evidence_mode: expert judgment
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Johnson's reading of Granovetter, Ruef, Burt, Ogle"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-041], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C3-match-decide-and-timing]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-043
+    statement: "Innovators often run many projects and hobbies in slow rotation; the margins of attention let the current project exapt tools from the others."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch15:L75 (15-vi-exaptation.md)"
+    quote: "That cognitive overlap is what makes this mode so innovative."
+    canon_relation: Author-Explicit
+    evidence_mode: case (anecdote)
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Darwin, Franklin, Snow; biographical cases; 'They have a lot of hobbies.' (L73)"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [], conflicts_with: [], supersedes: []}
+    consumers: [C1-profile-interview, C2-whole-room-shortlist]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-044
+    statement: "Apple's parallel development process is described as 'more like a coffeehouse than an assembly line'; a linear chain of expertise chips the original idea away at each handoff."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch15:L69 (15-vi-exaptation.md)"
+    quote: "Apple’s development cycle looks more like a coffeehouse than an assembly line."
+    canon_relation: Author-Explicit
+    evidence_mode: case (anecdote)
+    transfer_mark: "[vintage]"
+    verification: unreviewed_extraction
+    scope: "One company circa 2010; Johnson's account, not independently verified"
+    standing: proposed
+    confidence: low
+    relations: {related_to: [], conflicts_with: [], supersedes: []}
+    consumers: [C5-consigliere-introduction]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-045
+    statement: "Johnson's summary maxim for exaptation: chance favors the connected mind."
+    knowledge_kind: heuristic
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch15:L77 (15-vi-exaptation.md)"
+    quote: "Chance favors the connected mind."
+    canon_relation: Author-Explicit
+    evidence_mode: traceable author statement
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Closing line of chapter VI"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-046
+    statement: "Cities nurture subcultures because niche interests need critical mass to survive; spillover between subcultures supports exaptation (Fischer, Jacobs)."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch15:L39 (15-vi-exaptation.md)"
+    quote: "Lifestyles or interests that deviate from the mainstream need critical mass to survive"
+    canon_relation: Author-Explicit
+    evidence_mode: field study (secondhand)
+    transfer_mark: "[secondhand] [market->small-room: contested]"
+    verification: unreviewed_extraction
+    scope: "Large urban populations; Fischer's 1975 argument as relayed"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-047], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-047
+    statement: "Superlinear scaling: Johnson relays West's finding that per-capita creativity rises with city size (a 5-million-person metropolis about three times as creative per capita as a town of 100,000)."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch09:L41 (09-the-superlinear-city.md)"
+    quote: "as cities get bigger, they generate ideas at a faster clip"
+    canon_relation: Author-Explicit
+    evidence_mode: field study (secondhand)
+    transfer_mark: "[secondhand] [market->small-room: does-not-transfer]"
+    verification: unreviewed_extraction
+    scope: "Cities of 10^5 to 10^7 residents; no claim about a ~100-person room"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-046, CLM-JOHNSON-010], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-048
+    statement: "Platform builders and ecosystem engineers open a whole new floor of the adjacent possible; coffeehouse proprietors built spaces where different thoughts could collide and recombine without intending to."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch16:L51 (16-vii-platforms.md)"
+    quote: "they made people think differently, because they created an environment where different kinds of thoughts could productively collide and recombine"
+    canon_relation: Author-Explicit
+    evidence_mode: case (anecdote)
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Coffeehouse, salon and Homebrew club as 'smaller-scale emergent platforms'"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-040], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist, C5-consigliere-introduction]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-049
+    statement: "The APL cafeteria case: researchers credited an environment where inquisitive young staff could turn to colleagues broadly expert in relevant fields."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch16:L47 (16-vii-platforms.md)"
+    quote: "an environment wherein kids, with an initial success, could turn to colleagues who were broadly expert in relevant fields"
+    canon_relation: Author-Explicit
+    evidence_mode: case (anecdote)
+    transfer_mark: "[vintage]"
+    verification: unreviewed_extraction
+    scope: "One lab, 1957 onward; participants' retrospective self-account (the kind of recall Johnson warns tidies stories)"
+    standing: proposed
+    confidence: low
+    relations: {related_to: [], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-050
+    statement: "Open environments let hunches, serendipity and exaptation work; barriers (tariffs, sentries at disciplinary borders) suffocate them."
+    knowledge_kind: heuristic
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch17:L85 (17-conclusion.md)"
+    quote: "A slow hunch can’t readily find its way to another hunch that might complete it if there’s a tariff to be paid every time it tries to make a new serendipitous connection"
+    canon_relation: Author-Explicit
+    evidence_mode: traceable author statement
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Johnson's conclusion on open vs controlled environments"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [CLM-JOHNSON-031], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-051
+    statement: "Johnson's four-quadrant history classifies about two hundred innovations by subjective criteria and he admits there is no reliable formula for the classification."
+    knowledge_kind: domain
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch17:L41 (17-conclusion.md)"
+    quote: "There is no reliable mathematical formula for making these classifications, and to a certain extent each of them involves an element of subjectivity."
+    canon_relation: Author-Explicit
+    evidence_mode: traceable author statement
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Author-stated limitation on his own data"
+    standing: proposed
+    confidence: high
+    relations: {related_to: [], conflicts_with: [], supersedes: []}
+    consumers: [C2-whole-room-shortlist]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
+  - claim_id: CLM-JOHNSON-052
+    statement: "Johnson's concluding individual practice list includes frequenting coffeehouses and other liquid networks, taking on multiple hobbies, cultivating hunches, and building a 'tangled bank'."
+    knowledge_kind: heuristic
+    source: 02-where-good-ideas-come-from-johnson
+    locator: "ch17:L139 (17-conclusion.md)"
+    quote: "frequent coffeehouses and other liquid networks"
+    canon_relation: Author-Explicit
+    evidence_mode: traceable author statement
+    transfer_mark: null
+    verification: unreviewed_extraction
+    scope: "Everyday-life prescriptions; no outcome data"
+    standing: proposed
+    confidence: medium
+    relations: {related_to: [], conflicts_with: [], supersedes: []}
+    consumers: [C1-profile-interview, C2-whole-room-shortlist]
+    temporal: {effective: "2010 (publication)", last_verified: null, review_after: "none; static book", supersession: "n/a"}
