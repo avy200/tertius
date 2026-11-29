@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isDiagAuthorized } from "@/lib/auth";
+import { withDiagAuth } from "@/lib/auth";
 import { buildRoomSnapshot } from "@/lib/tertius/snapshot";
 import { checkSlots } from "@/lib/time";
 import { z } from "zod";
@@ -8,10 +8,7 @@ const BodySchema = z.object({
   members: z.array(z.string().min(1)).min(2).max(3),
 });
 
-export async function POST(req: Request) {
-  const auth = isDiagAuthorized(req);
-  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
-
+export const POST = withDiagAuth(async (req: Request) => {
   try {
     const { members } = BodySchema.parse(await req.json());
     const { slotsByPerson } = await buildRoomSnapshot();
@@ -31,4 +28,4 @@ export async function POST(req: Request) {
       { status: 400 }
     );
   }
-}
+});

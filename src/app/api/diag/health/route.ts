@@ -1,14 +1,12 @@
 import { NextResponse } from "next/server";
-import { isDiagAuthorized } from "@/lib/auth";
+import { withDiagAuth } from "@/lib/auth";
 import { getDb } from "@/db";
 import { sql } from "drizzle-orm";
 import { pingRedis } from "@/lib/redis";
 import { getCompileManifest } from "@/lib/tertius/mindprint";
+import { getEnv, getEnvHealthSummary } from "@/lib/env";
 
-export async function GET(req: Request) {
-  const auth = isDiagAuthorized(req);
-  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
-
+export const GET = withDiagAuth(async () => {
   let postgresOk = false;
   try {
     const db = getDb();
@@ -20,23 +18,16 @@ export async function GET(req: Request) {
 
   const redis = await pingRedis();
   const manifest = getCompileManifest();
-
-  const requiredEnv = ["DATABASE_URL", "SESSION_SECRET", "DIAG_TOKEN"];
-  const optionalProdEnv = [
-    "UPSTASH_REDIS_REST_URL",
-    "UPSTASH_REDIS_REST_TOKEN",
-    "ANTHROPIC_API_KEY",
-    "TELNYX_API_KEY",
-  ];
+  const { missingRequiredEnv, missingOptionalProdEnv } = getEnvHealthSummary();
 
   return NextResponse.json({
     ok: postgresOk && redis.ok,
     postgres: postgresOk,
     redis,
-    missingRequiredEnv: requiredEnv.filter((k) => !process.env[k]),
-    missingOptionalProdEnv: optionalProdEnv.filter((k) => !process.env[k]),
-    commit: process.env.VERCEL_GIT_COMMIT_SHA ?? "local",
+    missingRequiredEnv,
+    missingOptionalProdEnv,
+    commit: getEnv().commitSha,
     promptVersion: manifest.prompt_version_id,
     mindprintCompiledAt: manifest.compiled_at,
   });
-}
+});

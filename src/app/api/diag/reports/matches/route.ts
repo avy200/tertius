@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
-import { isDiagAuthorized } from "@/lib/auth";
+import { withDiagAuth } from "@/lib/auth";
 import { getDb, schema } from "@/db";
 
-export async function GET(req: Request) {
-  const auth = isDiagAuthorized(req);
-  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+export const GET = withDiagAuth(async (req: Request) => {
 
   const url = new URL(req.url);
   const fromMs = url.searchParams.get("from") ? Date.parse(url.searchParams.get("from")!) : 0;
@@ -61,4 +59,4 @@ export async function GET(req: Request) {
     spark: { responses: allFeedback.length, average: avgSpark },
     whoElseSuggestions: whoElseCount,
   });
-}
+});

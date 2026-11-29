@@ -11,6 +11,7 @@
 import crypto from "crypto";
 import { getDb, schema } from "@/db";
 import { checkSmsRateLimit } from "./redis";
+import { getEnv } from "./env";
 import { eq, and, desc } from "drizzle-orm";
 
 export interface Notifier {
@@ -20,8 +21,7 @@ export interface Notifier {
 }
 
 function hashCode(code: string): string {
-  const secret = process.env.SESSION_SECRET ?? "dev-secret";
-  return crypto.createHmac("sha256", secret).update(code.trim()).digest("hex");
+  return crypto.createHmac("sha256", getEnv().sessionSecret).update(code.trim()).digest("hex");
 }
 
 class ConsoleNotifier implements Notifier {
@@ -62,7 +62,7 @@ class ConsoleNotifier implements Notifier {
       consumed: false,
     });
     console.log(`\n🔐 [DEV OTP -> ${phone}] Your Tertius sign-in code is: ${code}\n`);
-    return { sent: true, devCode: process.env.NODE_ENV !== "production" ? code : undefined };
+    return { sent: true, devCode: !getEnv().isProd ? code : undefined };
   }
 
   async verifyCode(phone: string, code: string) {
@@ -176,9 +176,8 @@ class TelnyxNotifier implements Notifier {
 }
 
 export function getNotifier(): Notifier {
-  const apiKey = process.env.TELNYX_API_KEY;
-  const verifyProfileId = process.env.TELNYX_VERIFY_PROFILE_ID;
-  const fromNumber = process.env.TELNYX_FROM_NUMBER;
+  const { telnyxApiKey: apiKey, telnyxVerifyProfileId: verifyProfileId, telnyxFromNumber: fromNumber } =
+    getEnv();
 
   if (apiKey && verifyProfileId && fromNumber) {
     return new TelnyxNotifier(apiKey, verifyProfileId, fromNumber);

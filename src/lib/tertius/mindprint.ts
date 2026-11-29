@@ -10,6 +10,7 @@
 import fs from "fs";
 import path from "path";
 import Anthropic from "@anthropic-ai/sdk";
+import { getEnv } from "@/lib/env";
 
 export type BundleName =
   | "system-spec"
@@ -80,10 +81,10 @@ export function assembleCachedSystemBlocks(bundles: BundleName[]): Anthropic.Tex
 }
 
 export function getAnthropicClient(): Anthropic | null {
-  const apiKey = process.env.AI_GATEWAY_API_KEY || process.env.ANTHROPIC_API_KEY;
+  const env = getEnv();
+  const apiKey = env.aiGatewayApiKey || env.anthropicApiKey;
   if (!apiKey) return null;
-  const baseURL = process.env.AI_GATEWAY_BASE_URL || undefined;
-  return new Anthropic({ apiKey, ...(baseURL ? { baseURL } : {}) });
+  return new Anthropic({ apiKey, ...(env.aiGatewayBaseUrl ? { baseURL: env.aiGatewayBaseUrl } : {}) });
 }
 
 export interface ClaudeCallResult {

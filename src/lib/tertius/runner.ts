@@ -13,12 +13,7 @@
 import crypto from "crypto";
 import { getDb, schema } from "@/db";
 import { desc, eq, inArray } from "drizzle-orm";
-import {
-  validateMatchGroup,
-  verifyRationaleQuotes,
-  MemberEligibility,
-  ProfileField,
-} from "@/lib/domain";
+import type { ProfileField } from "@/lib/domain";
 import { checkSlots } from "@/lib/time";
 import { acquireRunDebounceLock } from "@/lib/redis";
 import { getNotifier } from "@/lib/notifier";
@@ -29,9 +24,9 @@ import {
   ShortlistOutputSchema,
   DecideOutputSchema,
   extractJsonFromModelText,
-  TertiusAction,
 } from "./schemas";
 import { createProposalForMatch } from "./proposals";
+import { validateActionAgainstSnapshot } from "./validate";
 
 export interface RunResult {
   runId: string;
@@ -215,19 +210,13 @@ Return ONLY valid JSON matching DecideOutput:
   const actionsRejected: Array<{ action: unknown; rule: string }> = [];
   const proposedInThisRun = new Set<string>();
 
-  const cardById = new Map(
-    [...activeSnapshot.peopleNeedingAction, ...activeSnapshot.otherParticipants].map((c) => [c.id, c])
-  );
-
   for (const action of decide.actions) {
-    const verdict = validateActionAgainstDomain(
-      action,
-      cardById,
-      activeSnapshot.priorPairs,
+    const verdict = validateActionAgainstSnapshot(action, {
+      snapshot: activeSnapshot,
       slotsByPerson,
       fullProfilesByPerson,
-      proposedInThisRun
-    );
+      alreadyProposedInRun: proposedInThisRun,
+    });
 
     if (!verdict.valid) {
       actionsRejected.push({ action, rule: verdict.reason });
@@ -321,58 +310,4 @@ Return ONLY valid JSON matching DecideOutput:
     actionsRejected,
     costUsd: totalCostUsd,
   };
-}
-
-function validateActionAgainstDomain(
-  action: TertiusAction,
-  cardById: Map<string, RoomSnapshot["peopleNeedingAction"][number]>,
-  priorPairs: Array<{ memberA: string; memberB: string }>,
-  slotsByPerson: Record<string, Array<{ startUtc: string }>>,
-  fullProfilesByPerson: Record<string, { fields: ProfileField[] }>,
-  proposedInThisRun: Set<string>
-): { valid: boolean; reason: string } {
-  if (action.type !== "propose_match") {
-    return { valid: true, reason: "ok" };
-  }
-
-  // 1. Group eligibility (Invariant 2 + Invariant 4)
-  const eligibilities: MemberEligibility[] = [];
-  for (const pid of action.members) {
-    const card = cardById.get(pid);
-    if (!card) {
-      return { valid: false, reason: `Member ${pid} not found in active approved snapshot` };
-    }
-    eligibilities.push({
-      id: card.id,
-      team: card.team,
-      status: "active",
-      optedIn: true,
-      profileApproved: true,
-      liveProposalCount: card.hasLiveProposal || proposedInThisRun.has(pid) ? 1 : 0,
-      chatsThisWeek: card.chatsThisWeek,
-    });
-  }
-
-  const groupCheck = validateMatchGroup(eligibilities, priorPairs);
-  if (!groupCheck.valid) return groupCheck;
-
-  // 2. Every proposed slot must be in the code-computed intersection (Invariant 1 + Hallucination control)
-  for (const slotUtc of action.slotsUtc) {
-    for (const pid of action.members) {
-      const personSlots = slotsByPerson[pid] ?? [];
-      if (!personSlots.some((s) => s.startUtc === slotUtc)) {
-        return {
-          valid: false,
-          reason: `Slot ${slotUtc} is not in code-computed free slots for ${pid}`,
-        };
-      }
-    }
-  }
-
-  // 3. Verbatim rationale quote check (Hallucination control)
-  const fieldsMap: Record<string, ProfileField[]> = {};
-  for (const [pid, prof] of Object.entries(fullProfilesByPerson)) {
-    fieldsMap[pid] = prof.fields;
-  }
-  return verifyRationaleQuotes(action.rationaleQuotes, fieldsMap);
 }

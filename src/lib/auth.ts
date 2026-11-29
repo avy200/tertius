@@ -1,20 +1,18 @@
 /**
- * auth.ts — Signed Session Cookies, Expiring Action Links & Diagnostics Auth
+ * auth.ts — Signed Session Cookies, Expiring Action Links & Diagnostics Auth Wrapper
  */
 
 import crypto from "crypto";
 import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
+import { getEnv } from "./env";
 
 const SESSION_COOKIE = "tertius_session";
-
-function getSecret(): string {
-  return process.env.SESSION_SECRET ?? "dev-secret-change-in-production-min-32-chars";
-}
 
 interface TokenPayload {
   sub: string; // personId e.g. "p_001"
   exp: number; // epoch seconds
-  scope?: string; // optional e.g. "proposal:prop_123"
+  scope?: string;
 }
 
 export function signToken(personId: string, ttlSeconds = 7 * 24 * 3600, scope?: string): string {
@@ -24,7 +22,10 @@ export function signToken(personId: string, ttlSeconds = 7 * 24 * 3600, scope?: 
     ...(scope ? { scope } : {}),
   };
   const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  const sig = crypto.createHmac("sha256", getSecret()).update(encoded).digest("base64url");
+  const sig = crypto
+    .createHmac("sha256", getEnv().sessionSecret)
+    .update(encoded)
+    .digest("base64url");
   return `${encoded}.${sig}`;
 }
 
@@ -32,7 +33,10 @@ export function verifyToken(token: string): TokenPayload | null {
   const parts = token.split(".");
   if (parts.length !== 2) return null;
   const [encoded, sig] = parts;
-  const expected = crypto.createHmac("sha256", getSecret()).update(encoded).digest("base64url");
+  const expected = crypto
+    .createHmac("sha256", getEnv().sessionSecret)
+    .update(encoded)
+    .digest("base64url");
   if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) {
     return null;
   }
@@ -46,7 +50,7 @@ export function verifyToken(token: string): TokenPayload | null {
 }
 
 export function buildSignedLink(path: string, personId: string, ttlSeconds = 48 * 3600): string {
-  const base = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  const base = getEnv().appUrl;
   const token = signToken(personId, ttlSeconds, path);
   const sep = path.includes("?") ? "&" : "?";
   return `${base}${path}${sep}t=${encodeURIComponent(token)}`;
@@ -58,7 +62,7 @@ export async function setSessionCookie(personId: string): Promise<void> {
   store.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: getEnv().isProd,
     path: "/",
     maxAge: 30 * 24 * 3600,
   });
@@ -70,7 +74,6 @@ export async function clearSessionCookie(): Promise<void> {
 }
 
 export async function getSessionPersonId(request?: Request): Promise<string | null> {
-  // 1. Check signed link token `?t=...` if present
   if (request) {
     const url = new URL(request.url);
     const linkToken = url.searchParams.get("t");
@@ -79,7 +82,6 @@ export async function getSessionPersonId(request?: Request): Promise<string | nu
       if (payload) return payload.sub;
     }
   }
-  // 2. Check session cookie
   const store = await cookies();
   const raw = store.get(SESSION_COOKIE)?.value;
   if (!raw) return null;
@@ -87,21 +89,33 @@ export async function getSessionPersonId(request?: Request): Promise<string | nu
   return payload?.sub ?? null;
 }
 
-/**
- * Diagnostics API guard: off unless DIAG_ENABLED=true and Authorization: Bearer $DIAG_TOKEN matches.
- */
 export function isDiagAuthorized(request: Request): { ok: boolean; status: number; error?: string } {
-  if (process.env.DIAG_ENABLED !== "true") {
+  const env = getEnv();
+  if (!env.diagEnabled) {
     return { ok: false, status: 404, error: "Diagnostics disabled" };
   }
-  const expected = process.env.DIAG_TOKEN;
-  if (!expected) {
+  if (!env.diagToken) {
     return { ok: false, status: 500, error: "DIAG_TOKEN not configured" };
   }
   const header = request.headers.get("authorization") ?? "";
   const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-  if (!token || token !== expected) {
+  if (!token || token !== env.diagToken) {
     return { ok: false, status: 401, error: "Unauthorized" };
   }
   return { ok: true, status: 200 };
+}
+
+/**
+ * Canonical Diagnostics route wrapper (enforced by architecture.spec.ts on all /api/diag/** routes).
+ */
+export function withDiagAuth<TCtx = unknown>(
+  handler: (req: Request, ctx: TCtx) => Promise<Response>
+) {
+  return async (req: Request, ctx: TCtx): Promise<Response> => {
+    const auth = isDiagAuthorized(req);
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
+    return handler(req, ctx);
+  };
 }

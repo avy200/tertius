@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
-import { isDiagAuthorized } from "@/lib/auth";
+import { withDiagAuth } from "@/lib/auth";
 import { getDb, schema } from "@/db";
 import { desc, eq } from "drizzle-orm";
 import type { MatchStatus } from "@/lib/domain";
 
-export async function GET(req: Request) {
-  const auth = isDiagAuthorized(req);
-  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+export const GET = withDiagAuth(async (req: Request) => {
 
   const url = new URL(req.url);
   const statusFilter = url.searchParams.get("status") as MatchStatus | null;
@@ -34,4 +32,4 @@ export async function GET(req: Request) {
   });
 
   return NextResponse.json({ count: items.length, matches: items });
-}
+});

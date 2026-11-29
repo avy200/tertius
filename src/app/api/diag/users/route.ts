@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
-import { isDiagAuthorized } from "@/lib/auth";
+import { withDiagAuth } from "@/lib/auth";
 import { getDb, schema } from "@/db";
 import { desc } from "drizzle-orm";
 import { DateTime } from "luxon";
 
-export async function GET(req: Request) {
-  const auth = isDiagAuthorized(req);
-  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+export const GET = withDiagAuth(async () => {
 
   const db = getDb();
   const [persons, profiles, bookings, matches] = await Promise.all([
@@ -49,4 +47,4 @@ export async function GET(req: Request) {
   });
 
   return NextResponse.json({ count: users.length, users });
-}
+});

@@ -11,6 +11,7 @@
 import { Redis } from "@upstash/redis";
 import { Ratelimit } from "@upstash/ratelimit";
 import { isWithinNotificationLimit } from "./domain";
+import { getEnv } from "./env";
 
 interface MemoryEntry {
   value: string;
@@ -25,8 +26,7 @@ let _smsRatelimit: Ratelimit | null = null;
 
 export function getRedis(): Redis | null {
   if (_redis !== undefined) return _redis;
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const { upstashRedisUrl: url, upstashRedisToken: token } = getEnv();
   if (url && token) {
     _redis = new Redis({ url, token });
     _smsRatelimit = new Ratelimit({

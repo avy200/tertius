@@ -1,13 +1,10 @@
 import { NextResponse } from "next/server";
-import { isDiagAuthorized } from "@/lib/auth";
+import { withDiagAuth } from "@/lib/auth";
 import { getDb, schema } from "@/db";
 import { desc } from "drizzle-orm";
 import { runTertiusMatching } from "@/lib/tertius/runner";
 
-export async function GET(req: Request) {
-  const auth = isDiagAuthorized(req);
-  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
-
+export const GET = withDiagAuth(async () => {
   const db = getDb();
   const runs = await db
     .select()
@@ -28,15 +25,12 @@ export async function GET(req: Request) {
       createdAt: r.createdAt.toISOString(),
     })),
   });
-}
+});
 
 /**
  * Manually trigger a Tertius matching run (supports dryRun via body).
  */
-export async function POST(req: Request) {
-  const auth = isDiagAuthorized(req);
-  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
-
+export const POST = withDiagAuth(async (req: Request) => {
   try {
     const body = (await req.json().catch(() => ({}))) as {
       trigger?: string;
@@ -55,4 +49,4 @@ export async function POST(req: Request) {
       { status: 500 }
     );
   }
-}
+});

@@ -1,0 +1,81 @@
+/**
+ * validate.ts — Canonical Action Validator (Single Gate for runner.ts & /api/diag/validate)
+ *
+ * Eliminates duplicate validation logic between headless Tertius runs and
+ * diagnostic dry-run validation. All business invariants delegate to `domain.ts`.
+ */
+
+import {
+  validateMatchGroup,
+  verifyRationaleQuotes,
+  MemberEligibility,
+  ProfileField,
+} from "@/lib/domain";
+import type { TertiusAction } from "./schemas";
+import type { RoomSnapshot } from "./snapshot";
+
+export interface ActionValidationContext {
+  snapshot: RoomSnapshot;
+  slotsByPerson: Record<string, Array<{ startUtc: string }>>;
+  fullProfilesByPerson?: Record<string, { fields: ProfileField[] }>;
+  alreadyProposedInRun?: Set<string>;
+}
+
+export function validateActionAgainstSnapshot(
+  action: TertiusAction,
+  ctx: ActionValidationContext
+): { valid: boolean; reason: string } {
+  if (action.type !== "propose_match") {
+    return { valid: true, reason: "ok" };
+  }
+
+  const cardById = new Map(
+    [...ctx.snapshot.peopleNeedingAction, ...ctx.snapshot.otherParticipants].map((c) => [c.id, c])
+  );
+
+  // 1. Group eligibility (Invariants 2 & 4)
+  const eligibilities: MemberEligibility[] = [];
+  for (const pid of action.members) {
+    const card = cardById.get(pid);
+    if (!card) {
+      return { valid: false, reason: `Member ${pid} not found in active approved snapshot` };
+    }
+    eligibilities.push({
+      id: card.id,
+      team: card.team,
+      status: "active",
+      optedIn: true,
+      profileApproved: true,
+      liveProposalCount:
+        card.hasLiveProposal || ctx.alreadyProposedInRun?.has(pid) ? 1 : 0,
+      chatsThisWeek: card.chatsThisWeek,
+    });
+  }
+
+  const groupCheck = validateMatchGroup(eligibilities, ctx.snapshot.priorPairs);
+  if (!groupCheck.valid) return groupCheck;
+
+  // 2. Every proposed slot must be in the code-computed intersection (Invariant 1)
+  for (const slotUtc of action.slotsUtc) {
+    for (const pid of action.members) {
+      const personSlots = ctx.slotsByPerson[pid] ?? [];
+      if (!personSlots.some((s) => s.startUtc === slotUtc)) {
+        return {
+          valid: false,
+          reason: `Slot ${slotUtc} is not in code-computed free slots for ${pid}`,
+        };
+      }
+    }
+  }
+
+  // 3. Verbatim rationale quote check when full profiles are supplied
+  if (ctx.fullProfilesByPerson) {
+    const fieldsMap: Record<string, ProfileField[]> = {};
+    for (const [pid, prof] of Object.entries(ctx.fullProfilesByPerson)) {
+      fieldsMap[pid] = prof.fields;
+    }
+    return verifyRationaleQuotes(action.rationaleQuotes, fieldsMap);
+  }
+
+  return { valid: true, reason: "ok" };
+}

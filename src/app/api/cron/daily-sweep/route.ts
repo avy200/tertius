@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { sweepProposalTimers } from "@/lib/tertius/proposals";
 import { runTertiusMatching } from "@/lib/tertius/runner";
+import { getEnv, hasLlmCredentials } from "@/lib/env";
 
 export async function GET(req: Request) {
-  const cronSecret = process.env.CRON_SECRET;
+  const { cronSecret } = getEnv();
   const auth = req.headers.get("authorization") ?? "";
   if (cronSecret && auth !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -11,7 +12,7 @@ export async function GET(req: Request) {
 
   const sweep = await sweepProposalTimers();
   let matching = null;
-  if (process.env.ANTHROPIC_API_KEY || process.env.AI_GATEWAY_API_KEY) {
+  if (hasLlmCredentials()) {
     matching = await runTertiusMatching({ trigger: "daily_cron", bypassDebounce: true });
   }
 

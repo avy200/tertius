@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isDiagAuthorized } from "@/lib/auth";
+import { withDiagAuth } from "@/lib/auth";
 import { getDb, schema } from "@/db";
 import { desc, eq } from "drizzle-orm";
 import { expandFreeSlots, CHAT_MS } from "@/lib/time";
@@ -8,12 +8,8 @@ import { getPersonSlotHolds } from "@/lib/redis";
 /**
  * Diagnostics single user view — NEVER returns interview_turns (Privacy spec).
  */
-export async function GET(
-  req: Request,
-  context: { params: Promise<{ id: string }> }
-) {
-  const auth = isDiagAuthorized(req);
-  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+export const GET = withDiagAuth(
+  async (_req: Request, context: { params: Promise<{ id: string }> }) => {
 
   const { id } = await context.params;
   const db = getDb();
@@ -58,4 +54,4 @@ export async function GET(
     pastPartners,
     recentMessages: messages,
   });
-}
+});
