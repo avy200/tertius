@@ -30,27 +30,32 @@ interface CalendarStatus {
 
 export default function AvailabilityPage() {
   const router = useRouter();
+  const [mode, setMode] = useState<"google" | "manual">("google");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [calendar, setCalendar] = useState<CalendarStatus | null>(null);
-  const [banner, setBanner] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [disconnecting, setDisconnecting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const calParam = params.get("calendar");
     if (calParam === "connected") {
-      setBanner(
-        "Google Calendar connected. Tertius reads busy timestamps only and never edits your calendar."
-      );
+      setToast({
+        kind: "ok",
+        text: "Google Calendar connected — busy timestamps only, never titles or edits.",
+      });
     } else if (calParam === "denied") {
-      setBanner(
-        "Google Calendar connection was cancelled. You can connect anytime or set preferred hours below."
-      );
+      setToast({
+        kind: "error",
+        text: "Google Calendar connection cancelled. You can pick weekly hours instead.",
+      });
     } else if (calParam === "error" || calParam === "invalid_state") {
-      setBanner("Could not complete Google Calendar connection. Please try again.");
+      setToast({
+        kind: "error",
+        text: "Could not complete Google Calendar connection. Please try again.",
+      });
     }
 
     fetch("/api/me")
@@ -64,9 +69,9 @@ export default function AvailabilityPage() {
       .then((d) => {
         if (!d) return;
         if (d.calendar) setCalendar(d.calendar);
-        if (!d.availabilityRules) return;
+        const rules = d.availabilityRules ?? [];
         const next = new Set<string>();
-        for (const rule of d.availabilityRules) {
+        for (const rule of rules) {
           for (const w of WINDOWS) {
             if (rule.startLocal <= w.startLocal && rule.endLocal >= w.endLocal) {
               next.add(`${rule.weekday}:${w.id}`);
@@ -76,8 +81,18 @@ export default function AvailabilityPage() {
           }
         }
         setSelected(next);
+        // Default to manual tab if user already saved manual hours without Google Calendar
+        if (!d.calendar?.connected && next.size > 0) {
+          setMode("manual");
+        }
       });
   }, [router]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const id = window.setTimeout(() => setToast(null), 5000);
+    return () => window.clearTimeout(id);
+  }, [toast]);
 
   function toggleCell(key: string) {
     setSelected((prev) => {
@@ -89,18 +104,6 @@ export default function AvailabilityPage() {
     setSaved(false);
   }
 
-  async function disconnectCalendar() {
-    setDisconnecting(true);
-    await fetch("/api/calendar/google/disconnect", { method: "POST" });
-    setCalendar((prev) =>
-      prev
-        ? { ...prev, connected: false, googleEmail: null, syncStatus: null, lastSyncedAt: null }
-        : prev
-    );
-    setBanner("Google Calendar disconnected.");
-    setDisconnecting(false);
-  }
-
   function selectAllWindows() {
     const all = new Set<string>();
     for (const d of DAYS) {
@@ -110,14 +113,36 @@ export default function AvailabilityPage() {
     setSaved(false);
   }
 
+  function selectMiddayWindows() {
+    const mid = new Set<string>();
+    for (const d of DAYS) mid.add(`${d.weekday}:mid`);
+    setSelected(mid);
+    setSaved(false);
+  }
+
   function clearAllWindows() {
     setSelected(new Set());
     setSaved(false);
   }
 
-  async function save() {
+  async function disconnectCalendar() {
+    setDisconnecting(true);
+    try {
+      await fetch("/api/calendar/google/disconnect", { method: "POST" });
+      setCalendar((prev) =>
+        prev
+          ? { ...prev, connected: false, googleEmail: null, syncStatus: null, lastSyncedAt: null }
+          : prev
+      );
+      setToast({ kind: "ok", text: "Google Calendar disconnected." });
+    } finally {
+      setDisconnecting(false);
+    }
+  }
+
+  async function saveManualHours() {
     setSaving(true);
-    setSaveError(null);
+    setToast(null);
     try {
       const rules: Array<{ weekday: number; startLocal: string; endLocal: string }> = [];
       for (const key of selected) {
@@ -132,10 +157,14 @@ export default function AvailabilityPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ rules }),
       });
-      if (!res.ok) throw new Error("Could not save preferences. Try again.");
+      if (!res.ok) throw new Error("Could not save coffee hours. Try again.");
       setSaved(true);
+      setToast({ kind: "ok", text: "Coffee hours saved for the next 4 weeks." });
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : "Could not save preferences.");
+      setToast({
+        kind: "error",
+        text: err instanceof Error ? err.message : "Could not save coffee hours.",
+      });
     } finally {
       setSaving(false);
     }
@@ -147,109 +176,193 @@ export default function AvailabilityPage() {
         <div>
           <OnboardingSteps current={3} />
           <h1 className="phosphor font-dos text-[28px] leading-none text-[#e2eaf6]">
-            Calendar &amp; coffee hours
+            Your coffee hours
           </h1>
           <p className="mt-1 text-pretty text-[12px] leading-relaxed text-[#8c9bb8]">
-            45-minute openings up to 4 weeks out, with a 15-minute walk buffer (New York time).
+            45-minute openings over the next 4 weeks, with a 15-minute walk buffer (New York time).
           </p>
+
+          {/* Clean 2-option mode switcher */}
+          <div className="mt-3.5 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setMode("google")}
+              aria-pressed={mode === "google"}
+              className={`font-dos min-h-[42px] border px-3 text-[16px] uppercase tracking-[0.08em] transition ${
+                mode === "google"
+                  ? "border-[#7aa2f7] bg-[#7aa2f7]/16 text-[#e2eaf6]"
+                  : "border-[#243154] bg-[#06080f]/70 text-[#8c9bb8] hover:border-[#7aa2f7]/50 hover:text-[#e2eaf6]"
+              }`}
+            >
+              Google Calendar
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("manual")}
+              aria-pressed={mode === "manual"}
+              className={`font-dos min-h-[42px] border px-3 text-[16px] uppercase tracking-[0.08em] transition ${
+                mode === "manual"
+                  ? "border-[#7aa2f7] bg-[#7aa2f7]/16 text-[#e2eaf6]"
+                  : "border-[#243154] bg-[#06080f]/70 text-[#8c9bb8] hover:border-[#7aa2f7]/50 hover:text-[#e2eaf6]"
+              }`}
+            >
+              Pick hours manually
+            </button>
+          </div>
         </div>
       }
       footer={
-        <div className="space-y-2">
-          {saveError && (
-            <p role="alert" className="font-dos text-[17px] text-[#e08289]">
-              {saveError}
-            </p>
-          )}
-          <div className="flex items-center gap-3">
-            <button type="button" onClick={save} disabled={saving} className="pixel-btn flex-1 px-4">
-              {saving ? "Saving…" : saved ? "Saved" : "Save preferences"}
+        <div className="relative">
+          {toast && (
+            <button
+              type="button"
+              role="alert"
+              onClick={() => setToast(null)}
+              className={`absolute bottom-full left-0 right-0 mb-3 flex items-center justify-between gap-2 border px-3.5 py-2 text-left text-[12px] shadow-lg backdrop-blur-md ${
+                toast.kind === "error"
+                  ? "border-[#e08289]/55 bg-[#160b0f]/95 text-[#f2b8bd]"
+                  : "border-[#73daca]/50 bg-[#081416]/95 text-[#b4efe4]"
+              }`}
+            >
+              <span>{toast.text}</span>
+              <span className="font-dos text-[14px] uppercase opacity-70">×</span>
             </button>
-            {saved && (
-              <Link href="/home" className="pixel-btn-secondary shrink-0 px-4 text-[#73daca]">
-                Home →
+          )}
+
+          {mode === "google" ? (
+            calendar?.connected ? (
+              <Link href="/home" className="pixel-btn inline-flex items-center justify-center px-4">
+                Done — go to Home
               </Link>
-            )}
-          </div>
-        </div>
-      }
-    >
-      <div className="space-y-4 pb-2">
-
-        {banner && (
-          <div className="mt-4 border border-[#73daca]/40 bg-[#73daca]/10 px-4 py-3 text-[12.5px] text-[#b4efe4]">
-            {banner}
-          </div>
-        )}
-
-        {/* Google Calendar OAuth Card */}
-        <section className="pixel-panel mt-5 px-5 pb-5 pt-6 sm:px-6">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div>
-              <h2 className="font-dos text-[22px] uppercase tracking-[0.08em] text-[#e2eaf6]">
-                Google Calendar
-              </h2>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-[#8c9bb8]">
-                Reads <span className="text-[#e2eaf6]">busy timestamps only</span> (never titles,
-                attendees, or edits). Confirmed chats include one-click Add-to-Calendar and{" "}
-                <code>.ics</code> links.
-              </p>
-            </div>
-            {calendar?.connected ? (
+            ) : (
               <button
                 type="button"
-                onClick={disconnectCalendar}
-                disabled={disconnecting}
-                className="pixel-btn-secondary shrink-0 px-4"
+                onClick={() => setMode("manual")}
+                className="pixel-btn-secondary w-full px-4"
               >
-                {disconnecting ? "Disconnecting…" : "Disconnect"}
+                Or pick hours manually →
               </button>
-            ) : calendar?.configured === false ? (
-              <span className="pixel-chip pixel-chip-amber shrink-0">OAuth not configured</span>
-            ) : (
-              <a
-                href="/api/calendar/google/connect"
-                className="pixel-btn inline-flex shrink-0 items-center justify-center px-5 sm:w-auto"
+            )
+          ) : (
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={saveManualHours}
+                disabled={saving}
+                className="pixel-btn flex-1 px-4"
               >
-                Connect Google Calendar
-              </a>
-            )}
-          </div>
-
-          {calendar?.connected && (
-            <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[#243154] pt-3 text-[12px] text-[#8c9bb8]">
-              <span className="pixel-chip pixel-chip-mint">
-                Connected{calendar.googleEmail ? ` · ${calendar.googleEmail}` : ""}
-              </span>
-              {calendar.lastSyncedAt && (
-                <span className="text-[#5c6c8a]">
-                  Last synced {new Date(calendar.lastSyncedAt).toLocaleString()}
-                </span>
+                {saving ? "Saving…" : saved ? "Saved" : "Save coffee hours"}
+              </button>
+              {saved && (
+                <Link href="/home" className="pixel-btn-secondary shrink-0 px-4 text-[#73daca]">
+                  Home →
+                </Link>
               )}
             </div>
           )}
+        </div>
+      }
+    >
+      {mode === "google" ? (
+        <section className="pixel-panel space-y-4 px-5 pb-5 pt-6 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-dos text-[22px] uppercase tracking-[0.08em] text-[#e2eaf6]">
+              Read-only availability
+            </h2>
+            <span className={`pixel-chip ${calendar?.connected ? "pixel-chip-mint" : "pixel-chip-blue"}`}>
+              {calendar?.connected ? "Connected" : "Recommended"}
+            </span>
+          </div>
+
+          <p className="text-pretty text-[12.5px] leading-[1.6] text-[#8c9bb8]">
+            Tertius reads <span className="text-[#e2eaf6]">busy timestamps only</span>—never event
+            titles, attendees, or descriptions, and never edits your calendar. Confirmed coffees
+            include one-click Add-to-Calendar and <code>.ics</code> links.
+          </p>
+
+          {calendar?.connected ? (
+            <div className="space-y-3 border-t border-[#243154] pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[12.5px] text-[#73daca]">
+                  {calendar.googleEmail ?? "Google Calendar active"}
+                </span>
+                <button
+                  type="button"
+                  onClick={disconnectCalendar}
+                  disabled={disconnecting}
+                  className="pixel-chip transition hover:border-[#e08289] hover:text-[#f2b8bd]"
+                >
+                  {disconnecting ? "Disconnecting…" : "Disconnect"}
+                </button>
+              </div>
+              {calendar.lastSyncedAt && (
+                <p className="text-[11.5px] text-[#5c6c8a]">
+                  Last checked {new Date(calendar.lastSyncedAt).toLocaleString()}
+                </p>
+              )}
+              <p className="text-[12px] text-[#8c9bb8]">
+                Default coffee hours are Mon–Fri 9:30–4:30 minus your busy times. Want to narrow
+                specific days?{" "}
+                <button
+                  type="button"
+                  onClick={() => setMode("manual")}
+                  className="text-[#7aa2f7] underline underline-offset-2 hover:text-[#73daca]"
+                >
+                  Set preferred windows
+                </button>
+                .
+              </p>
+            </div>
+          ) : calendar?.configured === false ? (
+            <div className="border border-[#e0b878]/40 bg-[#e0b878]/10 px-3.5 py-2.5 text-[12px] text-[#e0b878]">
+              Google OAuth isn&apos;t configured in this environment yet — switch to{" "}
+              <button
+                type="button"
+                onClick={() => setMode("manual")}
+                className="underline underline-offset-2"
+              >
+                Pick hours manually
+              </button>
+              .
+            </div>
+          ) : (
+            <a
+              href="/api/calendar/google/connect"
+              className="pixel-btn inline-flex items-center justify-center px-4"
+            >
+              Connect Google Calendar
+            </a>
+          )}
 
           {calendar?.syncStatus === "revoked" && (
-            <p className="mt-3 text-[12.5px] text-[#e0b878]">
-              Google Calendar access was revoked. Reconnect above so Tertius can read free/busy
-              windows.
+            <p className="text-[12px] text-[#e0b878]">
+              Calendar access was revoked. Reconnect above so Tertius can read free/busy windows.
             </p>
           )}
         </section>
-
-        {/* Optional Preferred Coffee Hours */}
-        <section className="mt-6">
+      ) : (
+        <section className="pixel-panel space-y-4 px-4 pb-5 pt-5 sm:px-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-dos text-[22px] uppercase tracking-[0.08em] text-[#e2eaf6]">
-              Preferred coffee hours
+            <h2 className="font-dos text-[21px] uppercase tracking-[0.08em] text-[#e2eaf6]">
+              Next 4 weeks · Mon–Fri
             </h2>
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={selectAllWindows}
-                className="font-dos text-[15px] uppercase tracking-[0.08em] text-[#7aa2f7] hover:text-[#73daca]"
+                onClick={selectMiddayWindows}
+                className="font-dos text-[15px] uppercase tracking-[0.06em] text-[#73daca] hover:text-[#e2eaf6]"
               >
-                Select all
+                Noon only
+              </button>
+              <span className="text-[#5c6c8a]" aria-hidden="true">
+                ·
+              </span>
+              <button
+                type="button"
+                onClick={selectAllWindows}
+                className="font-dos text-[15px] uppercase tracking-[0.06em] text-[#7aa2f7] hover:text-[#e2eaf6]"
+              >
+                All
               </button>
               <span className="text-[#5c6c8a]" aria-hidden="true">
                 ·
@@ -257,63 +370,62 @@ export default function AvailabilityPage() {
               <button
                 type="button"
                 onClick={clearAllWindows}
-                className="font-dos text-[15px] uppercase tracking-[0.08em] text-[#8c9bb8] hover:text-[#e2eaf6]"
+                className="font-dos text-[15px] uppercase tracking-[0.06em] text-[#8c9bb8] hover:text-[#e2eaf6]"
               >
                 Clear
               </button>
             </div>
           </div>
-          <p className="mt-1 text-pretty text-[12.5px] leading-relaxed text-[#8c9bb8]">
+
+          <p className="text-pretty text-[12px] leading-relaxed text-[#8c9bb8]">
             {calendar?.connected
-              ? "Leave empty to use default weekday hours (Mon–Fri 9:30–4:30) minus your calendar, or pick specific windows you prefer."
-              : "Without a connected calendar, Tertius only proposes 45-minute times inside the windows you select below."}
+              ? "Optional: narrow the weekday windows Tertius uses alongside your connected calendar."
+              : "Tap the windows that usually work for a 45-minute coffee. We'll nudge you every 4 weeks to refresh."}
           </p>
 
-          <div className="pixel-card mt-3 p-3 sm:p-4">
-            <table className="w-full table-fixed text-left">
-              <thead>
-                <tr className="font-dos text-[15px] uppercase tracking-[0.06em] text-[#8c9bb8]">
-                  <th className="w-[86px] pb-2.5 pr-1 font-normal sm:w-[104px]">Window</th>
-                  {DAYS.map((d) => (
-                    <th key={d.weekday} className="pb-2.5 text-center font-normal">
-                      {d.label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#243154]/60">
-                {WINDOWS.map((w) => (
-                  <tr key={w.id}>
-                    <td className="font-dos py-2 pr-1 text-[15px] whitespace-nowrap text-[#e2eaf6] sm:text-[17px]">
-                      {w.label}
-                    </td>
-                    {DAYS.map((d) => {
-                      const key = `${d.weekday}:${w.id}`;
-                      const on = selected.has(key);
-                      return (
-                        <td key={key} className="px-0.5 py-1.5 text-center">
-                          <button
-                            type="button"
-                            aria-pressed={on}
-                            onClick={() => toggleCell(key)}
-                            className={`font-dos inline-flex h-11 w-full items-center justify-center border text-[15px] uppercase tracking-[0.04em] transition ${
-                              on
-                                ? "border-[#7aa2f7] bg-[#7aa2f7]/22 text-[#cfe0ff]"
-                                : "border-[#243154] bg-[#06080f]/80 text-[#5c6c8a] hover:border-[#7aa2f7]/50 hover:text-[#8c9bb8]"
-                            }`}
-                          >
-                            {on ? "On" : "—"}
-                          </button>
-                        </td>
-                      );
-                    })}
-                  </tr>
+          <table className="w-full table-fixed text-left">
+            <thead>
+              <tr className="font-dos text-[15px] uppercase tracking-[0.06em] text-[#8c9bb8]">
+                <th className="w-[84px] pb-2.5 pr-1 font-normal sm:w-[98px]">Window</th>
+                {DAYS.map((d) => (
+                  <th key={d.weekday} className="pb-2.5 text-center font-normal">
+                    {d.label}
+                  </th>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#243154]/60">
+              {WINDOWS.map((w) => (
+                <tr key={w.id}>
+                  <td className="font-dos py-2 pr-1 text-[15px] whitespace-nowrap text-[#e2eaf6] sm:text-[17px]">
+                    {w.label}
+                  </td>
+                  {DAYS.map((d) => {
+                    const key = `${d.weekday}:${w.id}`;
+                    const on = selected.has(key);
+                    return (
+                      <td key={key} className="px-0.5 py-1.5 text-center">
+                        <button
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => toggleCell(key)}
+                          className={`font-dos inline-flex h-11 w-full items-center justify-center border text-[15px] uppercase tracking-[0.04em] transition ${
+                            on
+                              ? "border-[#7aa2f7] bg-[#7aa2f7]/22 text-[#cfe0ff]"
+                              : "border-[#243154] bg-[#06080f]/80 text-[#5c6c8a] hover:border-[#7aa2f7]/50 hover:text-[#8c9bb8]"
+                          }`}
+                        >
+                          {on ? "On" : "—"}
+                        </button>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
-      </div>
+      )}
     </AppShell>
   );
 }
