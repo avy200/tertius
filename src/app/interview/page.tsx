@@ -14,7 +14,7 @@ interface Turn {
 export default function InterviewPage() {
   const router = useRouter();
   const bottomRef = useRef<HTMLDivElement | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [needsBasics, setNeedsBasics] = useState(false);
   const [teamOptions, setTeamOptions] = useState<string[]>([]);
@@ -57,7 +57,7 @@ export default function InterviewPage() {
             {
               role: "assistant",
               content:
-                "Welcome. Skip the résumé—what's a problem you're chewing on right now that you haven't quite cracked yet?",
+                "Hey — glad you're here. To get started, what's something you've been spending a lot of your head-space on lately, at work or outside it?",
             },
           ]);
         } else {
@@ -103,12 +103,27 @@ export default function InterviewPage() {
     });
   }
 
+  function handleInputChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
+    setInput(e.target.value);
+    const el = e.target;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 132)}px`;
+  }
+
+  function handleComposerKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      void sendMessage(e);
+    }
+  }
+
   async function sendMessage(e: React.FormEvent) {
     e.preventDefault();
     if (!input.trim() || sending) return;
     const msg = input.trim();
     setChatError(null);
     setInput("");
+    if (inputRef.current) inputRef.current.style.height = "auto";
     setTurns((prev) => [...prev, { role: "user", content: msg }]);
     setSending(true);
     try {
@@ -300,20 +315,21 @@ export default function InterviewPage() {
                 {chatError}
               </p>
             )}
-            <form onSubmit={sendMessage} className="flex gap-2.5">
-              <input
+            <form onSubmit={sendMessage} className="flex items-end gap-2.5">
+              <textarea
                 ref={inputRef}
-                type="text"
+                rows={1}
                 enterKeyHint="send"
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Reply to Tertius..."
-                className="pixel-input flex-1 px-3.5 text-base"
+                onChange={handleInputChange}
+                onKeyDown={handleComposerKeyDown}
+                placeholder="Write a reply..."
+                className="pixel-input app-scroll min-w-0 flex-1 resize-none px-3.5 py-2.5 text-base leading-snug"
               />
               <button
                 type="submit"
                 disabled={sending || !input.trim()}
-                className="pixel-btn w-auto shrink-0 px-5"
+                className="pixel-btn pixel-btn-compact shrink-0"
               >
                 Send
               </button>
