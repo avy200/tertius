@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { eq } from "drizzle-orm";
-import { getNotifier } from "@/lib/notifier";
+import { getOtpVerifier } from "@/lib/otp";
 import { setSessionCookie } from "@/lib/auth";
 import { z } from "zod";
 
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Not on roster" }, { status: 403 });
     }
 
-    const ok = await getNotifier().verifyCode(normalized, code);
+    const ok = await getOtpVerifier().verifyCode(normalized, code);
     if (!ok) {
       return NextResponse.json({ error: "Invalid or expired code" }, { status: 401 });
     }

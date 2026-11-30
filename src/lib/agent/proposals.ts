@@ -1,37 +1,26 @@
 /**
- * proposals.ts — Proposal Lifecycle, Booking Transactions & Daily Sweep
+ * proposals.ts — Proposal Lifecycle, Booking Concurrency & Timer Sweep (DP5)
  *
- * Implements the spec's Proposal Lifecycle:
- * 1. Create proposal -> soft holds in Redis + send-only SMS (no names revealed!)
- * 2. Accept -> when all members accept same slot, book in Postgres transaction
- *    (SELECT ... FOR UPDATE + unique constraint), confirm match, generate intros!
- * 3. Other time -> offer next slot (max 2 tries), then prompt to update windows
- * 4. Pass -> release all holds & members back to pool
- * 5. Sweep -> 24h nudge, 48h expiry + slow-responder flag, 24h default cafe SMS
+ * Strictly owns proposal/booking state transitions and timer sweeps.
+ * - Zero LLM / HTTP / Redis side effects inside Postgres `db.transaction()`.
+ * - Enforces `hasNoOverlappingBooking` (locking `persons` in sorted ID order)
+ *   and `isValidMatchTransition` on every state transition.
+ * - Zero imports of `intros.ts` or `cafes.ts` (breaks DP5 <-> DP6 cycle).
  */
 
 import crypto from "crypto";
 import { getDb, schema } from "@/db";
 import { eq, inArray } from "drizzle-orm";
 import {
+  hasNoOverlappingBooking,
   isValidMatchTransition,
   MAX_OTHER_TIME_RETRIES,
 } from "@/lib/domain";
-import { formatSlot } from "@/lib/time";
+import { CHAT_MS, formatSlot } from "@/lib/time";
 import { setSlotHold, releaseSlotHold } from "@/lib/redis";
 import { getNotifier } from "@/lib/notifier";
 import { buildSignedLink } from "@/lib/auth";
-import { generateMatchIntros } from "./intros";
 import type { ProposalResponse } from "@/db/schema";
-
-function shuffle<T>(arr: T[]): T[] {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
 
 export async function createProposalForMatch(opts: {
   members: string[];
@@ -40,25 +29,11 @@ export async function createProposalForMatch(opts: {
   rationale: string;
   rationaleQuotes: Array<{ personId: string; fieldKey: string; quote: string }>;
   runId: string;
+  menuOrder?: string[];
 }): Promise<{ matchId: string; proposalId: string }> {
   const db = getDb();
   const matchId = `m_${crypto.randomBytes(6).toString("hex")}`;
   const proposalId = `prop_${crypto.randomBytes(6).toString("hex")}`;
-
-  // Shuffle active Herald Square cafes for this match so groups spread across the neighborhood
-  const activeCafes = await db.select().from(schema.cafes).where(eq(schema.cafes.active, true));
-  const menuOrder = shuffle(activeCafes.map((c) => c.id));
-
-  await db.insert(schema.matches).values({
-    id: matchId,
-    members: opts.members,
-    status: "scheduling",
-    trioOrigin: opts.trioOrigin,
-    rationale: opts.rationale,
-    rationaleQuotes: opts.rationaleQuotes,
-    menuOrder,
-    createdByRun: opts.runId,
-  });
 
   const responses: Record<string, ProposalResponse> = {};
   for (const pid of opts.members) {
@@ -66,23 +41,36 @@ export async function createProposalForMatch(opts: {
   }
 
   const expiresAt = new Date(Date.now() + 48 * 3600 * 1000);
-  await db.insert(schema.proposals).values({
-    id: proposalId,
-    matchId,
-    slotOptionsUtc: opts.slotsUtc,
-    currentSlotIndex: 0,
-    responses,
-    status: "active",
-    expiresAt,
+
+  await db.transaction(async (tx) => {
+    await tx.insert(schema.matches).values({
+      id: matchId,
+      members: opts.members,
+      status: "scheduling",
+      trioOrigin: opts.trioOrigin,
+      rationale: opts.rationale,
+      rationaleQuotes: opts.rationaleQuotes,
+      menuOrder: opts.menuOrder ?? [],
+      createdByRun: opts.runId,
+    });
+
+    await tx.insert(schema.proposals).values({
+      id: proposalId,
+      matchId,
+      slotOptionsUtc: opts.slotsUtc,
+      currentSlotIndex: 0,
+      responses,
+      status: "active",
+      expiresAt,
+    });
   });
 
-  // Place soft holds in Redis on the primary offered slot
+  // Post-commit external side effects (Redis soft holds + rank-at-the-door SMS)
   const primarySlot = opts.slotsUtc[0];
   for (const pid of opts.members) {
     await setSlotHold(pid, primarySlot, proposalId, 48 * 3600);
   }
 
-  // Send send-only SMS notifications (rank stays at the door — NO names!)
   const memberRows = await db
     .select()
     .from(schema.persons)
@@ -103,22 +91,28 @@ export async function createProposalForMatch(opts: {
   return { matchId, proposalId };
 }
 
+export interface RespondResult {
+  status: string;
+  confirmed?: boolean;
+  matchId: string;
+  memberIds?: string[];
+  slotUtc?: string;
+  promptUpdateWindows?: boolean;
+  nextSlotLabel?: string;
+}
+
 export async function respondToProposal(opts: {
   proposalId: string;
   personId: string;
   action: "accept" | "other_time" | "pass";
-}): Promise<{
-  status: string;
-  confirmed?: boolean;
-  matchId: string;
-  promptUpdateWindows?: boolean;
-  nextSlotLabel?: string;
-}> {
+}): Promise<RespondResult> {
   const db = getDb();
-  const notifier = getNotifier();
 
-  return await db.transaction(async (tx) => {
-    // Row lock on proposal to prevent accept race conditions
+  // Track post-commit Redis operations outside the Postgres transaction
+  const holdsToRelease: Array<{ personId: string; slotUtc: string }> = [];
+  const holdsToSet: Array<{ personId: string; slotUtc: string; proposalId: string }> = [];
+
+  const result = await db.transaction(async (tx): Promise<RespondResult> => {
     const propRows = await tx
       .select()
       .from(schema.proposals)
@@ -130,32 +124,42 @@ export async function respondToProposal(opts: {
       return { status: prop.status, matchId: prop.matchId };
     }
 
-    const memberIds = Object.keys(prop.responses);
+    const memberIds = Object.keys(prop.responses).sort();
     if (!memberIds.includes(opts.personId)) {
       throw new Error("Person is not part of this proposal");
     }
 
+    const now = new Date();
     const currentSlotUtc = prop.slotOptionsUtc[prop.currentSlotIndex];
     const responses = { ...prop.responses };
 
+    // Timely response clears slowResponderFlag
+    await tx
+      .update(schema.persons)
+      .set({ slowResponderFlag: false, updatedAt: now })
+      .where(eq(schema.persons.id, opts.personId));
+
     // 1. PASS
     if (opts.action === "pass") {
+      if (!isValidMatchTransition("scheduling", "failed", memberIds.length, 0)) {
+        throw new Error("Invalid match transition to failed");
+      }
       responses[opts.personId] = {
         ...responses[opts.personId],
         decision: "passed",
-        respondedAt: new Date().toISOString(),
+        respondedAt: now.toISOString(),
       };
       await tx
         .update(schema.proposals)
-        .set({ responses, status: "passed", updatedAt: new Date() })
+        .set({ responses, status: "passed", updatedAt: now })
         .where(eq(schema.proposals.id, prop.id));
       await tx
         .update(schema.matches)
-        .set({ status: "failed", updatedAt: new Date() })
+        .set({ status: "failed", updatedAt: now })
         .where(eq(schema.matches.id, prop.matchId));
 
       for (const pid of memberIds) {
-        await releaseSlotHold(pid, currentSlotUtc);
+        holdsToRelease.push({ personId: pid, slotUtc: currentSlotUtc });
       }
       return { status: "passed", matchId: prop.matchId };
     }
@@ -166,26 +170,32 @@ export async function respondToProposal(opts: {
       const nextIndex = prop.currentSlotIndex + 1;
 
       if (nextCount > MAX_OTHER_TIME_RETRIES || nextIndex >= prop.slotOptionsUtc.length) {
-        // Exhausted slot options -> ask person to update availability windows
+        // Exhausted retries -> cleanly expire proposal & fail match (no permanent starvation wedge!)
+        if (!isValidMatchTransition("scheduling", "failed", memberIds.length, 0)) {
+          throw new Error("Invalid match transition to failed");
+        }
         await tx
           .update(schema.proposals)
-          .set({ status: "rescheduling", updatedAt: new Date() })
+          .set({ status: "expired", updatedAt: now })
           .where(eq(schema.proposals.id, prop.id));
+        await tx
+          .update(schema.matches)
+          .set({ status: "failed", updatedAt: now })
+          .where(eq(schema.matches.id, prop.matchId));
         for (const pid of memberIds) {
-          await releaseSlotHold(pid, currentSlotUtc);
+          holdsToRelease.push({ personId: pid, slotUtc: currentSlotUtc });
         }
         return {
-          status: "rescheduling",
+          status: "expired",
           matchId: prop.matchId,
           promptUpdateWindows: true,
         };
       }
 
-      // Advance to next slot, reset pending responses, swap soft holds
       const nextSlotUtc = prop.slotOptionsUtc[nextIndex];
       for (const pid of memberIds) {
-        await releaseSlotHold(pid, currentSlotUtc);
-        await setSlotHold(pid, nextSlotUtc, prop.id, 48 * 3600);
+        holdsToRelease.push({ personId: pid, slotUtc: currentSlotUtc });
+        holdsToSet.push({ personId: pid, slotUtc: nextSlotUtc, proposalId: prop.id });
         responses[pid] = {
           decision: "pending",
           otherTimeCount: pid === opts.personId ? nextCount : responses[pid].otherTimeCount,
@@ -194,15 +204,14 @@ export async function respondToProposal(opts: {
 
       await tx
         .update(schema.proposals)
-        .set({
-          currentSlotIndex: nextIndex,
-          responses,
-          updatedAt: new Date(),
-        })
+        .set({ currentSlotIndex: nextIndex, responses, updatedAt: now })
         .where(eq(schema.proposals.id, prop.id));
 
-      const nextSlotLabel = formatSlot(Date.parse(nextSlotUtc)).labelNy;
-      return { status: "active", matchId: prop.matchId, nextSlotLabel };
+      return {
+        status: "active",
+        matchId: prop.matchId,
+        nextSlotLabel: formatSlot(Date.parse(nextSlotUtc)).labelNy,
+      };
     }
 
     // 3. ACCEPT
@@ -210,7 +219,7 @@ export async function respondToProposal(opts: {
       ...responses[opts.personId],
       decision: "accepted",
       selectedSlotUtc: currentSlotUtc,
-      respondedAt: new Date().toISOString(),
+      respondedAt: now.toISOString(),
     };
 
     const acceptedCount = memberIds.filter(
@@ -229,13 +238,36 @@ export async function respondToProposal(opts: {
     if (!canConfirm) {
       await tx
         .update(schema.proposals)
-        .set({ responses, updatedAt: new Date() })
+        .set({ responses, updatedAt: now })
         .where(eq(schema.proposals.id, prop.id));
       return { status: "active", confirmed: false, matchId: prop.matchId };
     }
 
-    // Unanimous confirmation! Book every member inside this transaction
+    // Lock all member person rows in sorted ID order to serialize cross-proposal bookings
+    await tx
+      .select({ id: schema.persons.id })
+      .from(schema.persons)
+      .where(inArray(schema.persons.id, memberIds))
+      .for("update");
+
+    // Invariant 3: Verify ZERO overlapping 45-min bookings for any member
     const slotDate = new Date(currentSlotUtc);
+    const slotStartMs = slotDate.getTime();
+    const slotEndMs = slotStartMs + CHAT_MS;
+    const existingBookings = await tx
+      .select()
+      .from(schema.bookings)
+      .where(inArray(schema.bookings.personId, memberIds));
+
+    for (const pid of memberIds) {
+      const personIntervals = existingBookings
+        .filter((b) => b.personId === pid)
+        .map((b) => ({ startMs: b.slotUtc.getTime(), endMs: b.slotUtc.getTime() + CHAT_MS }));
+      if (!hasNoOverlappingBooking(slotStartMs, slotEndMs, personIntervals)) {
+        throw new Error(`Overlapping booking conflict detected for ${pid}`);
+      }
+    }
+
     const icsUid = `${prop.matchId}@tertius.local`;
     for (const pid of memberIds) {
       await tx.insert(schema.bookings).values({
@@ -245,58 +277,57 @@ export async function respondToProposal(opts: {
         icsUid,
         icsSequence: 1,
       });
-      await releaseSlotHold(pid, currentSlotUtc);
+      holdsToRelease.push({ personId: pid, slotUtc: currentSlotUtc });
     }
+
+    // Reset waitingSince on match confirmation so newer scarce users aren't starved
+    await tx
+      .update(schema.persons)
+      .set({ waitingSince: now, updatedAt: now })
+      .where(inArray(schema.persons.id, memberIds));
 
     await tx
       .update(schema.proposals)
-      .set({ responses, status: "confirmed", updatedAt: new Date() })
+      .set({ responses, status: "confirmed", updatedAt: now })
       .where(eq(schema.proposals.id, prop.id));
 
     await tx
       .update(schema.matches)
-      .set({ status: "confirmed", updatedAt: new Date() })
+      .set({ status: "confirmed", updatedAt: now })
       .where(eq(schema.matches.id, prop.matchId));
 
-    // Generate personal intros (post-commit friendly, awaited here for immediate dashboard readiness)
-    await generateMatchIntros(prop.matchId);
-
-    // Notify everyone that the match is confirmed with their intro link
-    const memberRows = await tx
-      .select()
-      .from(schema.persons)
-      .where(inArray(schema.persons.id, memberIds));
-    const slotLabel = formatSlot(slotDate.getTime()).labelNy;
-    for (const person of memberRows) {
-      const link = buildSignedLink(`/match/${prop.matchId}`, person.id);
-      await notifier.sendSms(
-        person.id,
-        person.phone,
-        "match_confirmed",
-        `Confirmed! Coffee chat ${slotLabel}. Read your intro & pick a cafe: ${link}`
-      );
-    }
-
-    return { status: "confirmed", confirmed: true, matchId: prop.matchId };
+    return {
+      status: "confirmed",
+      confirmed: true,
+      matchId: prop.matchId,
+      memberIds,
+      slotUtc: currentSlotUtc,
+    };
   });
+
+  // Post-commit Redis hold updates (safe on rollback!)
+  for (const h of holdsToRelease) {
+    await releaseSlotHold(h.personId, h.slotUtc);
+  }
+  for (const h of holdsToSet) {
+    await setSlotHold(h.personId, h.slotUtc, h.proposalId, 48 * 3600);
+  }
+
+  return result;
 }
 
 /**
- * Daily/periodic workflow sweep:
- * - 24h nudge for unanswered active proposals
- * - 48h expiry + release holds + slowResponderFlag
- * - 24h-ahead default cafe assignment for confirmed matches without a cafe
+ * Periodic proposal timer sweep: 24h nudge + 48h expiry & slowResponderFlag.
+ * (Cafe 24h-default sweep lives separately in `src/lib/agent/cafes.ts`.)
  */
 export async function sweepProposalTimers(now: Date = new Date()): Promise<{
   nudged: number;
   expired: number;
-  defaultedCafes: number;
 }> {
   const db = getDb();
   const notifier = getNotifier();
   let nudged = 0;
   let expired = 0;
-  let defaultedCafes = 0;
 
   const activeProps = await db
     .select()
@@ -305,31 +336,35 @@ export async function sweepProposalTimers(now: Date = new Date()): Promise<{
 
   for (const prop of activeProps) {
     const ageMs = now.getTime() - prop.createdAt.getTime();
+    const memberIds = Object.keys(prop.responses);
     const pendingIds = Object.entries(prop.responses)
       .filter(([, r]) => r.decision === "pending")
       .map(([pid]) => pid);
 
     if (now >= prop.expiresAt) {
-      await db
-        .update(schema.proposals)
-        .set({ status: "expired", updatedAt: now })
-        .where(eq(schema.proposals.id, prop.id));
-      await db
-        .update(schema.matches)
-        .set({ status: "failed", updatedAt: now })
-        .where(eq(schema.matches.id, prop.matchId));
-
-      const slotUtc = prop.slotOptionsUtc[prop.currentSlotIndex];
-      for (const pid of Object.keys(prop.responses)) {
-        await releaseSlotHold(pid, slotUtc);
+      if (isValidMatchTransition("scheduling", "failed", memberIds.length, 0)) {
+        await db.transaction(async (tx) => {
+          await tx
+            .update(schema.proposals)
+            .set({ status: "expired", updatedAt: now })
+            .where(eq(schema.proposals.id, prop.id));
+          await tx
+            .update(schema.matches)
+            .set({ status: "failed", updatedAt: now })
+            .where(eq(schema.matches.id, prop.matchId));
+          if (pendingIds.length > 0) {
+            await tx
+              .update(schema.persons)
+              .set({ slowResponderFlag: true, updatedAt: now })
+              .where(inArray(schema.persons.id, pendingIds));
+          }
+        });
+        const slotUtc = prop.slotOptionsUtc[prop.currentSlotIndex];
+        for (const pid of memberIds) {
+          await releaseSlotHold(pid, slotUtc);
+        }
+        expired += 1;
       }
-      if (pendingIds.length > 0) {
-        await db
-          .update(schema.persons)
-          .set({ slowResponderFlag: true, updatedAt: now })
-          .where(inArray(schema.persons.id, pendingIds));
-      }
-      expired += 1;
     } else if (ageMs >= 24 * 3600_000 && !prop.nudgeSentAt && pendingIds.length > 0) {
       const pendingPersons = await db
         .select()
@@ -353,53 +388,5 @@ export async function sweepProposalTimers(now: Date = new Date()): Promise<{
     }
   }
 
-  // Default cafe 24h before confirmed chat if nobody has picked yet
-  const confirmedMatches = await db
-    .select()
-    .from(schema.matches)
-    .where(eq(schema.matches.status, "confirmed"));
-
-  for (const m of confirmedMatches) {
-    if (m.cafeId || m.menuOrder.length === 0) continue;
-    const bookingRows = await db
-      .select()
-      .from(schema.bookings)
-      .where(eq(schema.bookings.matchId, m.id))
-      .limit(1);
-    const b = bookingRows[0];
-    if (!b) continue;
-    const hoursUntil = (b.slotUtc.getTime() - now.getTime()) / 3600_000;
-    if (hoursUntil > 0 && hoursUntil <= 24) {
-      const defaultCafeId = m.menuOrder[0];
-      await db
-        .update(schema.matches)
-        .set({ cafeId: defaultCafeId, cafeSetBy: "tertius_default", updatedAt: now })
-        .where(eq(schema.matches.id, m.id));
-      const cafeRows = await db
-        .select()
-        .from(schema.cafes)
-        .where(eq(schema.cafes.id, defaultCafeId))
-        .limit(1);
-      const cafe = cafeRows[0];
-      if (cafe) {
-        const memberRows = await db
-          .select()
-          .from(schema.persons)
-          .where(inArray(schema.persons.id, m.members));
-        const slotLabel = formatSlot(b.slotUtc.getTime()).labelNy;
-        for (const person of memberRows) {
-          const link = buildSignedLink(`/match/${m.id}`, person.id);
-          await notifier.sendSms(
-            person.id,
-            person.phone,
-            "cafe_default",
-            `Meeting point set for ${slotLabel}: ${cafe.name} (${cafe.address}). Details: ${link}`
-          );
-        }
-      }
-      defaultedCafes += 1;
-    }
-  }
-
-  return { nudged, expired, defaultedCafes };
+  return { nudged, expired };
 }

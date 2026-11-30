@@ -23,9 +23,30 @@ import { buildRoomSnapshot, RoomSnapshot } from "./snapshot";
 import { buildSystemBlocks, getCompileManifest } from "./mindprint";
 import { ShortlistOutputSchema, DecideOutputSchema } from "./schemas";
 import { createProposalForMatch } from "./proposals";
+import { getShuffledCafeOrder } from "./cafes";
 import { validateActionAgainstSnapshot } from "./validate";
 
 const MATCHING_BUNDLES = ["system-spec", "matching-and-serendipity"] as const;
+
+/**
+ * Pick up to `maxCount` shared slots diversified across distinct time blocks
+ * (at least 90 minutes apart) so offered slots don't collapse into one afternoon.
+ */
+function pickDiversifiedSlots<T extends { startMs: number }>(slots: T[], maxCount = 6): T[] {
+  const MIN_GAP_MS = 90 * 60 * 1000;
+  const diverse: T[] = [];
+  for (const s of slots) {
+    if (diverse.length >= maxCount) break;
+    if (diverse.every((d) => Math.abs(d.startMs - s.startMs) >= MIN_GAP_MS)) {
+      diverse.push(s);
+    }
+  }
+  for (const s of slots) {
+    if (diverse.length >= maxCount) break;
+    if (!diverse.includes(s)) diverse.push(s);
+  }
+  return diverse.sort((a, b) => a.startMs - b.startMs);
+}
 
 export interface RunResult {
   runId: string;
@@ -134,7 +155,7 @@ Return ONLY valid JSON matching ShortlistOutput:
     const slotCheck = checkSlots(memberSlots);
     return {
       ...c,
-      sharedSlots: slotCheck.sharedSlots.slice(0, 6), // earliest 6 shared 45-min slots
+      sharedSlots: pickDiversifiedSlots(slotCheck.sharedSlots, 6),
       bottleneckMemberId: slotCheck.bottleneckMemberId,
     };
   });
@@ -241,6 +262,7 @@ Return ONLY valid JSON matching DecideOutput:
     }
 
     if (action.type === "propose_match") {
+      const menuOrder = await getShuffledCafeOrder();
       const created = await createProposalForMatch({
         members: action.members,
         trioOrigin: action.trioOrigin,
@@ -248,6 +270,7 @@ Return ONLY valid JSON matching DecideOutput:
         rationale: action.rationale,
         rationaleQuotes: action.rationaleQuotes,
         runId,
+        menuOrder,
       });
       action.members.forEach((m) => proposedInThisRun.add(m));
       actionsExecuted.push({ ...action, ...created });

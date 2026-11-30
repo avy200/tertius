@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { eq } from "drizzle-orm";
-import { getNotifier } from "@/lib/notifier";
+import { getOtpVerifier } from "@/lib/otp";
 import { z } from "zod";
 
 const BodySchema = z.object({
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const res = await getNotifier().sendVerificationCode(normalized);
+    const res = await getOtpVerifier().sendVerificationCode(normalized);
     return NextResponse.json({
       ok: res.sent,
       ...(res.devCode ? { devCode: res.devCode } : {}),

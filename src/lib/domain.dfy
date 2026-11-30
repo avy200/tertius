@@ -355,7 +355,7 @@ method assembleIntroInputs(recipientId: string, allMembers: seq<IntroMemberInput
   }
 }
 
-method verifyRationaleQuotes(quotes: seq<RationaleQuoteCheck>, approvedFieldsByPerson: map<string, seq<ProfileField>>) returns (res: GroupValidationResult)
+method verifyRationaleQuotes(quotes: seq<RationaleQuoteCheck>, approvedFieldsByPerson: map<string, seq<ProfileField>>, allowedMemberIds: Option<seq<string>>) returns (res: GroupValidationResult)
 {
   if (|quotes| == 0) {
     return GroupValidationResult(false, "Rationale must quote at least one approved profile field");
@@ -364,6 +364,18 @@ method verifyRationaleQuotes(quotes: seq<RationaleQuoteCheck>, approvedFieldsByP
   while (i < |quotes|)
   {
     var q := quotes[i];
+    var trimmed := StringTrim(q.quote);
+    if (|trimmed| < 4) {
+      return GroupValidationResult(false, "Rationale quote must be at least 4 non-whitespace characters");
+    }
+    match allowedMemberIds {
+      case Some(i_allowedMemberIds_val) =>
+        if !((q.personId in i_allowedMemberIds_val)) {
+          return GroupValidationResult(false, (("Quoted person " + q.personId) + " is not a member of this match"));
+        }
+      case None =>
+
+    }
     if (q.personId in approvedFieldsByPerson) {
       var i_fields_val := approvedFieldsByPerson[q.personId];
       var foundField := None;
@@ -378,7 +390,7 @@ method verifyRationaleQuotes(quotes: seq<RationaleQuoteCheck>, approvedFieldsByP
       }
       match foundField {
         case Some(i_foundField_val) =>
-          if !((StringIndexOf(StringToLower(i_foundField_val.value), StringToLower(StringTrim(q.quote))) >= 0)) {
+          if !((StringIndexOf(StringToLower(i_foundField_val.value), StringToLower(trimmed)) >= 0)) {
             return GroupValidationResult(false, ((((("Quote \"" + q.quote) + "\" not found in ") + q.personId) + ".") + q.fieldKey));
           }
           i := (i + 1);

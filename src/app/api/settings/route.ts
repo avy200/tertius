@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { eq } from "drizzle-orm";
 import { withUserAuth, clearSessionCookie } from "@/lib/auth";
+import { releaseSlotHold } from "@/lib/redis";
 import { z } from "zod";
 
 const SettingsSchema = z.object({
@@ -37,7 +38,34 @@ export const PATCH = withUserAuth(async (req, personId) => {
  */
 export const DELETE = withUserAuth(async (_req, personId) => {
   const db = getDb();
+  const holdsToRelease: Array<{ personId: string; slotUtc: string }> = [];
+
   await db.transaction(async (tx) => {
+    // Fail any active proposals involving this person so counterparties aren't stranded
+    const activeProps = await tx
+      .select()
+      .from(schema.proposals)
+      .where(eq(schema.proposals.status, "active"));
+    const now = new Date();
+    for (const prop of activeProps) {
+      const memberIds = Object.keys(prop.responses);
+      if (!memberIds.includes(personId)) continue;
+      await tx
+        .update(schema.proposals)
+        .set({ status: "passed", updatedAt: now })
+        .where(eq(schema.proposals.id, prop.id));
+      await tx
+        .update(schema.matches)
+        .set({ status: "failed", updatedAt: now })
+        .where(eq(schema.matches.id, prop.matchId));
+      const slotUtc = prop.slotOptionsUtc[prop.currentSlotIndex];
+      if (slotUtc) {
+        for (const pid of memberIds) {
+          holdsToRelease.push({ personId: pid, slotUtc });
+        }
+      }
+    }
+
     await tx.delete(schema.profiles).where(eq(schema.profiles.personId, personId));
     await tx.delete(schema.interviewTurns).where(eq(schema.interviewTurns.personId, personId));
     await tx.delete(schema.intros).where(eq(schema.intros.recipientId, personId));
@@ -51,9 +79,13 @@ export const DELETE = withUserAuth(async (_req, personId) => {
       .where(eq(schema.feedback.personId, personId));
     await tx
       .update(schema.persons)
-      .set({ status: "opted_out", optedIn: false, updatedAt: new Date() })
+      .set({ status: "opted_out", optedIn: false, updatedAt: now })
       .where(eq(schema.persons.id, personId));
   });
+
+  for (const h of holdsToRelease) {
+    await releaseSlotHold(h.personId, h.slotUtc);
+  }
 
   await clearSessionCookie();
   return NextResponse.json({ ok: true, deleted: true });

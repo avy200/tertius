@@ -68,27 +68,25 @@ Return ONLY valid JSON:
     );
     return res.data;
   } catch {
-    const userMsgs = turns.filter((t) => t.role === "user").map((t) => t.content);
+    // Safe fallback: never auto-expose raw interview turns as shareable before user edits
     return {
-      bio:
-        userMsgs[0]?.slice(0, 220) ||
-        `${person.role} on ${person.team} curious about cross-disciplinary conversations.`,
+      bio: `${person.role} on ${person.team} curious about cross-disciplinary conversations.`,
       tags: [person.team.toLowerCase(), "coffee-chats"],
       fields: [
         {
           key: "obsession",
-          value: userMsgs[0] ?? "Current problem I'm chewing on",
-          visibility: "shareable",
+          value: "Edit with the problem you're chewing on right now",
+          visibility: "matching_only",
         },
         {
           key: "teachable",
-          value: userMsgs[1] ?? `20-minute crash course on ${person.role}`,
-          visibility: "shareable",
+          value: `20-minute crash course on ${person.role}`,
+          visibility: "matching_only",
         },
         {
           key: "ask",
-          value: userMsgs[2] ?? "Fresh perspective from outside my team",
-          visibility: "shareable",
+          value: "Fresh perspective from outside my team",
+          visibility: "matching_only",
         },
       ],
     };

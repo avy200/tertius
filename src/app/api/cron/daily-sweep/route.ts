@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sweepProposalTimers } from "@/lib/agent/proposals";
+import { sweepDefaultCafes } from "@/lib/agent/cafes";
 import { runTertiusMatching } from "@/lib/agent/runner";
 import { getEnv, hasLlmCredentials } from "@/lib/env";
 
@@ -10,11 +11,19 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const sweep = await sweepProposalTimers();
+  const [proposalSweep, defaultedCafes] = await Promise.all([
+    sweepProposalTimers(),
+    sweepDefaultCafes(),
+  ]);
+
   let matching = null;
   if (hasLlmCredentials()) {
     matching = await runTertiusMatching({ trigger: "daily_cron", bypassDebounce: true });
   }
 
-  return NextResponse.json({ ok: true, sweep, matching });
+  return NextResponse.json({
+    ok: true,
+    sweep: { ...proposalSweep, defaultedCafes },
+    matching,
+  });
 }

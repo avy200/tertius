@@ -154,6 +154,24 @@ describe("domain.ts — Verified Core Invariants", () => {
         approved
       ).valid
     ).toBe(false);
+
+    // Regression: whitespace-only quote must not pass via "".includes("")
+    expect(
+      verifyRationaleQuotes(
+        [{ personId: "p_001", fieldKey: "ask", quote: "    " }],
+        approved,
+        ["p_001", "p_002"]
+      ).valid
+    ).toBe(false);
+
+    // Regression: cross-candidate quote (quoting someone not in action.members) must fail
+    expect(
+      verifyRationaleQuotes(
+        [{ personId: "p_001", fieldKey: "ask", quote: "usage-based plans" }],
+        approved,
+        ["p_002", "p_003"]
+      ).valid
+    ).toBe(false);
   });
 });
 

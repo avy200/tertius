@@ -145,4 +145,16 @@ describe("Enforceable Architecture", () => {
     }
     expect(offenders).toEqual([]);
   });
+
+  it("Axiomatic decoupling: proposals.ts never imports intros/cafes (DP5 -/-> DP6) and notifier.ts never owns OTP (DP3 -/-> DP5)", () => {
+    const proposalsSrc = stripComments(
+      fs.readFileSync(path.join(SRC_ROOT, "lib", "agent", "proposals.ts"), "utf8")
+    );
+    expect(proposalsSrc).not.toMatch(/from\s+["']\.\/intros["']|from\s+["']\.\/cafes["']/);
+
+    const notifierSrc = stripComments(
+      fs.readFileSync(path.join(SRC_ROOT, "lib", "notifier.ts"), "utf8")
+    );
+    expect(notifierSrc).not.toMatch(/\botpCodes\b|\bverifyCode\b/);
+  });
 });

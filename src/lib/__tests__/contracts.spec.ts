@@ -15,6 +15,7 @@ import {
 } from "@/lib/agent/schemas";
 import { extractJsonFromText } from "@/lib/model";
 import { validateActionAgainstSnapshot } from "@/lib/agent/validate";
+import { signToken, verifyToken } from "@/lib/auth";
 import type { RoomSnapshot } from "@/lib/agent/snapshot";
 
 const BASE_SNAPSHOT: RoomSnapshot = {
@@ -239,5 +240,14 @@ describe("I/O Boundary Contract Tests (Tertius JSON Schemas)", () => {
     );
     expect(doubleProp.valid).toBe(false);
     expect(doubleProp.reason).toMatch(/live proposal/i);
+  });
+
+  it("Auth token verification enforces path scope and never crashes on mismatched signature length", () => {
+    const scoped = signToken("p_001", 3600, "/proposal/prop_abc");
+    expect(verifyToken(scoped, "/proposal/prop_abc")?.sub).toBe("p_001");
+    // Scoped SMS link must NOT authorize another path like /api/settings
+    expect(verifyToken(scoped, "/api/settings")).toBeNull();
+    // Malformed / short signature must return null (never throw RangeError from timingSafeEqual)
+    expect(verifyToken(`${scoped.split(".")[0]}.short`)).toBeNull();
   });
 });

@@ -343,17 +343,29 @@ export interface RationaleQuoteCheck {
 
 /**
  * Hallucination control: every rationale quote must appear verbatim inside
- * the cited member's approved profile fields.
+ * the cited member's approved profile fields, be non-trivial (>= 4 non-space chars),
+ * and belong to a member of the proposed match when `allowedMemberIds` is supplied.
  */
 export function verifyRationaleQuotes(
   quotes: RationaleQuoteCheck[],
-  approvedFieldsByPerson: Record<string, ProfileField[]>
+  approvedFieldsByPerson: Record<string, ProfileField[]>,
+  allowedMemberIds?: string[]
 ): GroupValidationResult {
   if (quotes.length === 0) {
     return { valid: false, reason: "Rationale must quote at least one approved profile field" };
   }
   for (let i = 0; i < quotes.length; i++) {
     const q = quotes[i];
+    const trimmed = q.quote.trim();
+    if (trimmed.length < 4) {
+      return { valid: false, reason: "Rationale quote must be at least 4 non-whitespace characters" };
+    }
+    if (allowedMemberIds && !allowedMemberIds.includes(q.personId)) {
+      return {
+        valid: false,
+        reason: `Quoted person ${q.personId} is not a member of this match`,
+      };
+    }
     const fields = approvedFieldsByPerson[q.personId];
     if (!fields) {
       return { valid: false, reason: `Quoted person ${q.personId} not found in approved profiles` };
@@ -368,7 +380,7 @@ export function verifyRationaleQuotes(
     if (!foundField) {
       return { valid: false, reason: `Field ${q.fieldKey} not found on ${q.personId}` };
     }
-    if (!foundField.value.toLowerCase().includes(q.quote.trim().toLowerCase())) {
+    if (!foundField.value.toLowerCase().includes(trimmed.toLowerCase())) {
       return {
         valid: false,
         reason: `Quote "${q.quote}" not found in ${q.personId}.${q.fieldKey}`,

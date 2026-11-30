@@ -1,5 +1,5 @@
 /**
- * auth.ts — Signed Session Cookies, Expiring Action Links & Diagnostics Auth Wrapper
+ * auth.ts — Signed Session Cookies, Scoped Expiring Action Links & Route Auth Wrappers
  */
 
 import crypto from "crypto";
@@ -12,7 +12,14 @@ const SESSION_COOKIE = "tertius_session";
 interface TokenPayload {
   sub: string; // personId e.g. "p_001"
   exp: number; // epoch seconds
-  scope?: string;
+  scope?: string; // path prefix for scoped SMS action links
+}
+
+export function constantTimeEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
 }
 
 export function signToken(personId: string, ttlSeconds = 7 * 24 * 3600, scope?: string): string {
@@ -29,7 +36,7 @@ export function signToken(personId: string, ttlSeconds = 7 * 24 * 3600, scope?: 
   return `${encoded}.${sig}`;
 }
 
-export function verifyToken(token: string): TokenPayload | null {
+export function verifyToken(token: string, requiredPath?: string): TokenPayload | null {
   const parts = token.split(".");
   if (parts.length !== 2) return null;
   const [encoded, sig] = parts;
@@ -37,12 +44,15 @@ export function verifyToken(token: string): TokenPayload | null {
     .createHmac("sha256", getEnv().sessionSecret)
     .update(encoded)
     .digest("base64url");
-  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) {
+  if (!constantTimeEqual(sig, expected)) {
     return null;
   }
   try {
     const payload = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8")) as TokenPayload;
     if (payload.exp < Math.floor(Date.now() / 1000)) return null;
+    if (payload.scope && requiredPath && payload.scope !== requiredPath) {
+      return null;
+    }
     return payload;
   } catch {
     return null;
@@ -78,7 +88,7 @@ export async function getSessionPersonId(request?: Request): Promise<string | nu
     const url = new URL(request.url);
     const linkToken = url.searchParams.get("t");
     if (linkToken) {
-      const payload = verifyToken(linkToken);
+      const payload = verifyToken(linkToken, url.pathname);
       if (payload) return payload.sub;
     }
   }
@@ -99,7 +109,7 @@ export function isDiagAuthorized(request: Request): { ok: boolean; status: numbe
   }
   const header = request.headers.get("authorization") ?? "";
   const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-  if (!token || token !== env.diagToken) {
+  if (!token || !constantTimeEqual(token, env.diagToken)) {
     return { ok: false, status: 401, error: "Unauthorized" };
   }
   return { ok: true, status: 200 };

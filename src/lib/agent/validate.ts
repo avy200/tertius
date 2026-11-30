@@ -74,7 +74,7 @@ export function validateActionAgainstSnapshot(
     for (const [pid, prof] of Object.entries(ctx.fullProfilesByPerson)) {
       fieldsMap[pid] = prof.fields;
     }
-    return verifyRationaleQuotes(action.rationaleQuotes, fieldsMap);
+    return verifyRationaleQuotes(action.rationaleQuotes, fieldsMap, action.members);
   }
 
   return { valid: true, reason: "ok" };

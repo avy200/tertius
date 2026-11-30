@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { eq } from "drizzle-orm";
 import { withUserAuth } from "@/lib/auth";
+import { isValidMatchTransition } from "@/lib/domain";
 import { z } from "zod";
 
 const FeedbackSchema = z.object({
@@ -43,11 +44,14 @@ export const POST = withUserAuth(async (req, personId) => {
         },
       });
 
-    // Mark match completed once feedback arrives
-    await db
-      .update(schema.matches)
-      .set({ status: "completed", updatedAt: new Date() })
-      .where(eq(schema.matches.id, body.matchId));
+    // Enforce state machine (Invariant 5): only confirmed matches transition to completed
+    const match = matchRows[0];
+    if (isValidMatchTransition(match.status, "completed", match.members.length, match.members.length)) {
+      await db
+        .update(schema.matches)
+        .set({ status: "completed", updatedAt: new Date() })
+        .where(eq(schema.matches.id, body.matchId));
+    }
 
     return NextResponse.json({ ok: true });
   } catch (err) {
