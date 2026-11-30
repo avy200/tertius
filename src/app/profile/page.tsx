@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { NavBar } from "@/components/NavBar";
+import { OnboardingSteps } from "@/components/OnboardingSteps";
 import type { ProfileField } from "@/lib/domain";
 
 const FIELD_LABELS: Record<string, string> = {
@@ -19,20 +20,13 @@ export default function ProfilePage() {
   const [bio, setBio] = useState("");
   const [tags, setTags] = useState("");
   const [fields, setFields] = useState<ProfileField[]>([]);
+  const [isApproved, setIsApproved] = useState(false);
+  const [version, setVersion] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    const draftRaw = sessionStorage.getItem("tertius_draft_profile");
-    if (draftRaw) {
-      const draft = JSON.parse(draftRaw);
-      setBio(draft.bio ?? "");
-      setTags((draft.tags ?? []).join(", "));
-      setFields(draft.fields ?? []);
-      sessionStorage.removeItem("tertius_draft_profile");
-      return;
-    }
-
     fetch("/api/me")
       .then((r) => {
         if (r.status === 401) {
@@ -46,6 +40,8 @@ export default function ProfilePage() {
         setBio(d.profile.bio);
         setTags((d.profile.tags ?? []).join(", "));
         setFields(d.profile.fields ?? []);
+        setIsApproved(Boolean(d.profile.approvedAt));
+        setVersion(d.profile.version ?? null);
       });
   }, [router]);
 
@@ -61,6 +57,16 @@ export default function ProfilePage() {
 
   function updateValue(idx: number, val: string) {
     setFields((prev) => prev.map((f, i) => (i === idx ? { ...f, value: val } : f)));
+  }
+
+  async function reInterview() {
+    setResetting(true);
+    await fetch("/api/interview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reset: true }),
+    });
+    router.push("/interview");
   }
 
   async function saveProfile(e: React.FormEvent) {
@@ -82,8 +88,13 @@ export default function ProfilePage() {
         }),
       });
       if (!res.ok) throw new Error("Failed to save profile");
-      setSavedMsg("Profile approved and versioned!");
-      setTimeout(() => router.push("/availability"), 700);
+      const data = await res.json();
+      setIsApproved(true);
+      setVersion(data.profile?.version ?? version);
+      setSavedMsg("Bio & profile saved!");
+      if (!isApproved) {
+        setTimeout(() => router.push("/availability"), 700);
+      }
     } finally {
       setSaving(false);
     }
@@ -93,11 +104,39 @@ export default function ProfilePage() {
     <div className="min-h-screen bg-[#0c0618]">
       <NavBar />
       <main className="mx-auto max-w-2xl px-4 py-6">
-        <h1 className="text-xl font-semibold text-white">Review & Approve Your Profile</h1>
-        <p className="mt-1 text-xs text-slate-400">
-          Toggle each field between <span className="text-cyan-300">Shareable in intros</span> and{" "}
-          <span className="text-fuchsia-300">Matching only</span> (code-enforced: matching-only fields never appear in another person&apos;s intro).
-        </p>
+        <OnboardingSteps current={2} />
+
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-xl font-semibold text-white">Your Bio & Profile</h1>
+              {version !== null && (
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                    isApproved
+                      ? "border border-emerald-400/40 bg-emerald-500/10 text-emerald-300"
+                      : "border border-amber-400/40 bg-amber-500/10 text-amber-200"
+                  }`}
+                >
+                  {isApproved ? `Approved v${version}` : "Draft — review & approve"}
+                </span>
+              )}
+            </div>
+            <p className="mt-1 text-xs text-slate-400">
+              Edit your bio anytime. Toggle each field between{" "}
+              <span className="text-cyan-300">Shareable in intros</span> and{" "}
+              <span className="text-fuchsia-300">Matching only</span>.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={reInterview}
+            disabled={resetting}
+            className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-white/10 disabled:opacity-50"
+          >
+            {resetting ? "Resetting..." : "Re-interview with Tertius"}
+          </button>
+        </div>
 
         <form onSubmit={saveProfile} className="mt-6 space-y-5">
           <div>
@@ -128,8 +167,8 @@ export default function ProfilePage() {
                     onClick={() => toggleVisibility(idx)}
                     className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
                       f.visibility === "shareable"
-                        ? "bg-cyan-500/20 text-cyan-300 border border-cyan-400/40"
-                        : "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/40"
+                        ? "border border-cyan-400/40 bg-cyan-500/20 text-cyan-300"
+                        : "border border-fuchsia-400/40 bg-fuchsia-500/20 text-fuchsia-300"
                     }`}
                   >
                     {f.visibility === "shareable" ? "Shareable in intros" : "Matching only"}
@@ -164,7 +203,7 @@ export default function ProfilePage() {
             disabled={saving || fields.length === 0}
             className="w-full rounded-lg bg-gradient-to-r from-fuchsia-600 to-cyan-500 px-4 py-3 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-50"
           >
-            {saving ? "Saving..." : "Approve Profile"}
+            {saving ? "Saving..." : isApproved ? "Save Bio Changes" : "Approve Bio & Continue →"}
           </button>
         </form>
       </main>

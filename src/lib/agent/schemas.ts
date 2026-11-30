@@ -102,6 +102,15 @@ export const MatchBriefOutputSchema = z.object({
   deeperQuestion: z.string().min(10),
 });
 
+// Onboarding: Conversational Turn (agent decides when enough material is gathered)
+export const InterviewTurnOutputSchema = z.object({
+  reply: z.string().min(5),
+  done: z.boolean().default(false),
+  hooksCovered: z.array(z.string()).default([]),
+});
+
+export type InterviewTurnOutput = z.infer<typeof InterviewTurnOutputSchema>;
+
 // Onboarding: Profile Draft
 export const ProfileDraftOutputSchema = z.object({
   bio: z.string().min(20),

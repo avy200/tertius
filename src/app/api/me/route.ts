@@ -4,6 +4,15 @@ import { desc, eq } from "drizzle-orm";
 import { withUserAuth } from "@/lib/auth";
 import { getPersonGoogleCalendarStatus } from "@/lib/google-calendar";
 import { formatSlot } from "@/lib/time";
+import { z } from "zod";
+
+const UpdateBasicsSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  role: z.string().trim().min(1).max(80),
+  team: z.string().trim().min(1).max(80),
+  email: z.string().trim().email().optional(),
+  seniority: z.enum(["junior", "mid", "senior", "exec"]).optional(),
+});
 
 export const GET = withUserAuth(async (_req, personId) => {
   const db = getDb();
@@ -70,4 +79,30 @@ export const GET = withUserAuth(async (_req, personId) => {
     matches: myMatches,
     cafes: allCafes,
   });
+});
+
+export const PATCH = withUserAuth(async (req, personId) => {
+  try {
+    const body = UpdateBasicsSchema.parse(await req.json());
+    const db = getDb();
+    const [updated] = await db
+      .update(schema.persons)
+      .set({
+        name: body.name,
+        role: body.role,
+        team: body.team,
+        ...(body.email ? { email: body.email.toLowerCase() } : {}),
+        ...(body.seniority ? { seniority: body.seniority } : {}),
+        updatedAt: new Date(),
+      })
+      .where(eq(schema.persons.id, personId))
+      .returning();
+
+    return NextResponse.json({ ok: true, person: updated });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Could not update profile basics" },
+      { status: 400 }
+    );
+  }
 });

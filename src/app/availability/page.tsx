@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { NavBar } from "@/components/NavBar";
+import { OnboardingSteps } from "@/components/OnboardingSteps";
 
 const DAYS = [
   { weekday: 1, label: "Mon" },
@@ -117,6 +118,7 @@ export default function AvailabilityPage() {
     <div className="min-h-screen bg-[#0c0618]">
       <NavBar />
       <main className="mx-auto max-w-2xl px-4 py-6">
+        <OnboardingSteps current={3} />
         <h1 className="text-xl font-semibold text-white">Calendar & Coffee Windows (New York)</h1>
         <p className="mt-1 text-xs leading-relaxed text-slate-400">
           Connect your Google Calendar so Tertius can find real 45-minute openings up to 4 weeks out—with a 15-minute walk buffer before and after every meeting.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 
@@ -10,12 +10,24 @@ const VaporwaveBackdrop = dynamic(() => import("@/components/VaporwaveBackdrop")
 
 export default function LandingPage() {
   const router = useRouter();
-  const [phone, setPhone] = useState("+12125550101");
+  const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [devHint, setDevHint] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  // Auto-redirect returning users who already have an active session cookie
+  useEffect(() => {
+    fetch("/api/me")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.authenticated) {
+          router.replace(d.person?.name ? "/home" : "/interview");
+        }
+      })
+      .catch(() => {});
+  }, [router]);
 
   async function requestCode(e: React.FormEvent) {
     e.preventDefault();
@@ -29,6 +41,7 @@ export default function LandingPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Failed to send code");
+      if (data.phone) setPhone(data.phone);
       if (data.devCode) setDevHint(`Dev code: ${data.devCode}`);
       setStep("code");
     } catch (err) {
@@ -50,7 +63,7 @@ export default function LandingPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Invalid code");
-      router.push("/home");
+      router.push(data.isNewUser ? "/interview" : "/home");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error");
     } finally {
@@ -76,14 +89,14 @@ export default function LandingPage() {
           <form onSubmit={requestCode} className="mt-6 space-y-4">
             <div>
               <label className="block text-xs font-medium uppercase tracking-wider text-fuchsia-300">
-                Company Roster Phone (SMS)
+                Mobile Phone (Sign in or join)
               </label>
               <input
                 type="tel"
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="+12125550101"
+                placeholder="(646) 555-0101"
                 className="mt-1.5 w-full rounded-lg border border-fuchsia-500/30 bg-black/50 px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-400"
               />
             </div>
@@ -93,7 +106,7 @@ export default function LandingPage() {
               disabled={loading}
               className="w-full rounded-lg bg-gradient-to-r from-fuchsia-600 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-95 disabled:opacity-50"
             >
-              {loading ? "Sending SMS code..." : "Send One-Time Code"}
+              {loading ? "Sending SMS code..." : "Continue with SMS Code"}
             </button>
           </form>
         ) : (
@@ -136,7 +149,7 @@ export default function LandingPage() {
         )}
 
         <p className="mt-6 border-t border-white/10 pt-4 text-[11px] text-slate-400">
-          Send-only SMS. No calendar access. Leave or pause anytime.
+          Send-only SMS. Optional read-only calendar free/busy. Leave or pause anytime.
         </p>
       </div>
     </main>

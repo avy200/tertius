@@ -1,34 +1,34 @@
 import { NextResponse } from "next/server";
-import { getDb, schema } from "@/db";
-import { eq } from "drizzle-orm";
 import { getOtpVerifier } from "@/lib/otp";
 import { z } from "zod";
 
 const BodySchema = z.object({
-  phone: z.string().min(7),
+  phone: z.string().min(7).max(24),
 });
+
+function normalizePhone(raw: string): string | null {
+  const cleaned = raw.trim().replace(/[\s\-().]/g, "");
+  if (/^\+\d{7,15}$/.test(cleaned)) return cleaned;
+  if (/^\d{10}$/.test(cleaned)) return `+1${cleaned}`;
+  if (/^1\d{10}$/.test(cleaned)) return `+${cleaned}`;
+  return null;
+}
 
 export async function POST(req: Request) {
   try {
     const body = BodySchema.parse(await req.json());
-    const normalized = body.phone.trim();
-    const db = getDb();
-    const rows = await db
-      .select()
-      .from(schema.persons)
-      .where(eq(schema.persons.phone, normalized))
-      .limit(1);
-
-    if (!rows[0]) {
+    const normalized = normalizePhone(body.phone);
+    if (!normalized) {
       return NextResponse.json(
-        { error: "Phone number not found on the company roster." },
-        { status: 403 }
+        { error: "Enter a valid phone number (e.g. +1 646 415 2245)." },
+        { status: 400 }
       );
     }
 
     const res = await getOtpVerifier().sendVerificationCode(normalized);
     return NextResponse.json({
       ok: res.sent,
+      phone: normalized,
       ...(res.devCode ? { devCode: res.devCode } : {}),
     });
   } catch (err) {
