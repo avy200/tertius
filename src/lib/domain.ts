@@ -62,6 +62,8 @@ export interface PriorPair {
 
 //@ contract Returns true iff [slotStart, slotEnd) is a valid non-empty interval contained in at least one window and overlapping zero away exceptions.
 //@ requires slotStart < slotEnd
+//@ ensures \result ==> exists(k, 0 <= k && k < windows.length && windows[k].startMs <= slotStart && slotEnd <= windows[k].endMs)
+//@ ensures \result ==> forall(m, 0 <= m && m < awayExceptions.length ==> !(slotStart < awayExceptions[m].endMs && awayExceptions[m].startMs < slotEnd))
 export function isSlotWithinWindows(
   slotStart: number,
   slotEnd: number,
@@ -75,6 +77,7 @@ export function isSlotWithinWindows(
   let insideWindow = false;
   for (let i = 0; i < windows.length; i++) {
     //@ invariant 0 <= i && i <= windows.length
+    //@ invariant insideWindow ==> exists(k, 0 <= k && k < i && windows[k].startMs <= slotStart && slotEnd <= windows[k].endMs)
     //@ decreases windows.length - i
     const w = windows[i];
     if (w.startMs <= slotStart && slotEnd <= w.endMs) {
@@ -88,6 +91,7 @@ export function isSlotWithinWindows(
 
   for (let j = 0; j < awayExceptions.length; j++) {
     //@ invariant 0 <= j && j <= awayExceptions.length
+    //@ invariant forall(m, 0 <= m && m < j ==> !(slotStart < awayExceptions[m].endMs && awayExceptions[m].startMs < slotEnd))
     //@ decreases awayExceptions.length - j
     const ex = awayExceptions[j];
     if (slotStart < ex.endMs && ex.startMs < slotEnd) {
@@ -119,6 +123,7 @@ export function canParticipateInNewProposal(
 
 //@ contract Returns true iff [slotStart, slotEnd) does not overlap any existing booking.
 //@ requires slotStart < slotEnd
+//@ ensures \result ==> forall(k, 0 <= k && k < existingBookings.length ==> !(slotStart < existingBookings[k].endMs && existingBookings[k].startMs < slotEnd))
 export function hasNoOverlappingBooking(
   slotStart: number,
   slotEnd: number,
@@ -129,6 +134,7 @@ export function hasNoOverlappingBooking(
   }
   for (let i = 0; i < existingBookings.length; i++) {
     //@ invariant 0 <= i && i <= existingBookings.length
+    //@ invariant forall(k, 0 <= k && k < i ==> !(slotStart < existingBookings[k].endMs && existingBookings[k].startMs < slotEnd))
     //@ decreases existingBookings.length - i
     const b = existingBookings[i];
     if (slotStart < b.endMs && b.startMs < slotEnd) {
@@ -161,6 +167,10 @@ export interface GroupValidationResult {
 }
 
 //@ contract Validates that a match group has 2 or 3 distinct active opted-in approved members within caps, none on the same team, no repeated pair as a pair, and at most 1 prior pair inside a trio.
+//@ requires forall(k, 0 <= k && k < members.length ==> members[k].liveProposalCount >= 0 && members[k].chatsThisWeek >= 0)
+//@ ensures \result.valid ==> (members.length === 2 || members.length === 3)
+//@ ensures \result.valid ==> forall(k, 0 <= k && k < members.length ==> members[k].status === "active" && members[k].optedIn && members[k].profileApproved && members[k].liveProposalCount < 1 && members[k].chatsThisWeek < 2)
+//@ ensures \result.valid ==> forall(a, forall(b, 0 <= a && a < b && b < members.length ==> members[a].id !== members[b].id && members[a].team !== members[b].team))
 export function validateMatchGroup(
   members: MemberEligibility[],
   priorPairs: PriorPair[]
@@ -171,6 +181,7 @@ export function validateMatchGroup(
 
   for (let i = 0; i < members.length; i++) {
     //@ invariant 0 <= i && i <= members.length
+    //@ invariant forall(k, 0 <= k && k < i ==> members[k].status === "active" && members[k].optedIn && members[k].profileApproved && members[k].liveProposalCount < 1 && members[k].chatsThisWeek < 2)
     //@ decreases members.length - i
     const m = members[i];
     if (m.status !== "active" || !m.optedIn) {
@@ -190,9 +201,12 @@ export function validateMatchGroup(
   let priorPairCount = 0;
   for (let i = 0; i < members.length; i++) {
     //@ invariant 0 <= i && i <= members.length
+    //@ invariant forall(a, forall(b, 0 <= a && a < i && a < b && b < members.length ==> members[a].id !== members[b].id && members[a].team !== members[b].team))
     //@ decreases members.length - i
     for (let j = i + 1; j < members.length; j++) {
       //@ invariant i + 1 <= j && j <= members.length
+      //@ invariant forall(a, forall(b, 0 <= a && a < i && a < b && b < members.length ==> members[a].id !== members[b].id && members[a].team !== members[b].team))
+      //@ invariant forall(b, i + 1 <= b && b < j ==> members[i].id !== members[b].id && members[i].team !== members[b].team)
       //@ decreases members.length - j
       if (members[i].id === members[j].id) {
         return { valid: false, reason: `Duplicate member ${members[i].id}` };
@@ -226,6 +240,8 @@ export function validateMatchGroup(
 //@ contract Enforces allowed match state transitions and requires unanimous acceptance for confirmation.
 //@ requires memberCount >= 2 && memberCount <= 3
 //@ requires acceptedForSlotCount >= 0
+//@ ensures (from === "completed" || from === "failed") ==> \result === false
+//@ ensures (from === "scheduling" && to === "confirmed") ==> \result === (acceptedForSlotCount === memberCount)
 export function isValidMatchTransition(
   from: MatchStatus,
   to: MatchStatus,
@@ -258,6 +274,7 @@ export function filterShareableFields(fields: ProfileField[]): ProfileField[] {
   const result: ProfileField[] = [];
   for (let i = 0; i < fields.length; i++) {
     //@ invariant 0 <= i && i <= fields.length
+    //@ invariant forall(k, 0 <= k && k < result.length ==> result[k].visibility === "shareable")
     //@ decreases fields.length - i
     if (fields[i].visibility === "shareable") {
       result.push(fields[i]);
@@ -284,19 +301,26 @@ export interface AssembledIntroContext {
  * Code-enforced visibility boundary: recipient receives their own full profile;
  * every other member's fields are stripped to `shareable` only before any model call.
  */
+//@ contract Recipient gets their full profile; every other member's fields are proven shareable-only.
+//@ requires exists(k, 0 <= k && k < allMembers.length && allMembers[k].id === recipientId)
+//@ ensures \result.recipient.id === recipientId
+//@ ensures forall(o, 0 <= o && o < \result.others.length ==> forall(f, 0 <= f && f < \result.others[o].fields.length ==> \result.others[o].fields[f].visibility === "shareable"))
 export function assembleIntroInputs(
   recipientId: string,
   allMembers: IntroMemberInput[]
 ): AssembledIntroContext {
-  let recipient: IntroMemberInput | null = null;
+  let recipientIdx = -1;
   const others: IntroMemberInput[] = [];
 
   for (let i = 0; i < allMembers.length; i++) {
     //@ invariant 0 <= i && i <= allMembers.length
+    //@ invariant recipientIdx === -1 || (0 <= recipientIdx && recipientIdx < i && allMembers[recipientIdx].id === recipientId)
+    //@ invariant exists(k, 0 <= k && k < i && allMembers[k].id === recipientId) ==> (0 <= recipientIdx && recipientIdx < i)
+    //@ invariant forall(o, 0 <= o && o < others.length ==> forall(f, 0 <= f && f < others[o].fields.length ==> others[o].fields[f].visibility === "shareable"))
     //@ decreases allMembers.length - i
     const m = allMembers[i];
     if (m.id === recipientId) {
-      recipient = m;
+      recipientIdx = i;
     } else {
       others.push({
         id: m.id,
@@ -309,11 +333,11 @@ export function assembleIntroInputs(
     }
   }
 
-  if (recipient === null) {
+  if (recipientIdx < 0) {
     throw new Error("Recipient is not a member of this match");
   }
 
-  return { recipient, others };
+  return { recipient: allMembers[recipientIdx], others };
 }
 
 // ---------------------------------------------------------------------------

@@ -148,6 +148,15 @@ function isValidMatchTransition(from: MatchStatus, to: MatchStatus, memberCount:
       (from.confirmed? && ((to.completed? || to.failed?) || to.scheduling?))
 }
 
+lemma isValidMatchTransition_ensures(from: MatchStatus, to: MatchStatus, memberCount: int, acceptedForSlotCount: int)
+  requires (memberCount >= 2)
+  requires (memberCount <= 3)
+  requires (acceptedForSlotCount >= 0)
+  ensures ((from.completed? || from.failed?) ==> (isValidMatchTransition(from, to, memberCount, acceptedForSlotCount) == false))
+  ensures (from.scheduling? ==> to.confirmed? ==> (isValidMatchTransition(from, to, memberCount, acceptedForSlotCount) == (acceptedForSlotCount == memberCount)))
+{
+}
+
 function isWithinNotificationLimit(sentInWindow: int, maxPerWindow: int): bool
   requires (sentInWindow >= 0)
   requires (maxPerWindow >= 0)
@@ -176,6 +185,8 @@ const MAX_OTHER_TIME_RETRIES: int := 2
 
 method isSlotWithinWindows(slotStart: int, slotEnd: int, windows: seq<TimeInterval>, awayExceptions: seq<TimeInterval>) returns (res: bool)
   requires (slotStart < slotEnd)
+  ensures (res ==> exists k: int :: ((((0 <= k) && (k < |windows|)) && (windows[k].startMs <= slotStart)) && (slotEnd <= windows[k].endMs)))
+  ensures (res ==> forall m: int :: ((0 <= m) ==> (m < |awayExceptions|) ==> !(((slotStart < awayExceptions[m].endMs) && (awayExceptions[m].startMs < slotEnd)))))
 {
   if (slotStart >= slotEnd) {
     return false;
@@ -185,6 +196,7 @@ method isSlotWithinWindows(slotStart: int, slotEnd: int, windows: seq<TimeInterv
   while (i < |windows|)
     invariant (0 <= i)
     invariant (i <= |windows|)
+    invariant (insideWindow ==> exists k: int :: ((((0 <= k) && (k < i)) && (windows[k].startMs <= slotStart)) && (slotEnd <= windows[k].endMs)))
     decreases (|windows| - i)
   {
     var w := windows[i];
@@ -201,6 +213,7 @@ method isSlotWithinWindows(slotStart: int, slotEnd: int, windows: seq<TimeInterv
   while (j < |awayExceptions|)
     invariant (0 <= j)
     invariant (j <= |awayExceptions|)
+    invariant forall m: int :: ((0 <= m) ==> (m < j) ==> !(((slotStart < awayExceptions[m].endMs) && (awayExceptions[m].startMs < slotEnd))))
     decreases (|awayExceptions| - j)
   {
     var ex := awayExceptions[j];
@@ -214,6 +227,7 @@ method isSlotWithinWindows(slotStart: int, slotEnd: int, windows: seq<TimeInterv
 
 method hasNoOverlappingBooking(slotStart: int, slotEnd: int, existingBookings: seq<TimeInterval>) returns (res: bool)
   requires (slotStart < slotEnd)
+  ensures (res ==> forall k: int :: ((0 <= k) ==> (k < |existingBookings|) ==> !(((slotStart < existingBookings[k].endMs) && (existingBookings[k].startMs < slotEnd)))))
 {
   if (slotStart >= slotEnd) {
     return false;
@@ -222,6 +236,7 @@ method hasNoOverlappingBooking(slotStart: int, slotEnd: int, existingBookings: s
   while (i < |existingBookings|)
     invariant (0 <= i)
     invariant (i <= |existingBookings|)
+    invariant forall k: int :: ((0 <= k) ==> (k < i) ==> !(((slotStart < existingBookings[k].endMs) && (existingBookings[k].startMs < slotEnd))))
     decreases (|existingBookings| - i)
   {
     var b := existingBookings[i];
@@ -251,6 +266,10 @@ method isPriorPair(a: string, b: string, priorPairs: seq<PriorPair>) returns (re
 }
 
 method validateMatchGroup(members: seq<MemberEligibility>, priorPairs: seq<PriorPair>) returns (res: GroupValidationResult)
+  requires forall k: int :: ((0 <= k) ==> (k < |members|) ==> ((members[k].liveProposalCount >= 0) && (members[k].chatsThisWeek >= 0)))
+  ensures (res.valid ==> ((|members| == 2) || (|members| == 3)))
+  ensures (res.valid ==> forall k: int :: ((0 <= k) ==> (k < |members|) ==> ((((members[k].status.active? && members[k].optedIn) && members[k].profileApproved) && (members[k].liveProposalCount < 1)) && (members[k].chatsThisWeek < 2))))
+  ensures (res.valid ==> forall a: int, b: int :: ((0 <= a) ==> (a < b) ==> (b < |members|) ==> ((members[a].id != members[b].id) && (members[a].team != members[b].team))))
 {
   if ((|members| != 2) && (|members| != 3)) {
     return GroupValidationResult(false, "Match must have exactly 2 or 3 members");
@@ -259,6 +278,7 @@ method validateMatchGroup(members: seq<MemberEligibility>, priorPairs: seq<Prior
   while (i < |members|)
     invariant (0 <= i)
     invariant (i <= |members|)
+    invariant forall k: int :: ((0 <= k) ==> (k < i) ==> ((((members[k].status.active? && members[k].optedIn) && members[k].profileApproved) && (members[k].liveProposalCount < 1)) && (members[k].chatsThisWeek < 2)))
     decreases (|members| - i)
   {
     var m := members[i];
@@ -279,12 +299,15 @@ method validateMatchGroup(members: seq<MemberEligibility>, priorPairs: seq<Prior
   while (i_2 < |members|)
     invariant (0 <= i_2)
     invariant (i_2 <= |members|)
+    invariant forall a: int, b: int :: ((0 <= a) ==> (a < i_2) ==> (a < b) ==> (b < |members|) ==> ((members[a].id != members[b].id) && (members[a].team != members[b].team)))
     decreases (|members| - i_2)
   {
     var j := (i_2 + 1);
     while (j < |members|)
       invariant ((i_2 + 1) <= j)
       invariant (j <= |members|)
+      invariant forall a: int, b: int :: ((0 <= a) ==> (a < i_2) ==> (a < b) ==> (b < |members|) ==> ((members[a].id != members[b].id) && (members[a].team != members[b].team)))
+      invariant forall b: int :: (((i_2 + 1) <= b) ==> (b < j) ==> ((members[i_2].id != members[b].id) && (members[i_2].team != members[b].team)))
       decreases (|members| - j)
     {
       if (members[i_2].id == members[j].id) {
@@ -318,6 +341,7 @@ method filterShareableFields(fields: seq<ProfileField>) returns (res: seq<Profil
   while (i < |fields|)
     invariant (0 <= i)
     invariant (i <= |fields|)
+    invariant forall k: int :: ((0 <= k) ==> (k < |result|) ==> result[k].visibility.shareable?)
     decreases (|fields| - i)
   {
     if fields[i].visibility.shareable? {
@@ -329,30 +353,34 @@ method filterShareableFields(fields: seq<ProfileField>) returns (res: seq<Profil
 }
 
 method assembleIntroInputs(recipientId: string, allMembers: seq<IntroMemberInput>) returns (res: AssembledIntroContext)
+  requires exists k: int :: (((0 <= k) && (k < |allMembers|)) && (allMembers[k].id == recipientId))
+  ensures (res.recipient.id == recipientId)
+  ensures forall o: int :: ((0 <= o) ==> (o < |res.others|) ==> forall f: int :: ((0 <= f) ==> (f < |res.others[o].fields|) ==> res.others[o].fields[f].visibility.shareable?))
 {
-  var recipient := None;
+  var recipientIdx := -1;
   var others: seq<IntroMemberInput> := [];
   var i := 0;
   while (i < |allMembers|)
     invariant (0 <= i)
     invariant (i <= |allMembers|)
+    invariant ((recipientIdx == -1) || (((0 <= recipientIdx) && (recipientIdx < i)) && (allMembers[recipientIdx].id == recipientId)))
+    invariant ((exists k: int :: (((0 <= k) && (k < i)) && (allMembers[k].id == recipientId))) ==> ((0 <= recipientIdx) && (recipientIdx < i)))
+    invariant forall o: int :: ((0 <= o) ==> (o < |others|) ==> forall f: int :: ((0 <= f) ==> (f < |others[o].fields|) ==> others[o].fields[f].visibility.shareable?))
     decreases (|allMembers| - i)
   {
     var m := allMembers[i];
     if (m.id == recipientId) {
-      recipient := Some(m);
+      recipientIdx := i;
     } else {
       var i_t2 := filterShareableFields(m.fields);
       others := (others + [IntroMemberInput(m.id, m.name, m.role, m.team, m.bio, i_t2)]);
     }
     i := (i + 1);
   }
-  match recipient {
-    case Some(i_recipient_val) =>
-      return AssembledIntroContext(i_recipient_val, others);
-    case None =>
-      assert false;
+  if (recipientIdx < 0) {
+    assert false;
   }
+  return AssembledIntroContext(allMembers[recipientIdx], others);
 }
 
 method verifyRationaleQuotes(quotes: seq<RationaleQuoteCheck>, approvedFieldsByPerson: map<string, seq<ProfileField>>, allowedMemberIds: Option<seq<string>>) returns (res: GroupValidationResult)
