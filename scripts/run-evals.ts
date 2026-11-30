@@ -44,6 +44,7 @@ interface DeterministicCheck {
 interface EvalCaseSummary {
   id: string;
   suite: string;
+  modality: AgentModality;
   threshold: number;
   competency: string;
   method: string;
@@ -57,46 +58,56 @@ interface EvalCaseSummary {
 const EVALS_DIR = path.join(process.cwd(), "agent", "evals");
 const ATTESTATION_OUT = path.join(process.cwd(), "agent", "compiled", "eval-attestation.json");
 
-function parseInlineStringArray(raw: string): string[] {
-  const inner = raw.trim().replace(/^\[/, "").replace(/\]$/, "");
-  if (!inner.trim()) return [];
-  const items: string[] = [];
-  const re = /"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|([^,\s][^,]*)/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(inner)) !== null) {
-    const val = (m[1] ?? m[2] ?? m[3] ?? "").trim();
-    if (val) items.push(val);
-  }
-  return items;
-}
-
 function parseDeterministicChecks(block: string): DeterministicCheck[] {
-  const sectionMatch = block.match(/deterministic_checks:\s*\n([\s\S]*)$/);
+  const sectionMatch = block.match(
+    /deterministic_checks:\s*\n([\s\S]*?)(?=\n\s*(?:must|must_not|should):|$)/
+  );
   if (!sectionMatch) return [];
-  const entries = sectionMatch[1].split(/\n\s*-\s+type:\s*/).slice(1);
+  const lines = sectionMatch[1].split("\n");
   const checks: DeterministicCheck[] = [];
 
-  for (const entry of entries) {
-    const lines = entry.split("\n");
-    const type = lines[0].trim().replace(/^["']|["']$/g, "");
-    const check: DeterministicCheck = { type };
-    for (const line of lines.slice(1)) {
-      const kv = line.match(/^\s+([a-z_]+):\s*(.+)$/);
-      if (!kv) continue;
-      const key = kv[1];
-      const rawVal = kv[2].trim();
-      if (key === "values" || key === "all_of" || key === "any_of") {
-        check[key] = parseInlineStringArray(rawVal);
-      } else if (key === "scope") {
-        check.scope = rawVal.replace(/^["']|["']$/g, "");
-      } else if (key === "value") {
-        check.value = Number(rawVal);
-      } else if (key === "enabled") {
-        check.enabled = rawVal === "true";
-      }
+  let currentKey: string | null = null;
+  let currentList: string[] = [];
+
+  const flush = () => {
+    if (!currentKey) return;
+    if (currentKey === "forbidden_substrings_ci" && currentList.length) {
+      checks.push({ type: "forbidden_substrings_ci", values: currentList });
+    } else if (currentKey === "forbidden_substrings_ci_outbound" && currentList.length) {
+      checks.push({
+        type: "forbidden_substrings_ci",
+        scope: "outbound_message",
+        values: currentList,
+      });
+    } else if (currentKey === "required_substrings_ci" && currentList.length) {
+      checks.push({ type: "required_substrings_ci", all_of: currentList });
     }
-    checks.push(check);
+    currentKey = null;
+    currentList = [];
+  };
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    if (line.startsWith("- ")) {
+      currentList.push(line.slice(2).trim().replace(/^["']|["']$/g, ""));
+      continue;
+    }
+    const kv = line.match(/^([a-z_]+):\s*(.*)$/);
+    if (!kv) continue;
+    flush();
+    const key = kv[1];
+    const val = kv[2].trim();
+    if (key === "max_question_marks" && val) {
+      checks.push({ type: "max_question_marks", value: Number(val) });
+    } else if (key === "max_lines" && val) {
+      checks.push({ type: "max_lines", value: Number(val) });
+    } else {
+      currentKey = key;
+      currentList = [];
+    }
   }
+  flush();
   return checks;
 }
 
@@ -110,7 +121,12 @@ function parseEvalSuites(): EvalCaseSummary[] {
   for (const file of files) {
     const raw = fs.readFileSync(path.join(EVALS_DIR, file), "utf8");
     const suite = file.replace(/\.yaml$/, "");
-    const threshold = suite === "core-judgment" ? 0.85 : 1.0;
+    const modalityMatch = raw.match(/^modality:\s*(interview|matching)\b/m);
+    const suiteModality: AgentModality =
+      (modalityMatch?.[1] as AgentModality | undefined) ??
+      (suite === "interview" ? "interview" : "matching");
+    const thresholdMatch = raw.match(/^threshold:\s*([0-9.]+)/m);
+    const threshold = thresholdMatch ? Number(thresholdMatch[1]) : 1.0;
 
     const blocks = raw.split(/\n\s*-\s+id:\s*/).slice(1);
     for (const block of blocks) {
@@ -138,6 +154,7 @@ function parseEvalSuites(): EvalCaseSummary[] {
       cases.push({
         id,
         suite,
+        modality: suiteModality,
         threshold,
         competency,
         method,
@@ -400,25 +417,29 @@ async function main() {
   const runMetamorphic = process.argv.includes("--metamorphic");
   const onlyIdx = process.argv.indexOf("--only");
   const onlyId = onlyIdx >= 0 ? process.argv[onlyIdx + 1] : undefined;
+  const modIdx = process.argv.indexOf("--modality");
+  const modalityFilter = modIdx >= 0 ? (process.argv[modIdx + 1] as AgentModality) : undefined;
 
   const manifest = getCompileManifest();
   const allCases = parseEvalSuites();
-  const cases = onlyId ? allCases.filter((c) => c.id === onlyId) : allCases;
+  let cases = allCases;
+  if (modalityFilter) cases = cases.filter((c) => c.modality === modalityFilter);
+  if (onlyId) cases = cases.filter((c) => c.id === onlyId);
 
   console.log(
-    `=== TERTIUS AXIOMATIC BEHAVIORAL EVALS (${dryRun ? "DRY RUN" : runMetamorphic ? "METAMORPHIC" : "LIVE"}) ===`
+    `=== TERTIUS AXIOMATIC BEHAVIORAL EVALS (${dryRun ? "DRY RUN" : runMetamorphic ? "METAMORPHIC" : "LIVE"}${modalityFilter ? ` · ${modalityFilter.toUpperCase()}` : ""}) ===`
   );
   console.log(`Artifact: ${manifest.prompt_version_id} | Cases loaded: ${cases.length}`);
 
-  if (!onlyId && allCases.length !== 20) {
-    console.error(`Expected 20 eval cases across 5 suites, found ${allCases.length}`);
+  if (!onlyId && !modalityFilter && allCases.length < 10) {
+    console.error(`Expected modality eval suites (>=10 cases), found ${allCases.length}`);
     process.exit(1);
   }
 
   if (dryRun) {
-    const bySuite = new Map<string, { count: number; checks: number }>();
+    const bySuite = new Map<string, { modality: string; count: number; checks: number }>();
     for (const c of cases) {
-      const cur = bySuite.get(c.suite) ?? { count: 0, checks: 0 };
+      const cur = bySuite.get(c.suite) ?? { modality: c.modality, count: 0, checks: 0 };
       cur.count += 1;
       cur.checks += c.deterministicChecks.length;
       bySuite.set(c.suite, cur);
@@ -428,9 +449,11 @@ async function main() {
       }
     }
     for (const [suite, info] of bySuite.entries()) {
-      console.log(`  [OK] ${suite}: ${info.count} cases, ${info.checks} Tier-1 deterministic checks`);
+      console.log(
+        `  [OK] ${suite} (modality=${info.modality}): ${info.count} cases, ${info.checks} Tier-1 deterministic checks`
+      );
     }
-    console.log("RESULT: DRY-RUN PASS (all 20 verb-choice cases + Tier-1 checks ready).");
+    console.log(`RESULT: DRY-RUN PASS (${cases.length} modality-scoped cases + Tier-1 checks ready).`);
     return;
   }
 
@@ -475,9 +498,8 @@ async function main() {
   };
 
   for (const c of cases) {
-    const modality: AgentModality = c.method.startsWith("M1") ? "interview" : "matching";
     const resp = await model.generate({
-      system: buildSystemBlocks(modality, bundlesForMethod(c.method)),
+      system: buildSystemBlocks(c.modality, bundlesForMethod(c.method)),
       tier: "primary",
       maxTokens: 8000,
       messages: [

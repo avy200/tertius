@@ -33,6 +33,11 @@ export const POST = withUserAuth(async (req, personId) => {
 
     const nextVersion = (latest[0]?.version ?? 0) + 1;
 
+    // Privacy hard-floor: `matching_brief` is ALWAYS `matching_only` (never shareable in intros)
+    const sanitizedFields = body.fields.map((f) =>
+      f.key === "matching_brief" ? { ...f, visibility: "matching_only" as const } : f
+    );
+
     const [created] = await db
       .insert(schema.profiles)
       .values({
@@ -40,7 +45,7 @@ export const POST = withUserAuth(async (req, personId) => {
         version: nextVersion,
         bio: body.bio,
         tags: body.tags,
-        fields: body.fields,
+        fields: sanitizedFields,
         approvedAt: body.approve ? new Date() : null,
       })
       .returning();

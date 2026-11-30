@@ -18,6 +18,34 @@ export interface OtpVerifier {
   verifyCode(phone: string, code: string): Promise<boolean>;
 }
 
+/**
+ * Single Source of Truth for E.164 phone normalization (auto-formats 10-digit US numbers).
+ */
+export function normalizePhone(raw: string): string | null {
+  const cleaned = raw.trim().replace(/[\s\-().]/g, "");
+  if (/^\+\d{7,15}$/.test(cleaned)) return cleaned;
+  if (/^\d{10}$/.test(cleaned)) return `+1${cleaned}`;
+  if (/^1\d{10}$/.test(cleaned)) return `+${cleaned}`;
+  return null;
+}
+
+// Lightweight per-phone OTP throttle (max 4 requests per 15-min window) to guard open SMS sign-up
+const OTP_WINDOW_MS = 15 * 60 * 1000;
+const OTP_MAX_PER_WINDOW = 4;
+const otpRequestLog = new Map<string, number[]>();
+
+export function checkOtpRateLimit(phone: string, nowMs: number = Date.now()): boolean {
+  const cutoff = nowMs - OTP_WINDOW_MS;
+  const recent = (otpRequestLog.get(phone) ?? []).filter((t) => t > cutoff);
+  if (recent.length >= OTP_MAX_PER_WINDOW) {
+    otpRequestLog.set(phone, recent);
+    return false;
+  }
+  recent.push(nowMs);
+  otpRequestLog.set(phone, recent);
+  return true;
+}
+
 function hashCode(code: string): string {
   return crypto.createHmac("sha256", getEnv().sessionSecret).update(code.trim()).digest("hex");
 }

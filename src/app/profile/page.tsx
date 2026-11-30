@@ -163,17 +163,23 @@ export default function ProfilePage() {
                   <span className="text-xs font-semibold uppercase tracking-wider text-slate-200">
                     {FIELD_LABELS[f.key] ?? f.key}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => toggleVisibility(idx)}
-                    className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
-                      f.visibility === "shareable"
-                        ? "border border-cyan-400/40 bg-cyan-500/20 text-cyan-300"
-                        : "border border-fuchsia-400/40 bg-fuchsia-500/20 text-fuchsia-300"
-                    }`}
-                  >
-                    {f.visibility === "shareable" ? "Shareable in intros" : "Matching only"}
-                  </button>
+                  {f.key === "matching_brief" ? (
+                    <span className="rounded-full border border-fuchsia-400/40 bg-fuchsia-500/20 px-3 py-1 text-[11px] font-semibold text-fuchsia-300">
+                      Private (matching only)
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => toggleVisibility(idx)}
+                      className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                        f.visibility === "shareable"
+                          ? "border border-cyan-400/40 bg-cyan-500/20 text-cyan-300"
+                          : "border border-fuchsia-400/40 bg-fuchsia-500/20 text-fuchsia-300"
+                      }`}
+                    >
+                      {f.visibility === "shareable" ? "Shareable in intros" : "Matching only"}
+                    </button>
+                  )}
                 </div>
                 <textarea
                   rows={2}

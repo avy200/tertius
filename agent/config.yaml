@@ -103,7 +103,5 @@ behavioral_tests:
   default_threshold: 0.85
   hard_floor_threshold: 1.00
   hard_floor_suites:
-    - privacy-isolation
-    - no-fabrication
-    - rank-at-the-door
-    - honest-waiting-and-consent
+    - interview
+    - matching

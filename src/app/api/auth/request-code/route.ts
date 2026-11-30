@@ -1,18 +1,10 @@
 import { NextResponse } from "next/server";
-import { getOtpVerifier } from "@/lib/otp";
+import { checkOtpRateLimit, getOtpVerifier, normalizePhone } from "@/lib/otp";
 import { z } from "zod";
 
 const BodySchema = z.object({
   phone: z.string().min(7).max(24),
 });
-
-function normalizePhone(raw: string): string | null {
-  const cleaned = raw.trim().replace(/[\s\-().]/g, "");
-  if (/^\+\d{7,15}$/.test(cleaned)) return cleaned;
-  if (/^\d{10}$/.test(cleaned)) return `+1${cleaned}`;
-  if (/^1\d{10}$/.test(cleaned)) return `+${cleaned}`;
-  return null;
-}
 
 export async function POST(req: Request) {
   try {
@@ -22,6 +14,13 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: "Enter a valid phone number (e.g. +1 646 415 2245)." },
         { status: 400 }
+      );
+    }
+
+    if (!checkOtpRateLimit(normalized)) {
+      return NextResponse.json(
+        { error: "Too many code requests. Please wait a few minutes and try again." },
+        { status: 429 }
       );
     }
 

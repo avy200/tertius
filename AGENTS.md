@@ -10,10 +10,10 @@ src/app/**              (UI screens + Next.js Route Handlers — thin I/O layer)
 src/lib/agent/**      (Headless agent orchestration: mindprint, snapshot, runner, validate, intros, proposals, cafes, interview)
     ↓
 src/lib/domain.ts       (PURE verified core — 7 invariants + LemmaScript //@ contracts; ZERO I/O)
-src/lib/time.ts         (Deterministic America/New_York 15-min grid & slot math; sole luxon owner)
+src/lib/time.ts         (Deterministic America/New_York 15-min grid, 4-week lookahead & 15-min walk buffer; sole luxon owner)
 src/lib/env.ts          (Single source of truth for all process.env reads)
-src/db/schema.ts        (Single Drizzle Postgres schema — 15 tables)
-agent/                  (Mindprinting v2 source-of-truth -> agent/compiled/ is generated; NEVER hand-edit)
+src/db/schema.ts        (Single Drizzle Postgres schema — 16 tables)
+agent/                  (Mindprinting v2 source-of-truth: Shared Core + Interview/Matching modalities -> agent/compiled/ is generated; NEVER hand-edit)
 ```
 
 ---
@@ -27,12 +27,13 @@ agent/                  (Mindprinting v2 source-of-truth -> agent/compiled/ is g
 | Action validation gate | `src/lib/agent/validate.ts` | Canonical gate used by both `runner.ts` and `/api/diag/validate`. |
 | Environment configuration | `src/lib/env.ts` | **No other file in `src/` may read `process.env` directly.** |
 | Participant & Diagnostics auth | `withUserAuth` / `withDiagAuth` in `src/lib/auth.ts` | Every participant route (including `/api/ics/[matchId]`) must use `withUserAuth`; every `/api/diag/**` route must use `withDiagAuth`. |
-| OTP verification | `src/lib/otp.ts` | Owns `otp_codes` issuance & verification. **Never merge OTP back into `src/lib/notifier.ts`.** |
+| OTP verification & phone normalization | `src/lib/otp.ts` | Owns `otp_codes`, `normalizePhone()`, and per-phone OTP throttling. **Never merge OTP back into `src/lib/notifier.ts`.** |
 | SMS / outbound notifications | `src/lib/notifier.ts` | Pure notification transport & rate-limited SMS dispatch; zero auth/OTP state. |
+| Google Calendar OAuth (read-only free/busy) | `src/lib/google-calendar.ts` | Server-only AES-256-GCM encrypted OAuth (`calendar.freebusy` + `userinfo.email` only). Client-safe links/ICS live in `src/lib/calendar.ts`. |
 | Cafe rotation & default sweep | `src/lib/agent/cafes.ts` | Owns cafe menu shuffling & auto-defaulting. **Never import `cafes.ts` or `intros.ts` from `proposals.ts`.** |
-| Time & slot arithmetic | `src/lib/time.ts` | Sole `luxon` owner. All UTC/NY conversions, DST handling, week bounds, waiting-day math, and 45-min intersections live here — never in prompts, UI, or routes. |
-| Database schema | `src/db/schema.ts` | All 15 tables; Neon WebSocket `Pool` in `src/db/index.ts` for `SELECT ... FOR UPDATE`. |
-| Agent mind & prompts | `agent/prompts/` + `agent/bundles/` | Edit source files in `agent/`, then run `pnpm mindprint:compile`. **Never hand-edit `agent/compiled/`.** |
+| Time & slot arithmetic | `src/lib/time.ts` | Sole `luxon` owner. All UTC/NY conversions, DST handling, 4-week lookahead, 15-min walk buffer, per-target-week cap, waiting-day math, and 45-min intersections live here — never in prompts, UI, or routes. |
+| Database schema | `src/db/schema.ts` | All 16 tables; Neon WebSocket `Pool` in `src/db/index.ts` (local `pg` fallback in dev) for `SELECT ... FOR UPDATE`. |
+| Agent mind & prompts | `agent/prompts/` + `agent/bundles/` | Shared Core (`core.md`, `voice.md`, `rules.md`) + split Modalities (`interview.md`, `matching.md`). Run `pnpm mindprint:compile`. **Never hand-edit `agent/compiled/`.** |
 | Herald Square cafes | `src/db/cafes.seed.ts` | Live-state fixture (`[live-state: not canon]`); never hardcode cafe names into `agent/prompts/`. |
 
 ---
@@ -44,7 +45,7 @@ Tertius is structured to satisfy **Suh's Independence Axiom** with a strictly **
 | Layer | Functional Requirement (FR) | Design Parameter (DP) | Computed Constraint (`architecture.spec.ts`) |
 |---|---|---|---|
 | **DP1** | Pure invariants, time math, env, pure schemas | `domain.ts`, `time.ts`, `env.ts`, `agent/schemas.ts` | Zero I/O, zero DB, zero SDKs; `M[1][2..7] = 0` |
-| **DP2** | Persistence & external SDK adapters | `db/*`, `model.ts`, `redis.ts`, `calendar.ts` | Only imports DP1–DP2; `M[2][3..7] = 0` |
+| **DP2** | Persistence & external SDK adapters | `db/*`, `model.ts`, `redis.ts`, `calendar.ts`, `google-calendar.ts` | Only imports DP1–DP2; `M[2][3..7] = 0` |
 | **DP3** | Identity, session, OTP & pure SMS transport | `auth.ts`, `otp.ts`, `notifier.ts` | `notifier.ts ↛ otp/auth`; `M[3][4..7] = 0` |
 | **DP4** | Mindprint, snapshot, validate, interview, intros, cafes | `mindprint.ts`, `snapshot.ts`, `validate.ts`, `interview.ts`, `intros.ts`, `cafes.ts` | Never depends on proposals or runner; `M[4][5..7] = 0` |
 | **DP5** | Proposal state machine | `proposals.ts` | Never imports intros, cafes, or runner; `M[5][6..7] = 0` |

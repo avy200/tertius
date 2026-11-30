@@ -2,7 +2,7 @@ import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { eq } from "drizzle-orm";
-import { getOtpVerifier } from "@/lib/otp";
+import { getOtpVerifier, normalizePhone } from "@/lib/otp";
 import { setSessionCookie } from "@/lib/auth";
 import { z } from "zod";
 
@@ -10,14 +10,6 @@ const BodySchema = z.object({
   phone: z.string().min(7).max(24),
   code: z.string().min(4).max(8),
 });
-
-function normalizePhone(raw: string): string | null {
-  const cleaned = raw.trim().replace(/[\s\-().]/g, "");
-  if (/^\+\d{7,15}$/.test(cleaned)) return cleaned;
-  if (/^\d{10}$/.test(cleaned)) return `+1${cleaned}`;
-  if (/^1\d{10}$/.test(cleaned)) return `+${cleaned}`;
-  return null;
-}
 
 export async function POST(req: Request) {
   try {

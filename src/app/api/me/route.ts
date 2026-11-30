@@ -100,6 +100,15 @@ export const PATCH = withUserAuth(async (req, personId) => {
 
     return NextResponse.json({ ok: true, person: updated });
   } catch (err) {
+    const pgCode =
+      (err as { code?: string; cause?: { code?: string } })?.code ??
+      (err as { cause?: { code?: string } })?.cause?.code;
+    if (pgCode === "23505") {
+      return NextResponse.json(
+        { error: "That email is already linked to another account." },
+        { status: 409 }
+      );
+    }
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Could not update profile basics" },
       { status: 400 }

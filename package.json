@@ -13,6 +13,8 @@
     "test:watch": "vitest",
     "evals": "tsx scripts/run-evals.ts",
     "evals:dry": "tsx scripts/run-evals.ts --dry-run",
+    "evals:interview": "tsx scripts/run-evals.ts --modality interview",
+    "evals:matching": "tsx scripts/run-evals.ts --modality matching",
     "evals:metamorphic": "tsx scripts/run-evals.ts --metamorphic",
     "smoke:api": "TERTIUS_MODEL_PROVIDER=anthropic tsx --env-file=.env.local -e \"import { getModel } from './src/lib/model'; getModel().generate({ tier: 'fast', messages: [{ role: 'user', content: 'Reply with: API_OK' }] }).then((r) => console.log(r.text));\"",
     "db:push": "drizzle-kit push",
