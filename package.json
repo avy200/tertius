@@ -18,7 +18,8 @@
     "db:seed": "tsx src/db/seed.ts",
     "mindprint:compile": "python3 scripts/compile-mindprint.py",
     "mindprint:lint": "python3 scripts/compile-mindprint.py --lint-only",
-    "verify:domain": "lsc check --backend=dafny src/lib/domain.ts"
+    "verify:domain": "lsc check --backend=dafny src/lib/domain.ts",
+    "verify:domain:verbose": "dafny verify --progress Symbol --log-format text src/lib/domain.dfy"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
