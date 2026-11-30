@@ -7,10 +7,10 @@ This file is the architectural map for coding agents and engineers working on **
 ```
 src/app/**              (UI screens + Next.js Route Handlers — thin I/O layer)
     ↓
-src/lib/agent/**      (Headless agent orchestration: mindprint, snapshot, runner, validate, intros, proposals)
+src/lib/agent/**      (Headless agent orchestration: mindprint, snapshot, runner, validate, intros, proposals, cafes, interview)
     ↓
 src/lib/domain.ts       (PURE verified core — 7 invariants + LemmaScript //@ contracts; ZERO I/O)
-src/lib/time.ts         (Deterministic America/New_York 15-min grid & slot math)
+src/lib/time.ts         (Deterministic America/New_York 15-min grid & slot math; sole luxon owner)
 src/lib/env.ts          (Single source of truth for all process.env reads)
 src/db/schema.ts        (Single Drizzle Postgres schema — 15 tables)
 agent/                  (Mindprinting v2 source-of-truth -> agent/compiled/ is generated; NEVER hand-edit)
@@ -22,15 +22,66 @@ agent/                  (Mindprinting v2 source-of-truth -> agent/compiled/ is g
 
 | Concern | Authoritative Location | Rule |
 |---|---|---|
-| Business invariants (7 rules) | `src/lib/domain.ts` | Pure TS only; zero DB/HTTP/env/clock access. Regenerate `.dfy` with `lsc gen --backend=dafny src/lib/domain.ts` after edits. |
+| Business invariants (7 rules) | `src/lib/domain.ts` | Pure TS only; zero DB/HTTP/env/clock access. Regenerate `.dfy` with `lsc gen --backend=dafny src/lib/domain.ts` (and sync `domain.dfy`) after edits. |
 | Model contract & LLM adapter | `src/lib/model.ts` | First-class `Model` interface (`generate`, `generateJson`) + Anthropic adapter, tier/effort resolution, and pricing. **No other file in `src/` may import `@anthropic-ai/sdk`, and no `/api/**` route may import `src/lib/model` directly.** |
 | Action validation gate | `src/lib/agent/validate.ts` | Canonical gate used by both `runner.ts` and `/api/diag/validate`. |
 | Environment configuration | `src/lib/env.ts` | **No other file in `src/` may read `process.env` directly.** |
-| Diagnostics authentication | `withDiagAuth` in `src/lib/auth.ts` | **Every** route under `src/app/api/diag/**` must wrap its handler(s) in `withDiagAuth`. |
-| Time & slot arithmetic | `src/lib/time.ts` | All UTC/NY conversions, DST handling, and 45-min intersections live here — never in prompts or UI. |
+| Participant & Diagnostics auth | `withUserAuth` / `withDiagAuth` in `src/lib/auth.ts` | Every participant route (including `/api/ics/[matchId]`) must use `withUserAuth`; every `/api/diag/**` route must use `withDiagAuth`. |
+| OTP verification | `src/lib/otp.ts` | Owns `otp_codes` issuance & verification. **Never merge OTP back into `src/lib/notifier.ts`.** |
+| SMS / outbound notifications | `src/lib/notifier.ts` | Pure notification transport & rate-limited SMS dispatch; zero auth/OTP state. |
+| Cafe rotation & default sweep | `src/lib/agent/cafes.ts` | Owns cafe menu shuffling & auto-defaulting. **Never import `cafes.ts` or `intros.ts` from `proposals.ts`.** |
+| Time & slot arithmetic | `src/lib/time.ts` | Sole `luxon` owner. All UTC/NY conversions, DST handling, week bounds, waiting-day math, and 45-min intersections live here — never in prompts, UI, or routes. |
 | Database schema | `src/db/schema.ts` | All 15 tables; Neon WebSocket `Pool` in `src/db/index.ts` for `SELECT ... FOR UPDATE`. |
 | Agent mind & prompts | `agent/prompts/` + `agent/bundles/` | Edit source files in `agent/`, then run `pnpm mindprint:compile`. **Never hand-edit `agent/compiled/`.** |
 | Herald Square cafes | `src/db/cafes.seed.ts` | Live-state fixture (`[live-state: not canon]`); never hardcode cafe names into `agent/prompts/`. |
+
+---
+
+## Axiomatic Design Matrix (Strictly Lower-Triangular)
+
+Tertius is structured to satisfy **Suh's Independence Axiom** with a strictly **lower-triangular** Design Matrix (decoupled, acyclic topological order — every DP depends only on DPs above it, never below):
+
+| Layer | Functional Requirement (FR) | Design Parameter (DP) | Forbidden Reverse Edges (Enforced) |
+|---|---|---|---|
+| **DP1** | Pure business invariants & time math | `domain.ts`, `time.ts`, `env.ts` | Zero I/O, zero DB, zero SDKs |
+| **DP2** | Persistence & model abstraction | `db/schema.ts`, `model.ts`, `redis.ts` | Never imported by `domain.ts`; `model.ts` never imported by `app/api/**` |
+| **DP3** | Identity, session & OTP auth | `auth.ts`, `otp.ts` | Never coupled to `notifier.ts` (`DP3 ↛ DP5`) |
+| **DP4** | Mindprint compilation & snapshot/validation | `mindprint.ts`, `snapshot.ts`, `validate.ts`, `interview.ts` | Pure gate; never mutates DB |
+| **DP5** | Proposal state machine & matching runner | `proposals.ts`, `runner.ts` | Never imports `intros.ts` or `cafes.ts` (`DP5 ↛ DP6`) |
+| **DP6** | Post-commit dispatch (intros, cafes, SMS) | `intros.ts`, `cafes.ts`, `notifier.ts` | Invoked by thin routes/cron *after* SQL commit |
+| **DP7** | Thin HTTP & UI adapters | `src/app/**`, `src/components/**` | Orchestrates DP3–DP6; zero business logic |
+
+> **Rule for agents:** Before adding an import across layers, check the table above. Any upward import creates a coupling cycle and will fail `src/lib/__tests__/architecture.spec.ts`.
+
+---
+
+## Proof-Carrying Lean Verification (Anti Unit-Test Creep)
+
+Do **not** write brittle, mock-heavy per-route unit tests that mirror implementation details. Prefer stronger, smaller verification primitives higher up the proof ladder:
+
+1. **Formal Contracts (`src/lib/domain.ts` + LemmaScript/Dafny `//@` specs):**
+   - Put every pure rule (caps, overlap, transitions, visibility filtering, quote grounding) in `domain.ts` with `//@ requires` / `//@ ensures` contracts.
+   - Proving an invariant once replaces dozens of example-based unit tests.
+2. **Architectural Boundary Laws (`src/lib/__tests__/architecture.spec.ts`):**
+   - One static check eliminates an entire family of bugs (e.g., `proposals.ts ↛ intros.ts`, no direct `process.env`, no `@anthropic-ai/sdk` outside `model.ts`, no `interview_turns` in `/api/diag/**`, `withDiagAuth` / `withUserAuth` coverage).
+   - Whenever you fix a structural or security class of bug, add a static law here first.
+3. **Contract & Interface Tests (`src/lib/__tests__/domain.spec.ts`, `contracts.spec.ts`, `model.spec.ts`):**
+   - Test pure functions, DST edge cases, token scope/constant-time auth, and agent seams using injectable `FakeModel` (zero network, zero module-patching mocks).
+4. **Opt-in Real DB Integration (`src/lib/__tests__/integration.db.spec.ts`):**
+   - Verify real SQL transactions, `FOR UPDATE` locking, and rollbacks against Postgres — never mock Drizzle/Neon internals.
+5. **Behavioral Mindprint Evals (`agent/evals/`, `pnpm mindprint:lint`, `tsx scripts/run-evals.ts`):**
+   - Validate prompt/canon integrity (Gate G5) and verb-choice behavior separately from application code.
+
+---
+
+## Concurrency, Transaction & State-Machine Laws
+
+1. **Zero external I/O inside `db.transaction()`:** Never call Redis (`setSlotHold`/`releaseSlotHold`), SMS (`notifier`), or LLM (`model`/`intros`) inside a Postgres transaction. Commit SQL state first, then run side effects post-commit.
+2. **Deterministic row locking:** Before confirming a booking, lock `persons` rows in sorted ID order (`FOR UPDATE`) and re-check `hasNoOverlappingBooking()` from `domain.ts` to prevent deadlocks and overlapping 45-min double-bookings.
+3. **Total, terminating state transitions:** Guard every match status update with `isValidMatchTransition()`. Exhausted `other_time` reschedules and account deletions (`DELETE /api/settings`) must terminate active proposals (`expired`/`failed`) and release Redis holds — never leave a member wedged.
+4. **Constant-time & scoped auth:** Use length-checked `constantTimeEqual()` for all secret/HMAC checks (never raw `timingSafeEqual` without length checks or `!==`). Enforce `payload.scope` on `?t=` links and verify match membership on `/api/ics/[matchId]`.
+5. **Fail-closed privacy defaults:** Any deterministic fallback (e.g., interview profile extraction) must default fields to `visibility: "matching_only"` and must never copy raw `interview_turns` text into shareable fields.
+6. **Grounding checks must be non-trivial:** `verifyRationaleQuotes()` must reject empty/whitespace/short (`< 4` non-whitespace chars) quotes and verify `allowedMemberIds.includes(q.personId)`.
 
 ---
 
@@ -66,7 +117,7 @@ pnpm verify:domain      # lsc check --backend=dafny src/lib/domain.ts
 
 When splitting work across multiple agents, keep ownership disjoint along these natural boundaries:
 - **Verified core & time:** `src/lib/domain.ts`, `src/lib/time.ts`, `src/lib/__tests__/`
-- **Data & infra adapters:** `src/db/`, `src/lib/env.ts`, `src/lib/redis.ts`, `src/lib/notifier.ts`, `src/lib/auth.ts`, `src/lib/calendar.ts`
+- **Data & infra adapters:** `src/db/`, `src/lib/env.ts`, `src/lib/model.ts`, `src/lib/redis.ts`, `src/lib/notifier.ts`, `src/lib/auth.ts`, `src/lib/otp.ts`, `src/lib/calendar.ts`
 - **Headless Tertius engine:** `src/lib/agent/`
 - **Diagnostics API:** `src/app/api/diag/`
 - **Participant UI & APIs:** `src/app/` (excluding `api/diag/`) and `src/components/`
