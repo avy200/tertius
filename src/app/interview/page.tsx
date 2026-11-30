@@ -17,6 +17,7 @@ export default function InterviewPage() {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [needsBasics, setNeedsBasics] = useState(false);
+  const [teamOptions, setTeamOptions] = useState<string[]>([]);
   const [name, setName] = useState("");
   const [role, setRole] = useState("");
   const [team, setTeam] = useState("");
@@ -41,6 +42,7 @@ export default function InterviewPage() {
       })
       .then((d) => {
         if (!d) return;
+        if (Array.isArray(d.teams)) setTeamOptions(d.teams);
         if (d.needsBasics) {
           setNeedsBasics(true);
           setName(d.person?.name ?? "");
@@ -211,16 +213,22 @@ export default function InterviewPage() {
                 >
                   Team
                 </label>
-                <input
+                <select
                   id="team-input"
-                  type="text"
-                  enterKeyHint="next"
                   required
                   value={team}
                   onChange={(e) => setTeam(e.target.value)}
-                  placeholder="Design"
                   className="pixel-input mt-1.5 px-3.5 text-base"
-                />
+                >
+                  <option value="" disabled>
+                    Select a team
+                  </option>
+                  {teamOptions.map((t) => (
+                    <option key={t} value={t} className="bg-[#06080f] text-[#e2eaf6]">
+                      {t}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
             <div>

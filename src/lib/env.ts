@@ -37,8 +37,17 @@ export interface EnvConfig {
   diagEnabled: boolean;
   diagToken: string | undefined;
   cronSecret: string | undefined;
+  teams: string[];
   commitSha: string;
 }
+
+const DEFAULT_TEAMS = [
+  "Engineering",
+  "Product",
+  "Design",
+  "Data & Research",
+  "Operations & Strategy",
+];
 
 export function getEnv(): EnvConfig {
   const nodeEnv = process.env.NODE_ENV ?? "development";
@@ -85,6 +94,11 @@ export function getEnv(): EnvConfig {
     diagEnabled: process.env.DIAG_ENABLED === "true",
     diagToken: process.env.DIAG_TOKEN || undefined,
     cronSecret: process.env.CRON_SECRET || undefined,
+    teams: process.env.TEAMS
+      ? process.env.TEAMS.split(",")
+          .map((t) => t.trim())
+          .filter(Boolean)
+      : DEFAULT_TEAMS,
     commitSha: process.env.VERCEL_GIT_COMMIT_SHA || "local",
   };
 }

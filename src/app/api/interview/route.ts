@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { asc, eq } from "drizzle-orm";
 import { withUserAuth } from "@/lib/auth";
+import { getEnv } from "@/lib/env";
 import {
   draftProfileFromTranscript,
   generateInterviewReply,
@@ -40,6 +41,7 @@ export const GET = withUserAuth(async (_req, personId) => {
     turns,
     needsBasics: !person?.name || !person?.role || !person?.team,
     person: person ?? null,
+    teams: getEnv().teams,
   });
 });
 
