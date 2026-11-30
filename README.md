@@ -33,9 +33,15 @@ Curated cross-disciplinary 45-minute coffee chats for a ~100-person organization
 │   ├── db/                 # Drizzle schema (15 tables), Neon Pool, Herald Square cafe + demo seeds
 │   ├── components/         # Lazy R3F vaporwave backdrop + NavBar
 │   └── app/                # 9 mobile-first screens + 24 API routes (incl. 12 /api/diag/*)
-├── scripts/                # Stdlib Python canon normalizer, README generator, mindprint compiler/linter
-└── docs/                   # Local Mindprinting v2 process record
+├── scripts/                # Stdlib Python canon normalizer, mindprint compiler/linter, eval runner
+└── docs/                   # Process & architecture docs (MINDPRINT-PROCESS, TESTING-ARCHITECTURE, EVAL-PROCESS)
 ```
+
+### Documentation
+
+- **[docs/MINDPRINT-PROCESS.md](./docs/MINDPRINT-PROCESS.md)** — Mindprinting v2 canon distillation, transfer marks, and preserved disagreements.
+- **[docs/TESTING-ARCHITECTURE.md](./docs/TESTING-ARCHITECTURE.md)** — 5-layer proof-carrying verification (Dafny/Z3 SMT, `7×7` Axiomatic Design Matrix, Drizzle schema, `FakeModel`, live Postgres race test).
+- **[docs/EVAL-PROCESS.md](./docs/EVAL-PROCESS.md)** — 3-tier axiomatic behavioral evals (Tier 1 deterministic checks, Tier 2 metamorphic hyperproperties, Tier 3 calibrated Opus judge & attestation).
 
 ---
 

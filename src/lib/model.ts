@@ -12,6 +12,7 @@
  * - No route under `src/app/api/**` may import `src/lib/model` directly.
  */
 
+import { spawn } from "node:child_process";
 import Anthropic from "@anthropic-ai/sdk";
 import type { z } from "zod";
 import { getEnv } from "@/lib/env";
@@ -45,6 +46,8 @@ export interface ModelResponse {
   model: string;
   inputTokens: number;
   outputTokens: number;
+  cacheReadTokens?: number;
+  cacheWriteTokens?: number;
   costUsd: number;
 }
 
@@ -93,7 +96,9 @@ export function resolveEffort(tier: ModelTier = "primary"): Effort | undefined {
 export function estimateCostUsd(
   model: string,
   inputTokens: number,
-  outputTokens: number
+  outputTokens: number,
+  cacheWriteTokens = 0,
+  cacheReadTokens = 0
 ): number {
   const key = model.replace(/^anthropic\//, "").replace(/\./g, "-");
   const price = PRICING[key];
@@ -104,7 +109,17 @@ export function estimateCostUsd(
     }
     return 0;
   }
-  return (inputTokens * price.input + outputTokens * price.output) / 1_000_000;
+  const effectiveInput =
+    inputTokens + cacheWriteTokens * 1.25 + cacheReadTokens * 0.1;
+  return (effectiveInput * price.input + outputTokens * price.output) / 1_000_000;
+}
+
+function logModelUsage(provider: string, res: ModelResponse): void {
+  const cr = res.cacheReadTokens ?? 0;
+  const cw = res.cacheWriteTokens ?? 0;
+  console.info(
+    `[tertius:llm] provider=${provider} model=${res.model} in=${res.inputTokens} cache_read=${cr} cache_write=${cw} out=${res.outputTokens} cost=$${res.costUsd.toFixed(6)}`
+  );
 }
 
 export function extractJsonFromText(raw: string): unknown {
@@ -163,11 +178,206 @@ export class AnthropicModel implements Model {
       throw new Error(`Model ${model} returned no text (stop_reason=${stopReason}).`);
     }
 
-    const inputTokens = response.usage?.input_tokens ?? 0;
-    const outputTokens = response.usage?.output_tokens ?? 0;
-    const costUsd = estimateCostUsd(model, inputTokens, outputTokens);
+    const usage = response.usage as
+      | {
+          input_tokens?: number;
+          output_tokens?: number;
+          cache_read_input_tokens?: number;
+          cache_creation_input_tokens?: number;
+        }
+      | undefined;
+    const inputTokens = usage?.input_tokens ?? 0;
+    const outputTokens = usage?.output_tokens ?? 0;
+    const cacheReadTokens = usage?.cache_read_input_tokens ?? 0;
+    const cacheWriteTokens = usage?.cache_creation_input_tokens ?? 0;
+    const costUsd = estimateCostUsd(
+      model,
+      inputTokens,
+      outputTokens,
+      cacheWriteTokens,
+      cacheReadTokens
+    );
 
-    return { text, model, inputTokens, outputTokens, costUsd };
+    const result: ModelResponse = {
+      text,
+      model,
+      inputTokens,
+      outputTokens,
+      cacheReadTokens,
+      cacheWriteTokens,
+      costUsd,
+    };
+    logModelUsage(this.provider, result);
+    return result;
+  }
+
+  async generateJson<T>(
+    req: ModelRequest,
+    schema: z.ZodType<T, z.ZodTypeDef, unknown>
+  ): Promise<ModelResponse & { data: T }> {
+    const res = await this.generate(req);
+    const data = schema.parse(extractJsonFromText(res.text));
+    return { ...res, data };
+  }
+}
+
+export function formatMessagesForCli(messages: ModelMessage[]): string {
+  if (messages.length === 1 && messages[0].role === "user") {
+    return messages[0].content;
+  }
+  return messages
+    .map((m) => `${m.role === "user" ? "User" : "Assistant"}:\n${m.content}`)
+    .join("\n\n");
+}
+
+interface ClaudeCliJsonOutput {
+  is_error?: boolean;
+  result?: string;
+  stop_reason?: string | null;
+  total_cost_usd?: number;
+  usage?: {
+    input_tokens?: number;
+    output_tokens?: number;
+    cache_read_input_tokens?: number;
+    cache_creation_input_tokens?: number;
+  };
+  modelUsage?: Record<string, { canonicalModel?: string }>;
+}
+
+export function parseClaudeCliJson(raw: string, requestedModel: string): ModelResponse {
+  let parsed: ClaudeCliJsonOutput;
+  try {
+    parsed = JSON.parse(raw.trim()) as ClaudeCliJsonOutput;
+  } catch (err) {
+    throw new Error(
+      `Claude CLI returned non-JSON output: ${err instanceof Error ? err.message : String(err)}`
+    );
+  }
+
+  if (parsed.is_error) {
+    throw new Error(`Claude CLI error: ${parsed.result || "unknown error"}`);
+  }
+  if (parsed.stop_reason === "refusal") {
+    throw new Error(`Model ${requestedModel} declined the request (stop_reason=refusal).`);
+  }
+
+  const text = (parsed.result ?? "").trim();
+  if (!text) {
+    throw new Error(
+      `Claude CLI returned no text (stop_reason=${parsed.stop_reason ?? "unknown"}).`
+    );
+  }
+
+  const inputTokens = parsed.usage?.input_tokens ?? 0;
+  const cacheReadTokens = parsed.usage?.cache_read_input_tokens ?? 0;
+  const cacheWriteTokens = parsed.usage?.cache_creation_input_tokens ?? 0;
+  const outputTokens = parsed.usage?.output_tokens ?? 0;
+  const resolvedModel =
+    (parsed.modelUsage && Object.values(parsed.modelUsage)[0]?.canonicalModel) ||
+    requestedModel;
+  const costUsd =
+    typeof parsed.total_cost_usd === "number"
+      ? parsed.total_cost_usd
+      : estimateCostUsd(
+          resolvedModel,
+          inputTokens,
+          outputTokens,
+          cacheWriteTokens,
+          cacheReadTokens
+        );
+
+  return {
+    text,
+    model: resolvedModel,
+    inputTokens,
+    outputTokens,
+    cacheReadTokens,
+    cacheWriteTokens,
+    costUsd,
+  };
+}
+
+/**
+ * Local-dev Model adapter backed by the official Claude Code CLI (`claude -p`).
+ * Enabled when `TERTIUS_MODEL_PROVIDER="claude-cli"`.
+ */
+export class ClaudeCliModel implements Model {
+  readonly provider = "claude-cli";
+
+  async generate(req: ModelRequest): Promise<ModelResponse> {
+    const env = getEnv();
+    const rawModel = req.modelOverride ?? resolveModel(req.tier);
+    const model = rawModel.replace(/^anthropic\//, "");
+    const effort = resolveEffort(req.tier);
+
+    const args = [
+      "-p",
+      "--output-format",
+      "json",
+      "--tools",
+      "",
+      "--no-session-persistence",
+      "--safe-mode",
+      "--model",
+      model,
+    ];
+    if (effort) {
+      args.push("--effort", effort);
+    }
+    const systemText = req.system?.map((b) => b.text).join("\n\n").trim();
+    if (systemText) {
+      args.push("--system-prompt", systemText);
+    }
+
+    const prompt = formatMessagesForCli(req.messages);
+    const stdout = await new Promise<string>((resolve, reject) => {
+      const child = spawn(env.claudeCliBin, args, {
+        stdio: ["pipe", "pipe", "pipe"],
+      });
+
+      let out = "";
+      let err = "";
+      const timer = setTimeout(() => {
+        child.kill("SIGKILL");
+        reject(new Error("Claude CLI timed out after 120s."));
+      }, 120_000);
+
+      child.stdout.setEncoding("utf8");
+      child.stderr.setEncoding("utf8");
+      child.stdout.on("data", (chunk: string) => {
+        out += chunk;
+      });
+      child.stderr.on("data", (chunk: string) => {
+        err += chunk;
+      });
+      child.on("error", (spawnErr) => {
+        clearTimeout(timer);
+        reject(
+          new Error(
+            `Failed to spawn Claude CLI (${env.claudeCliBin}): ${spawnErr.message}`
+          )
+        );
+      });
+      child.on("close", (code) => {
+        clearTimeout(timer);
+        if (code !== 0) {
+          reject(
+            new Error(
+              `Claude CLI exited with code ${code}: ${(err || out).trim().slice(0, 500)}`
+            )
+          );
+          return;
+        }
+        resolve(out);
+      });
+
+      child.stdin.write(prompt);
+      child.stdin.end();
+    });
+
+    const result = parseClaudeCliJson(stdout, model);
+    logModelUsage(this.provider, result);
+    return result;
   }
 
   async generateJson<T>(
@@ -183,8 +393,9 @@ export class AnthropicModel implements Model {
 let defaultModel: Model | null = null;
 
 export function getModel(): Model {
-  if (!defaultModel) {
-    defaultModel = new AnthropicModel();
+  const wanted = getEnv().modelProvider;
+  if (!defaultModel || defaultModel.provider !== wanted) {
+    defaultModel = wanted === "claude-cli" ? new ClaudeCliModel() : new AnthropicModel();
   }
   return defaultModel;
 }

@@ -14,6 +14,10 @@ export interface EnvConfig {
   anthropicApiKey: string | undefined;
   aiGatewayBaseUrl: string | undefined;
   aiGatewayApiKey: string | undefined;
+  /** LLM backend: "anthropic" (default API/Gateway) or "claude-cli" (local dev via `claude -p`). */
+  modelProvider: "anthropic" | "claude-cli";
+  /** Path or binary name for Claude Code CLI when modelProvider="claude-cli". */
+  claudeCliBin: string;
   /** Model for judgment work (matching, intros, profile drafts, evals). */
   tertiusModel: string;
   /** Model for light, latency-sensitive work (interview turns, eval judge). */
@@ -34,15 +38,27 @@ export interface EnvConfig {
 
 export function getEnv(): EnvConfig {
   const nodeEnv = process.env.NODE_ENV ?? "development";
+  const isProd = nodeEnv === "production";
+  const explicitProvider = process.env.TERTIUS_MODEL_PROVIDER;
+  const modelProvider: "anthropic" | "claude-cli" = isProd
+    ? "anthropic"
+    : explicitProvider === "anthropic"
+      ? "anthropic"
+      : explicitProvider === "claude-cli" || Boolean(process.env.CLAUDE_CLI_BIN)
+        ? "claude-cli"
+        : "anthropic";
+
   return {
     nodeEnv,
-    isProd: nodeEnv === "production",
+    isProd,
     databaseUrl: process.env.DATABASE_URL || undefined,
     upstashRedisUrl: process.env.UPSTASH_REDIS_REST_URL || undefined,
     upstashRedisToken: process.env.UPSTASH_REDIS_REST_TOKEN || undefined,
     anthropicApiKey: process.env.ANTHROPIC_API_KEY || undefined,
     aiGatewayBaseUrl: process.env.AI_GATEWAY_BASE_URL || undefined,
     aiGatewayApiKey: process.env.AI_GATEWAY_API_KEY || undefined,
+    modelProvider,
+    claudeCliBin: process.env.CLAUDE_CLI_BIN || "claude",
     tertiusModel: process.env.TERTIUS_MODEL || "claude-sonnet-5-5",
     tertiusFastModel: process.env.TERTIUS_FAST_MODEL || "claude-haiku-5-5",
     tertiusEffort: process.env.TERTIUS_EFFORT || undefined,
@@ -62,7 +78,9 @@ export function getEnv(): EnvConfig {
 
 export function hasLlmCredentials(): boolean {
   const e = getEnv();
-  return Boolean(e.aiGatewayApiKey || e.anthropicApiKey);
+  return Boolean(
+    e.modelProvider === "claude-cli" || e.aiGatewayApiKey || e.anthropicApiKey
+  );
 }
 
 export function getEnvHealthSummary(): {

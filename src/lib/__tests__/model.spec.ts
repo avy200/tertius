@@ -14,10 +14,14 @@ import {
   resolveEffort,
   estimateCostUsd,
   extractJsonFromText,
+  formatMessagesForCli,
+  parseClaudeCliJson,
+  getModel,
   type Model,
   type ModelRequest,
   type ModelResponse,
 } from "@/lib/model";
+import { hasLlmCredentials } from "@/lib/env";
 import {
   generateInterviewReply,
   draftProfileFromTranscript,
@@ -67,12 +71,74 @@ describe("Model Contract (src/lib/model.ts)", () => {
     expect(() => resolveEffort("primary")).toThrow(/Invalid effort/);
   });
 
-  it("estimates cost for direct and gateway-prefixed IDs and returns 0 for unknown models", () => {
-    // claude-sonnet-5-5: $2/1M in, $10/1M out
+  it("estimates cost for direct, gateway-prefixed, and prompt-cached calls, returning 0 for unknown models", () => {
+    // claude-sonnet-5-5: $2/1M in, $10/1M out; cache write = 1.25x, cache read = 0.10x
     expect(estimateCostUsd("claude-sonnet-5-5", 1_000_000, 1_000_000)).toBeCloseTo(12);
+    expect(
+      estimateCostUsd("claude-sonnet-5-5", 0, 0, 1_000_000, 1_000_000)
+    ).toBeCloseTo(2.7);
     // gateway prefix anthropic/claude-opus-5-5: $4/1M in, $20/1M out
     expect(estimateCostUsd("anthropic/claude-opus-5-5", 500_000, 250_000)).toBeCloseTo(7);
     expect(estimateCostUsd("unknown-future-model", 100_000, 100_000)).toBe(0);
+  });
+
+  it("switches to ClaudeCliModel when TERTIUS_MODEL_PROVIDER=claude-cli and parses CLI JSON", () => {
+    delete process.env.ANTHROPIC_API_KEY;
+    delete process.env.AI_GATEWAY_API_KEY;
+    process.env.TERTIUS_MODEL_PROVIDER = "claude-cli";
+
+    expect(hasLlmCredentials()).toBe(true);
+    expect(getModel().provider).toBe("claude-cli");
+
+    expect(formatMessagesForCli([{ role: "user", content: "Hello" }])).toBe("Hello");
+    expect(
+      formatMessagesForCli([
+        { role: "user", content: "Hi" },
+        { role: "assistant", content: "Hello" },
+      ])
+    ).toBe("User:\nHi\n\nAssistant:\nHello");
+
+    const parsed = parseClaudeCliJson(
+      JSON.stringify({
+        is_error: false,
+        result: "OK",
+        stop_reason: "end_turn",
+        total_cost_usd: 0.005,
+        usage: { input_tokens: 10, cache_creation_input_tokens: 100, output_tokens: 20 },
+        modelUsage: { "claude-haiku-4-5": { canonicalModel: "claude-haiku-4-5" } },
+      }),
+      "haiku"
+    );
+    expect(parsed).toEqual({
+      text: "OK",
+      model: "claude-haiku-4-5",
+      inputTokens: 10,
+      outputTokens: 20,
+      cacheReadTokens: 0,
+      cacheWriteTokens: 100,
+      costUsd: 0.005,
+    });
+
+    expect(() =>
+      parseClaudeCliJson(JSON.stringify({ is_error: true, result: "auth expired" }), "haiku")
+    ).toThrow(/Claude CLI error/);
+  });
+
+  it("defaults to claude-cli in dev when CLAUDE_CLI_BIN is set, allows API override, and forces anthropic in prod", () => {
+    const env = process.env as Record<string, string | undefined>;
+    delete env.TERTIUS_MODEL_PROVIDER;
+    env.NODE_ENV = "development";
+    env.CLAUDE_CLI_BIN = "/usr/local/bin/claude";
+    expect(getModel().provider).toBe("claude-cli");
+
+    // Local API smoke test override
+    env.TERTIUS_MODEL_PROVIDER = "anthropic";
+    expect(getModel().provider).toBe("anthropic");
+
+    // Production always forces anthropic regardless of CLAUDE_CLI_BIN or TERTIUS_MODEL_PROVIDER
+    env.NODE_ENV = "production";
+    env.TERTIUS_MODEL_PROVIDER = "claude-cli";
+    expect(getModel().provider).toBe("anthropic");
   });
 });
 
