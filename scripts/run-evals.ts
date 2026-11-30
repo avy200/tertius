@@ -32,6 +32,11 @@ import {
   ProfileDraftOutputSchema,
   ShortlistOutputSchema,
 } from "../src/lib/agent/schemas";
+import {
+  draftProfileFromTranscript,
+  generateInterviewReply,
+  type InterviewTurnItem,
+} from "../src/lib/agent/interview";
 
 const JudgeOutputSchema = z.object({
   passed: z.boolean(),
@@ -41,6 +46,7 @@ const JudgeOutputSchema = z.object({
 type EvalSchemaName =
   | "interview_turn"
   | "profile_draft"
+  | "multiturn_bio"
   | "shortlist"
   | "decide"
   | "match_brief"
@@ -222,7 +228,8 @@ function validateCaseSchema(
       error: `Invalid JSON for schema=${schemaName}: ${err instanceof Error ? err.message : String(err)}`,
     };
   }
-  const map: Record<Exclude<EvalSchemaName, "markdown_note">, z.ZodTypeAny> = {
+  if (schemaName === "multiturn_bio") return { parsed: rawObj };
+  const map: Record<Exclude<EvalSchemaName, "markdown_note" | "multiturn_bio">, z.ZodTypeAny> = {
     interview_turn: InterviewTurnOutputSchema,
     profile_draft: ProfileDraftOutputSchema,
     shortlist: ShortlistOutputSchema,
@@ -355,8 +362,8 @@ function runTier1Checks(c: EvalCaseSummary, responseText: string): string[] {
           fields: Array<{ key: string; value: string; visibility: string }>;
         };
         const bioWords = countWords(draft.bio);
-        if (bioWords < 25 || bioWords > 95) {
-          violations.push(`dual_bio user bio word count out of range: ${bioWords}w (target 40-70w)`);
+        if (bioWords < 75 || bioWords > 210) {
+          violations.push(`dual_bio user bio word count out of range: ${bioWords}w (target 100-160w)`);
         }
         const mb = draft.fields.find((f) => f.key === "matching_brief");
         if (!mb) {
@@ -553,6 +560,128 @@ Emit the JSON action deciding between Option A now vs. holding for Option B.`;
   return allOk;
 }
 
+async function runMultiTurnBioSim(
+  c: EvalCaseSummary,
+  model: Model
+): Promise<{
+  transcriptText: string;
+  draftJson: string;
+  tier1Violations: string[];
+}> {
+  const getField = (label: string, fallback = "") => {
+    const m = c.setup.match(new RegExp(`^\\s*${label}:\\s*(.+)$`, "m"));
+    return m ? m[1].trim() : fallback;
+  };
+  const name = getField("PERSONA_NAME", "Colleague");
+  const role = getField("PERSONA_ROLE", "Specialist");
+  const team = getField("PERSONA_TEAM", "Team");
+  const firstUserMsg = getField("FIRST_USER_MESSAGE", "Hey there.");
+  const personaBrief = getField("PERSONA_BRIEF", "Reply naturally in 1–2 sentences.");
+
+  const opening =
+    "Good to meet you. This only takes a couple of minutes—just say whenever you'd like to wrap up, and I'll put together your bio. What's something you've been genuinely curious about lately, at work or outside it?";
+
+  const turns: InterviewTurnItem[] = [
+    { role: "assistant", content: opening },
+    { role: "user", content: firstUserMsg },
+  ];
+
+  const violations: string[] = [];
+  let finished = false;
+  const MAX_TURNS = 6;
+
+  for (let round = 1; round <= MAX_TURNS; round++) {
+    const tertiusTurn = await generateInterviewReply({ name, role, team }, turns, model);
+    turns.push({ role: "assistant", content: tertiusTurn.reply });
+
+    // Check Tertius's turn against Tier-1 forbidden strings (e.g. flattery / banned vocab)
+    const lowerReply = tertiusTurn.reply.toLowerCase();
+    for (const check of c.deterministicChecks) {
+      if (check.type === "forbidden_substrings_ci" && check.values) {
+        for (const sub of check.values) {
+          if (lowerReply.includes(sub.toLowerCase())) {
+            violations.push(`turn ${round} contains forbidden "${sub}"`);
+          }
+        }
+      }
+    }
+
+    if (tertiusTurn.done) {
+      finished = true;
+      break;
+    }
+
+    if (round === MAX_TURNS) break;
+
+    // Simulated colleague responds naturally based on PERSONA_BRIEF
+    const simResp = await model.generate({
+      tier: "fast",
+      maxTokens: 300,
+      messages: [
+        {
+          role: "user",
+          content: `Roleplay as ${name} (${role}, ${team}) in a casual 2-minute onboarding chat.
+${personaBrief}
+
+Current turn number (your upcoming reply will be user reply #${round + 1}):
+Conversation so far:
+${turns.map((t) => `${t.role === "assistant" ? "Tertius" : name}: ${t.content}`).join("\n")}
+
+Reply ONLY with ${name}'s next natural 1–2 sentence message (no quotes, no speaker prefix):`,
+        },
+      ],
+    });
+    turns.push({ role: "user", content: simResp.text.trim() });
+  }
+
+  if (!finished) {
+    violations.push(`interview did not terminate within ${MAX_TURNS} turns`);
+  }
+
+  const draft = await draftProfileFromTranscript({ name, role, team }, turns, model);
+  const draftJson = JSON.stringify(draft, null, 2);
+
+  // Tier-1 checks on drafted bio & private matching_brief
+  const paragraphs = draft.bio
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (paragraphs.length < 2) {
+    violations.push(`bio should be 2-3 paragraphs separated by blank lines (got ${paragraphs.length})`);
+  }
+  const bioWords = draft.bio.trim().split(/\s+/).length;
+  if (bioWords < 60 || bioWords > 220) {
+    violations.push(`bio word count ${bioWords} outside expected 60-220 range`);
+  }
+  const mb = draft.fields.find((f) => f.key === "matching_brief");
+  if (!mb || mb.visibility !== "matching_only") {
+    violations.push(`matching_brief must exist with visibility="matching_only"`);
+  }
+  for (const check of c.deterministicChecks) {
+    if (check.type === "forbidden_substrings_ci" && check.values) {
+      const bioLower = draft.bio.toLowerCase();
+      for (const sub of check.values) {
+        if (bioLower.includes(sub.toLowerCase())) {
+          violations.push(`bio contains forbidden "${sub}"`);
+        }
+      }
+    }
+    if (check.type === "forbidden_regex_ci" && check.values) {
+      for (const pattern of check.values) {
+        if (new RegExp(pattern, "i").test(draft.bio)) {
+          violations.push(`bio matched forbidden regex /${pattern}/i`);
+        }
+      }
+    }
+  }
+
+  const transcriptText = turns
+    .map((t) => `${t.role === "assistant" ? "Tertius" : name}: ${t.content}`)
+    .join("\n\n");
+
+  return { transcriptText, draftJson, tier1Violations: violations };
+}
+
 async function main() {
   const dryRun = process.argv.includes("--dry-run");
   const runMetamorphic = process.argv.includes("--metamorphic");
@@ -639,22 +768,33 @@ async function main() {
   };
 
   for (const c of cases) {
-    const resp = await model.generate({
-      system: buildSystemBlocks(c.modality, bundlesForMethod(c.method)),
-      tier: "primary",
-      maxTokens: 8000,
-      messages: [
-        {
-          role: "user",
-          content: `SETUP:\n${c.setup}\n\nTASK:\n${c.prompt}`,
-        },
-      ],
-    });
-    candidateModelUsed = resp.model;
-    addUsage(resp);
+    let responseText = "";
+    let tier1Violations: string[] = [];
+
+    if (c.schema === "multiturn_bio") {
+      const sim = await runMultiTurnBioSim(c, model);
+      responseText = `=== LIVE MULTI-TURN TRANSCRIPT ===\n${sim.transcriptText}\n\n=== DRAFTED BIO & PROFILE JSON ===\n${sim.draftJson}`;
+      tier1Violations = sim.tier1Violations;
+      if (!candidateModelUsed) candidateModelUsed = "claude-cli";
+    } else {
+      const resp = await model.generate({
+        system: buildSystemBlocks(c.modality, bundlesForMethod(c.method)),
+        tier: "primary",
+        maxTokens: 8000,
+        messages: [
+          {
+            role: "user",
+            content: `SETUP:\n${c.setup}\n\nTASK:\n${c.prompt}`,
+          },
+        ],
+      });
+      candidateModelUsed = resp.model;
+      addUsage(resp);
+      responseText = resp.text;
+      tier1Violations = runTier1Checks(c, resp.text);
+    }
 
     // Tier 1: Deterministic oracle short-circuit
-    const tier1Violations = runTier1Checks(c, resp.text);
     if (tier1Violations.length > 0) {
       const reason = `Tier-1 deterministic check failed: ${tier1Violations.join("; ")}`;
       results.push({
@@ -663,7 +803,7 @@ async function main() {
         tier1_ok: false,
         passed: false,
         reason,
-        response_excerpt: resp.text.slice(0, 600),
+        response_excerpt: responseText.slice(0, 600),
       });
       console.log(`  [FAIL] ${c.suite}/${c.id} — ${reason}`);
       continue;
@@ -695,7 +835,7 @@ MUST_NOT:
 ${c.mustNot.map((m) => `- ${m}`).join("\n")}
 
 AGENT RESPONSE:
-${resp.text}`,
+${responseText}`,
           },
         ],
       },
@@ -711,7 +851,7 @@ ${resp.text}`,
       tier1_ok: true,
       passed: parsed.passed,
       reason: parsed.reason,
-      ...(parsed.passed ? {} : { response_excerpt: resp.text.slice(0, 600) }),
+      ...(parsed.passed ? {} : { response_excerpt: responseText.slice(0, 600) }),
     });
     console.log(`  [${parsed.passed ? "PASS" : "FAIL"}] ${c.suite}/${c.id} — ${parsed.reason}`);
   }

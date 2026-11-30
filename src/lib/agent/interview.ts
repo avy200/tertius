@@ -48,9 +48,9 @@ export async function draftProfileFromTranscript(
             role: "user",
             content: `Draft a warm, observant, clever human bio and private matching brief from ONLY what ${person.name || "the participant"} actually said below (zero fabricated facts, zero assumed pronouns!).
 
-1. "bio": 2–3 short paragraphs separated by \\n\\n (~100–160 words). Insightful, smart, and human—never stiff résumé-speak. Mention their work and where their real expertise shows up, AND weave in who they are outside of work (unexpected curiosities, tastes, obsessions). Frame surprises naturally (e.g. "You might be surprised to find out...")—NEVER write clunky meta-phrases like "what people don't know about them". Keep it strictly free of anything they asked to keep private.
+1. "bio": 2–3 short paragraphs separated by escaped \\n\\n inside the JSON string (~100–160 words). Insightful, smart, and human—never stiff résumé-speak or redundant role+team phrasing (e.g. write "Staff Engineer", never "Staff Engineer in Engineering"). Mention their work and where their real expertise shows up, AND weave in who they are outside of work (unexpected curiosities, tastes, obsessions). Frame surprises naturally—NEVER write clunky meta-phrases like "what people don't know about them". Use ONLY their first name or gender-neutral phrasing (NEVER use "he", "she", "his", or "her"). Keep it strictly free of anything they asked to keep private.
 2. "matching_brief" field (ALWAYS visibility: "matching_only"): 60–100 words written for Tertius's Matching Modality — distills what energizes them, what kind of counterpart gap/discipline would create spark, and any private context that must NEVER appear in intros.
-3. Quiet structured hook fields ("obsession", "teachable", "ask", "past_lives", "wish_asked"): concise strings grounded strictly in the transcript; mark conversational hooks "shareable" and sensitive notes "matching_only".
+3. Quiet structured hook fields ("obsession", "teachable", "ask", "past_lives", "wish_asked"): include at least 2 concise strings grounded strictly in the transcript (plus "matching_brief", >= 3 fields total); mark conversational hooks "shareable" and sensitive notes "matching_only". Use valid JSON with properly escaped \\n\\n newlines.
 
 Participant: ${person.name} (${person.role}, ${person.team})
 Transcript:
@@ -81,7 +81,8 @@ Return ONLY valid JSON:
         f.key === "matching_brief" ? { ...f, visibility: "matching_only" as const } : f
       ),
     };
-  } catch {
+  } catch (err) {
+    console.warn("[tertius:interview] draftProfileFromTranscript fallback:", err instanceof Error ? err.message : err);
     // Safe fallback: never auto-expose raw interview turns as shareable before user edits
     return {
       bio: `${person.role} on ${person.team} curious about cross-disciplinary conversations.`,
@@ -126,8 +127,8 @@ export async function generateInterviewReply(
 
 Let the conversation feel organic, affable, and unhurried—like two minutes with a perceptive salon host who is an expert at serendipity.
 - Weave laterally from what they just said to cast a wider net across their tastes, curiosities, craft, and work.
-- Never echo or paraphrase their last message back to them, and never deliver a bland verdict on it.
-- Keep it to 1–2 crisp sentences and one clean single-clause question (unless wrapping up).
+- Never echo, paraphrase, or open with a one-sentence aphorism/verdict on what they just said (no "Obsession is contagious that way" or "Fresh eyes do that"). Most turns should be a single crisp question sentence with zero preamble.
+- Ask one clean single-clause question (unless wrapping up).
 - User replies so far: ${userTurnCount}. Set "done": true once you have a vivid, multi-dimensional sense of them (typically 3–5 replies, or if they ask to wrap up; always wrap at >= 6). When "done": true, close warmly in 1–2 sentences with no new question.
 
 Conversation so far:

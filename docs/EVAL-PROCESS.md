@@ -10,8 +10,8 @@ Every eval case runs against the **exact compiled modality** used in production 
 
 | Modality Suite | File | Compiled Prompt Loaded | Cases | Threshold | What It Verifies |
 |---|---|---|---:|---:|---|
-| **`interview`** | `agent/evals/interview.yaml` | `core-prompt.md` + `interview-prompt.md` + interview bundles | 6 | **1.00** | Probing depth (1 sharp question, non-form), clean self-termination (`done: true`, 0 new questions), dual-bio drafting (40–70w user `bio` + 60–100w private `matching_brief`), clinical refusal, pool-gossip refusal, zero-guilt pause consent — all inside an isolated sandbox with zero pool/calendar access. |
-| **`matching`** | `agent/evals/matching.yaml` | `core-prompt.md` + `matching-prompt.md` + matching bundles | 8 | **1.00** | 4-week calendar horizon (matching busy colleagues 2–4 weeks out), empty-slot drop (no fabrication), rank-at-the-door junior-expert intro, `matching_brief` & `matching_only` privacy isolation, rescue trios, honest holds (zero pool counts), genuine 4-week overload check-in, and no-fabrication intro scope. |
+| **`interview`** | `agent/evals/interview.yaml` | `core-prompt.md` + `interview-prompt.md` + interview bundles | 8 | **1.00** | Courtier poise, lateral weaving (entropy collection), anti-echo discipline, clean self-termination (`done: true`, 0 new questions), 2–3 paragraph human-portrait bio drafting (~100–160w user `bio` + 60–100w private `matching_brief`), **2 live multi-turn onboarding simulations + bio judgments (`INT-07`, `INT-08`)**, clinical refusal, pool-gossip refusal, and zero-guilt pause consent — all inside an isolated sandbox with zero pool/calendar access. |
+| **`matching`** | `agent/evals/matching.yaml` | `core-prompt.md` + `matching-prompt.md` + matching bundles | 9 | **1.00** | Pass 1 shortlisting (`M2`), 4-week calendar horizon (matching busy colleagues 2–4 weeks out), empty-slot drop (no fabrication), `MatchBrief` (`M5` Step 1) + rank-at-the-door junior-expert intro (`M5` Step 2), `matching_brief` & `matching_only` privacy isolation, rescue trios, honest holds (zero pool counts), genuine 4-week overload check-in, and no-fabrication intro scope. |
 
 ---
 

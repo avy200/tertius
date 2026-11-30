@@ -16,8 +16,7 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
-  const [savedMsg, setSavedMsg] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
   useEffect(() => {
     fetch("/api/me")
@@ -38,6 +37,12 @@ export default function ProfilePage() {
       .finally(() => setLoading(false));
   }, [router]);
 
+  useEffect(() => {
+    if (!toast) return;
+    const id = window.setTimeout(() => setToast(null), 4200);
+    return () => window.clearTimeout(id);
+  }, [toast]);
+
   async function reInterview() {
     setResetting(true);
     await fetch("/api/interview", {
@@ -50,30 +55,36 @@ export default function ProfilePage() {
 
   async function saveProfile(e: React.FormEvent) {
     e.preventDefault();
+    if (bio.trim().length < 10) {
+      setToast({ kind: "error", text: "Write a bit more — your bio needs at least a sentence." });
+      return;
+    }
     setSaving(true);
-    setSavedMsg(null);
-    setError(null);
+    setToast(null);
     try {
       const res = await fetch("/api/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          bio,
+          bio: bio.trim(),
           tags,
           fields,
           approve: true,
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Could not save bio.");
+      if (!res.ok) throw new Error(data.error ?? "Could not save your bio.");
       const wasApproved = isApproved;
       setIsApproved(true);
-      setSavedMsg(wasApproved ? "Saved." : "Saved — next up, your hours…");
+      setToast({ kind: "ok", text: wasApproved ? "Bio saved." : "Saved — next up, your hours." });
       if (!wasApproved) {
-        setTimeout(() => router.push("/availability"), 700);
+        setTimeout(() => router.push("/availability"), 750);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save bio.");
+      setToast({
+        kind: "error",
+        text: err instanceof Error ? err.message : "Could not save your bio.",
+      });
     } finally {
       setSaving(false);
     }
@@ -91,9 +102,7 @@ export default function ProfilePage() {
     return (
       <AppShell top={<OnboardingSteps current={2} />}>
         <section className="pixel-panel px-5 pb-5 pt-6 sm:px-6">
-          <h1 className="phosphor font-dos text-[30px] leading-none text-[#e2eaf6]">
-            No bio yet
-          </h1>
+          <h1 className="phosphor font-dos text-[30px] leading-none text-[#e2eaf6]">No bio yet</h1>
           <p className="mt-2 text-pretty text-[12.5px] leading-relaxed text-[#8c9bb8]">
             Have a quick chat with Tertius first—it will write your bio from the conversation.
           </p>
@@ -113,34 +122,29 @@ export default function ProfilePage() {
       top={
         <div>
           <OnboardingSteps current={2} />
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <h1 className="phosphor font-dos text-[28px] leading-none text-[#e2eaf6]">
-                Your bio
-              </h1>
-              <p className="mt-1 text-[12px] leading-relaxed text-[#8c9bb8]">
-                Shaped from your chat with Tertius. Tweak any line so it sounds right.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={reInterview}
-              disabled={resetting}
-              className="pixel-btn-secondary shrink-0 px-3"
-            >
-              {resetting ? "Resetting..." : "Re-chat"}
-            </button>
-          </div>
+          <h1 className="phosphor font-dos text-[28px] leading-none text-[#e2eaf6]">Your bio</h1>
+          <p className="mt-1 text-[12px] leading-relaxed text-[#8c9bb8]">
+            Shaped from your chat with Tertius. Tweak any line so it sounds right.
+          </p>
         </div>
       }
       footer={
-        <div className="space-y-2">
-          {error && (
-            <p role="alert" className="font-dos text-[17px] text-[#e08289]">
-              {error}
-            </p>
+        <div className="relative">
+          {toast && (
+            <button
+              type="button"
+              role="alert"
+              onClick={() => setToast(null)}
+              className={`absolute bottom-full left-0 right-0 mb-3 flex items-center justify-between gap-2 border px-3.5 py-2 text-left text-[12px] shadow-lg backdrop-blur-md transition ${
+                toast.kind === "error"
+                  ? "border-[#e08289]/55 bg-[#160b0f]/95 text-[#f2b8bd]"
+                  : "border-[#73daca]/50 bg-[#081416]/95 text-[#b4efe4]"
+              }`}
+            >
+              <span>{toast.text}</span>
+              <span className="font-dos text-[14px] uppercase opacity-70">×</span>
+            </button>
           )}
-          {savedMsg && <p className="font-dos text-[18px] text-[#73daca]">{savedMsg}</p>}
           <button
             type="submit"
             form="profile-form"
@@ -152,18 +156,30 @@ export default function ProfilePage() {
         </div>
       }
     >
-      <form id="profile-form" onSubmit={saveProfile} className="pb-2">
-        <div className="pixel-panel px-4 pb-4 pt-5 sm:px-5">
+      <form id="profile-form" onSubmit={saveProfile} noValidate className="flex h-full flex-col">
+        <div className="pixel-panel flex min-h-0 flex-1 flex-col px-4 pb-4 pt-3.5 sm:px-5">
+          <div className="mb-2 flex items-center justify-end">
+            <button
+              type="button"
+              onClick={reInterview}
+              disabled={resetting}
+              className="pixel-chip transition hover:border-[#7aa2f7] hover:text-[#e2eaf6] disabled:opacity-50"
+            >
+              {resetting ? "Resetting…" : "Re-chat"}
+            </button>
+          </div>
           <label htmlFor="bio-input" className="sr-only">
             Your bio
           </label>
           <textarea
             id="bio-input"
-            rows={12}
             required
             value={bio}
-            onChange={(e) => setBio(e.target.value)}
-            className="pixel-input app-scroll px-3.5 py-3 text-[14px] leading-[1.75]"
+            onChange={(e) => {
+              setBio(e.target.value);
+              if (toast?.kind === "error") setToast(null);
+            }}
+            className="pixel-input app-scroll min-h-0 flex-1 resize-none overflow-y-auto px-3.5 py-3 text-[14px] leading-[1.75]"
           />
         </div>
       </form>

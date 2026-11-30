@@ -5,7 +5,11 @@ import { withUserAuth } from "@/lib/auth";
 import { z } from "zod";
 
 const ProfileSaveSchema = z.object({
-  bio: z.string().min(10).max(1000),
+  bio: z
+    .string()
+    .trim()
+    .min(10, "Write a bit more — your bio needs at least a sentence.")
+    .max(2000, "Keep your bio under 2,000 characters."),
   tags: z.array(z.string().min(1).max(40)).max(12).default([]),
   fields: z
     .array(
@@ -52,9 +56,12 @@ export const POST = withUserAuth(async (req, personId) => {
 
     return NextResponse.json({ profile: created });
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Invalid profile" },
-      { status: 400 }
-    );
+    const message =
+      err instanceof z.ZodError
+        ? (err.issues[0]?.message ?? "Please check your bio and try again.")
+        : err instanceof Error
+          ? err.message
+          : "Could not save your bio.";
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 });

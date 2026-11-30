@@ -21,18 +21,17 @@
 - **OTP input:** Accepts **4–8 digits** (Telnyx Verify sends 5-digit codes by default; local dev sends 6-digit codes), `inputMode="numeric"`, `pattern="[0-9]*"`, `autoComplete="one-time-code"`, `autoFocus`, `enterKeyHint="go"`.
 
 ### 2. `/interview` — Quick Intro & Private Chat
-- **States:** `needsBasics` (Quick Intro card) → active chat (`turns`) → `chatDone` (draft ready banner).
+- **States:** `needsBasics` (Quick Intro with config-driven `TEAMS` dropdown) → active chat (`turns`) → `drafting` (dedicated 3-step bio-writing progress screen) → `/profile`.
 - **Interactions:**
   - Quick Intro wires `autoComplete` (`name`, `organization-title`, `email`) and `enterKeyHint` (`next` → `done`).
-  - Chat composer stays pinned in `AppShell.footer`, refocuses after send, and surfaces inline `role="alert"` errors if `/api/interview` fails (restoring the unsent message so the user never loses their thought).
-  - Auto-scrolls smoothly inside the internal `AppShell` pane on new turns and typing state.
+  - Auto-growing `<textarea>` composer pinned in `AppShell.footer` (`16px` font, `Enter` sends, `Shift+Enter` newline), refocuses after send, and surfaces inline `role="alert"` errors (restoring unsent text).
+  - No awkward `Finish` button — wrap-up is conversational (either Tertius decides it has enough or the user says *"let's wrap up"* / *"done"*), then transitions cleanly into the 3-step bio-writing progress screen.
 
-### 3. `/profile` — Bio & Field Visibility
-- **States:** `loading` → `empty` (not interviewed yet → direct **`Start chat`** CTA) → `draft` / `approved` editor.
+### 3. `/profile` — Organic Multi-Paragraph Bio
+- **States:** `loading` → `empty` (not chatted yet → direct **`Chat with Tertius`** CTA) → clean editable 2–3 paragraph human-portrait bio.
 - **Interactions:**
-  - `matching_brief` is visually and server-side locked to `matching_only`.
-  - Every other field toggles cleanly between `Shareable in intros` (`--term-mint`) and `Matching only` (`--term-rose`).
-  - Pinned footer CTA saves changes, surfaces inline errors on failure, and guides first-time users directly to `/availability`.
+  - Zero HR form boxes, zero shareable/matching-only toggle clutter, zero version/tag noise — just the warm, observant multi-paragraph bio written by Tertius (with `Re-chat` and pinned **`Looks good`** / **`Save bio`** CTA).
+  - Tertius still maintains its private `matching_brief` (`matching_only`) quietly under the hood.
 
 ### 4. `/availability` — Google Calendar & Coffee Windows
 - **States:** `disconnected` / `connected` / `revoked` / `unconfigured` OAuth card + Mon–Fri × 3-window grid.
