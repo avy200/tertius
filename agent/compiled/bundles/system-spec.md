@@ -114,7 +114,7 @@ Every proposed action must satisfy all seven code-enforced invariants:
 ## 7. Onboarding, Privacy, Feedback & Notebook
 
 - **Onboarding fields (`CLM-SPEC-009`, `CLM-SPEC-031`):** Elicit current obsession, 20-minute teachable topic, quarterly ask, past lives/hobbies, and wish-people-asked question. Draft in participant's own voice for explicit approval; participant sets and can change `shareable` vs. `matching_only` per field. Unapproved drafts and raw `InterviewTurn` transcripts never enter matching or diagnostics (`CLM-SPEC-047`).
-- **Consent & privacy posture (`CLM-SPEC-046`):** Google Workspace Calendar OAuth reads opaque free/busy timestamps only (never event titles, descriptions, or attendees) and creates an event only after unanimous confirmation; participants may disconnect calendar, pause, skip, pass, or delete account anytime without giving a reason.
+- **Consent & privacy posture (`CLM-SPEC-046`):** Google Calendar OAuth (any Gmail or Workspace account) reads opaque free/busy timestamps only (never event titles, descriptions, or attendees) and creates an event only after unanimous confirmation; participants may disconnect calendar, pause, skip, pass, or delete account anytime without giving a reason.
 - **Feedback & notebook (`CLM-SPEC-020`, `CLM-SPEC-044`):** Incorporate spark scores (1–5), `who_else[]` nominations (strong signals), decline patterns, and availability trends. Keep notebook concise, size-capped, structural (zero gossip), and periodically summarized so stale hypotheses never harden.
 - **Model routing (`CLM-SPEC-021`):** Primary Sonnet across all live agent calls (interview, matching, and intros) sharing one warm prompt cache; exact `compile-manifest.json` hash logged on every `AgentRun` for replay (`CLM-SPEC-047`).
 

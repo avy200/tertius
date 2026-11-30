@@ -119,7 +119,7 @@ export default function AvailabilityPage() {
       <main className="mx-auto max-w-2xl px-4 py-6">
         <h1 className="text-xl font-semibold text-white">Calendar & Coffee Windows (New York)</h1>
         <p className="mt-1 text-xs leading-relaxed text-slate-400">
-          Connect your Google Workspace calendar so Tertius can find real 45-minute openings up to 4 weeks out—with a 15-minute walk buffer before and after every meeting.
+          Connect your Google Calendar so Tertius can find real 45-minute openings up to 4 weeks out—with a 15-minute walk buffer before and after every meeting.
         </p>
 
         {banner && (
@@ -132,7 +132,7 @@ export default function AvailabilityPage() {
         <section className="mt-5 rounded-xl border border-white/10 bg-slate-900/70 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-semibold text-white">Google Workspace Calendar</h2>
+              <h2 className="text-sm font-semibold text-white">Google Calendar</h2>
               <p className="mt-1 text-xs leading-relaxed text-slate-400">
                 Reads <span className="text-slate-200">busy timestamps only</span> (never event titles or attendees). Sends a calendar invite only after everyone confirms, and updates the location once a cafe is picked.
               </p>
