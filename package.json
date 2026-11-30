@@ -21,7 +21,7 @@
     "verify:domain": "npx lsc check --backend=dafny src/lib/domain.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.39.0",
+    "@anthropic-ai/sdk": "^1.14.0",
     "@neondatabase/serverless": "^1.0.0",
     "@react-three/drei": "^10.0.0",
     "@react-three/fiber": "^9.0.0",

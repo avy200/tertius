@@ -86,7 +86,7 @@ Return ONLY valid JSON:
 }`,
             },
           ],
-          maxTokens: 1200,
+          maxTokens: 8000,
         });
         draft = ProfileDraftOutputSchema.parse(extractJsonFromModelText(res.text));
       } catch {
@@ -109,7 +109,7 @@ Return ONLY valid JSON:
     try {
       const res = await callTertiusClaude({
         bundles: ["conversation-and-status", "gathering-and-ritual"],
-        model: "claude-haiku-4-5-20251001",
+        tier: "fast",
         messages: [
           {
             role: "user",
@@ -123,7 +123,7 @@ ${turns.map((t) => `${t.role === "user" ? person.name : "Tertius"}: ${t.content}
 Respond with Tertius's next single conversational reply:`,
           },
         ],
-        maxTokens: 400,
+        maxTokens: 4000,
       });
       reply = res.text.trim();
     } catch {
