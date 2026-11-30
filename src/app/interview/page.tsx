@@ -57,7 +57,7 @@ export default function InterviewPage() {
             {
               role: "assistant",
               content:
-                "Hey — glad you're here. To get started, what's something you've been spending a lot of your head-space on lately, at work or outside it?",
+                "Good to meet you. This only takes a couple of minutes—just enough for me to introduce you well. What's something you've been genuinely curious about lately, at work or outside it?",
             },
           ]);
         } else {
