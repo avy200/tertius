@@ -18,21 +18,23 @@ Curated cross-disciplinary 45-minute coffee chats for a ~100-person organization
 │   ├── textbook/           # 6 thematic units (Frame + Workflow + Scenarios + Quiz)
 │   ├── methods/            # M1–M6 explicit YAML task methods
 │   ├── bundles/            # 4 compressed runtime bundles
-│   ├── prompts/            # 5 always-loaded prompt sections (29.7 KB)
-│   ├── compiled/           # system-prompt.md + bundles/ + compile-manifest.json
-│   └── evals/              # 20 verb-choice behavioral eval cases
+│   ├── prompts/            # Shared Core (core, voice, rules) + split Modalities (interview, matching)
+│   ├── compiled/           # core-prompt.md + interview-prompt.md + matching-prompt.md + bundles/ + manifest
+│   └── evals/              # 2 modality-scoped eval suites: interview.yaml (6) + matching.yaml (8)
 ├── src/
 │   ├── lib/
 │   │   ├── domain.ts       # Pure TS verified core + LemmaScript //@ contracts (+ .dfy)
-│   │   ├── time.ts         # DST-safe America/New_York 15-min grid & slot intersection
+│   │   ├── time.ts         # DST-safe America/New_York 15-min grid, 4-week lookahead & 15-min walk buffer
 │   │   ├── redis.ts        # Upstash Redis (debounce, holds, rate limits) + dev fallback
-│   │   ├── notifier.ts     # Telnyx SMS/Verify + ConsoleNotifier dev fallback
+│   │   ├── otp.ts          # Telnyx Verify OTP, E.164 phone normalization & per-phone throttle
+│   │   ├── notifier.ts     # Pure Telnyx SMS transport + ConsoleNotifier dev fallback
 │   │   ├── auth.ts         # Signed sessions, expiring SMS links, Diagnostics auth
-│   │   ├── calendar.ts     # Google, Outlook, Apple (.ics with incrementing SEQUENCE)
-│   │   └── agent/        # Mindprint loader, snapshot builder, 2-pass runner, intros, proposals
-│   ├── db/                 # Drizzle schema (15 tables), Neon Pool, Herald Square cafe + demo seeds
-│   ├── components/         # Lazy R3F vaporwave backdrop + NavBar
-│   └── app/                # 9 mobile-first screens + 24 API routes (incl. 12 /api/diag/*)
+│   │   ├── calendar.ts     # Client-safe Google, Outlook, Apple (.ics with incrementing SEQUENCE)
+│   │   ├── google-calendar.ts # Server-only AES-256-GCM Google Calendar OAuth (read-only free/busy)
+│   │   └── agent/          # Split-modality mindprint loader, snapshot, 2-pass runner, interview, intros, proposals
+│   ├── db/                 # Drizzle schema (16 tables), Neon/pg Pool, Herald Square cafe + demo seeds
+│   ├── components/         # Lazy R3F vaporwave backdrop + NavBar + OnboardingSteps
+│   └── app/                # 9 mobile-first screens + 27 API routes (incl. 12 /api/diag/* & 3 /api/calendar/google/*)
 ├── scripts/                # Stdlib Python canon normalizer, mindprint compiler/linter, eval runner
 └── docs/                   # Process & architecture docs (MINDPRINT-PROCESS, TESTING-ARCHITECTURE, EVAL-PROCESS)
 ```
@@ -48,9 +50,9 @@ Curated cross-disciplinary 45-minute coffee chats for a ~100-person organization
 
 ## Architecture Highlights
 
-1. **Formation before Function (`agent/`)**
-   - 11 Gate-G2-verified canon sources → **601 atomic claims** (`agent/knowledge/claims/*.yaml`) → cross-source synthesis (`agent/canon/shared/canon-boundaries.md` preserving 9 `Author-Contested` disagreements) → 6-unit thematic textbook + 6 explicit YAML task methods (`M1`–`M6`) → 4 compressed runtime bundles → 5 prompt sections compiled & hashed to `tertius-01-ee1a06382195`.
-   - `pnpm mindprint:lint` verifies zero broken `CLM-*` links, zero banned-vocabulary hits, zero live-state leaks, and the 100 KB prompt cap.
+1. **Formation before Function (`agent/`) — Shared Core + Split Modalities**
+   - 11 Gate-G2-verified canon sources → **601 atomic claims** (`agent/knowledge/claims/*.yaml`) → cross-source synthesis (`agent/canon/shared/canon-boundaries.md` preserving 9 `Author-Contested` disagreements) → 6-unit thematic textbook + 6 explicit YAML task methods (`M1`–`M6`) → 4 compressed runtime bundles → **Shared Core** (`core-prompt.md`, cached across both modalities) + **Interview Modality** (`interview-prompt.md`, isolated sandbox & dual-bio drafting) + **Matching Modality** (`matching-prompt.md`, whole-room curation & 4-week timing).
+   - `pnpm mindprint:lint` verifies zero broken `CLM-*` links, zero banned-vocabulary hits, zero live-state leaks, and the 100 KB per-modality cap.
 2. **Verified Core (`src/lib/domain.ts` + LemmaScript)**
    - Pure TypeScript with LemmaScript `//@` contracts (`lsc gen/check --backend=dafny`) proving all 7 invariants: window/exception containment, ≤1 live proposal & ≤2 chats/week, no overlapping bookings, team/prior-pair/trio rules, unanimous confirmation state machine, `shareable`-only intro visibility isolation, and notification rate limits.
    - Pre-push hook in `.githooks/pre-push` (full local checks); PR-only checks in `.github/workflows/checks.yml`.

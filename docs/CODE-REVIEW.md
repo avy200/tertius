@@ -20,7 +20,7 @@ Engineering review checklist for Tertius. Every rule below maps either to a stat
 
 - **Separate secrets from application settings:** `.env.local` holds **only active secrets and machine-local paths** (`DATABASE_URL`, `CLAUDE_CLI_BIN`, `ANTHROPIC_API_KEY`, `TELNYX_*`, `SESSION_SECRET`, `DIAG_TOKEN`, `CRON_SECRET`), with mode `0600` and gitignored. Optional override keys belong in `.env.example`, not as empty clutter in `.env.local`.
 - **Safe dev / smoke / prod provider routing (`src/lib/env.ts`):**
-  - Local dev auto-uses `ClaudeCliModel` when `CLAUDE_CLI_BIN` is set (zero API key spend).
+  - Local dev auto-uses `ClaudeCliModel` when `CLAUDE_CLI_BIN` is set (`getClaudeCliSpawnEnv()` explicitly strips `ANTHROPIC_API_KEY` & gateway keys from the child process so CLI never bills your API key).
   - Local API smoke tests explicitly override with `TERTIUS_MODEL_PROVIDER=anthropic` (`pnpm smoke:api`).
   - `NODE_ENV=production` **always** forces `AnthropicModel` regardless of env flags.
 - **Zero-friction local fallbacks:** `src/db/index.ts` uses `pg` for `localhost` and `@neondatabase/serverless` WebSocket `Pool` for Neon; Redis and Telnyx fall back cleanly when unset locally.
@@ -48,8 +48,8 @@ Engineering review checklist for Tertius. Every rule below maps either to a stat
 ## 5. Privacy, Auth & Cost Observability
 
 - **Visibility isolation:** Other members' `matching_only` fields must be stripped by `assembleIntroInputs()` / `filterShareableFields()` in `domain.ts` before any model call.
-- **Interview sandbox isolation (structural noninterference):** `src/lib/agent/interview.ts` is a pure single-participant sandbox with **zero** imports of `@/db`, `snapshot.ts`, `proposals.ts`, `runner.ts`, `intros.ts`, `cafes.ts`, `redis.ts`, or `notifier.ts` — and `/api/interview` queries only the signed-in user's own `persons` row and `interview_turns`. Enforced statically in `architecture.spec.ts` so interview mode can never leak pool stats or other members by construction.
-- **Transcript privacy:** `interviewTurns` must never be queried or returned under `src/app/api/diag/**`.
+- **Interview sandbox & modality isolation (structural noninterference):** `src/lib/agent/interview.ts` is a pure single-participant sandbox with **zero** imports of `@/db`, `snapshot.ts`, `proposals.ts`, `runner.ts`, `intros.ts`, `cafes.ts`, `redis.ts`, or `notifier.ts`, and loads strictly `buildSystemBlocks("interview", ...)` (while `runner.ts` and `intros.ts` load strictly `"matching"`). `/api/interview` queries only the signed-in user's own `persons` row and `interview_turns`, and `matching_brief` is hard-locked to `"matching_only"` both server-side and in `/profile`. Enforced statically in `architecture.spec.ts`.
+- **Transcript & OAuth token privacy:** Neither `interviewTurns` nor `googleCalendarTokens` may ever be queried or returned under `src/app/api/diag/**`. Google Calendar OAuth uses strictly non-sensitive `calendar.freebusy` + `userinfo.email` scopes with AES-256-GCM token encryption at rest.
 - **Rank at the door:** Pre-confirmation SMS and `/proposal/[id]` must never leak counterpart names, titles, or teams.
 - **Auth discipline:** Every participant route (including `/api/ics/[matchId]`) uses `withUserAuth`; every `/api/diag/**` route uses `withDiagAuth`; all secret/HMAC checks use length-checked `constantTimeEqual()`; all `?t=` links enforce `payload.scope`.
 - **Prompt caching & cost logs:** Every live LLM call uses `buildSystemBlocks(...)` (`cache_control: { type: "ephemeral" }`) and `tier: "primary"` (so interview turns and profile drafts share one warm Sonnet cache). `src/lib/model.ts` prices cache writes (`1.25×`) and cache reads (`0.10×`) accurately and emits `[tertius:llm] provider=... model=... in=... cache_read=... cache_write=... out=... cost=$...` on every real call.
