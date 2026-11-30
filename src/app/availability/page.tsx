@@ -239,6 +239,7 @@ export default function AvailabilityPage() {
                         <td key={key} className="py-2 text-center">
                           <button
                             type="button"
+                            aria-pressed={on}
                             onClick={() => toggleCell(key)}
                             className={`font-dos inline-flex h-11 w-12 items-center justify-center border text-[16px] uppercase tracking-[0.06em] transition ${
                               on

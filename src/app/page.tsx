@@ -8,14 +8,35 @@ const VaporwaveBackdrop = dynamic(() => import("@/components/VaporwaveBackdrop")
   ssr: false,
 });
 
+function extractUsDigits(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  // Strip leading US country code "1" if pasted as 11 digits
+  const trimmed = digits.length >= 11 && digits.startsWith("1") ? digits.slice(1) : digits;
+  return trimmed.slice(0, 10);
+}
+
+function formatUsPhone(digits: string): string {
+  if (digits.length <= 3) return digits;
+  if (digits.length <= 6) return `(${digits.slice(0, 3)})${digits.slice(3)}`;
+  return `(${digits.slice(0, 3)})${digits.slice(3, 6)}-${digits.slice(6, 10)}`;
+}
+
+function isValidUsPhone(digits: string): boolean {
+  return /^[2-9]\d{2}[2-9]\d{6}$/.test(digits);
+}
+
 export default function LandingPage() {
   const router = useRouter();
-  const [phone, setPhone] = useState("");
+  const [phoneDigits, setPhoneDigits] = useState("");
+  const [e164Phone, setE164Phone] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [devHint, setDevHint] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const formattedPhone = formatUsPhone(phoneDigits);
+  const phoneValid = isValidUsPhone(phoneDigits);
 
   // Auto-redirect returning users who already have an active session cookie
   useEffect(() => {
@@ -29,19 +50,29 @@ export default function LandingPage() {
       .catch(() => {});
   }, [router]);
 
+  function handlePhoneChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const next = extractUsDigits(e.target.value);
+    setPhoneDigits(next);
+    if (error) setError(null);
+  }
+
   async function requestCode(e: React.FormEvent) {
     e.preventDefault();
+    if (!phoneValid) {
+      setError("Enter a valid 10-digit US mobile number.");
+      return;
+    }
     setError(null);
     setLoading(true);
     try {
       const res = await fetch("/api/auth/request-code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone }),
+        body: JSON.stringify({ phone: `+1${phoneDigits}` }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Failed to send code");
-      if (data.phone) setPhone(data.phone);
+      setE164Phone(data.phone ?? `+1${phoneDigits}`);
       if (data.devCode) setDevHint(`Dev code: ${data.devCode}`);
       setStep("code");
     } catch (err) {
@@ -53,13 +84,17 @@ export default function LandingPage() {
 
   async function verifyCode(e: React.FormEvent) {
     e.preventDefault();
+    if (code.length !== 6) {
+      setError("Enter the 6-digit code.");
+      return;
+    }
     setError(null);
     setLoading(true);
     try {
       const res = await fetch("/api/auth/verify-code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, code }),
+        body: JSON.stringify({ phone: e164Phone || `+1${phoneDigits}`, code }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Invalid code");
@@ -72,7 +107,7 @@ export default function LandingPage() {
   }
 
   return (
-    <main className="font-dos-mono relative flex h-[100dvh] w-full flex-col justify-between overflow-hidden px-4 pb-5 pt-4 sm:px-5 sm:pb-7 sm:pt-6">
+    <main className="font-dos-mono relative flex h-[100dvh] w-full flex-col justify-between overflow-hidden px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:px-5 sm:pb-7 sm:pt-6">
       <VaporwaveBackdrop />
 
       <header className="mx-auto flex w-full max-w-[400px] items-baseline justify-between gap-3">
@@ -98,7 +133,7 @@ export default function LandingPage() {
         </p>
 
         {step === "phone" ? (
-          <form onSubmit={requestCode} className="mt-4 space-y-3.5">
+          <form onSubmit={requestCode} noValidate className="mt-4 space-y-3.5">
             <div>
               <label htmlFor="phone-input" className="sr-only">
                 Mobile number
@@ -106,13 +141,23 @@ export default function LandingPage() {
               <input
                 id="phone-input"
                 type="tel"
-                autoComplete="tel"
+                inputMode="numeric"
+                pattern="[0-9()-]*"
+                autoComplete="tel-national"
+                enterKeyHint="send"
+                maxLength={13}
                 required
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                value={formattedPhone}
+                onChange={handlePhoneChange}
                 placeholder="Mobile number"
+                aria-invalid={phoneDigits.length === 10 && !phoneValid ? "true" : undefined}
                 className="pixel-input font-dos px-3.5 text-[22px] tracking-wide"
               />
+              {phoneDigits.length === 10 && !phoneValid && !error && (
+                <p role="alert" className="font-dos mt-2 text-[17px] text-[#e0939b]">
+                  Enter a valid US area code and number.
+                </p>
+              )}
               {error && (
                 <p role="alert" className="font-dos mt-2 text-[17px] text-[#e0939b]">
                   {error}
@@ -120,27 +165,34 @@ export default function LandingPage() {
               )}
             </div>
 
-            <button type="submit" disabled={loading} className="pixel-btn px-4">
+            <button type="submit" disabled={loading || !phoneValid} className="pixel-btn px-4">
               {loading ? "Sending..." : "Send SMS code"}
             </button>
           </form>
         ) : (
-          <form onSubmit={verifyCode} className="mt-4 space-y-3.5">
+          <form onSubmit={verifyCode} noValidate className="mt-4 space-y-3.5">
             <div>
               <label
                 htmlFor="code-input"
                 className="font-dos block text-[16px] leading-none text-[#8c9bb8]"
               >
-                Code sent to {phone}
+                Code sent to {formattedPhone}
               </label>
               <input
                 id="code-input"
                 type="text"
                 inputMode="numeric"
+                pattern="[0-9]*"
                 autoComplete="one-time-code"
+                enterKeyHint="go"
+                autoFocus
+                maxLength={6}
                 required
                 value={code}
-                onChange={(e) => setCode(e.target.value)}
+                onChange={(e) => {
+                  setCode(e.target.value.replace(/\D/g, "").slice(0, 6));
+                  if (error) setError(null);
+                }}
                 placeholder="6 digits"
                 className="pixel-input font-dos mt-2 px-3.5 text-center text-[32px] tracking-[0.28em] placeholder:text-[20px] placeholder:tracking-[0.1em]"
               />
@@ -154,7 +206,11 @@ export default function LandingPage() {
               )}
             </div>
 
-            <button type="submit" disabled={loading} className="pixel-btn px-4">
+            <button
+              type="submit"
+              disabled={loading || code.length !== 6}
+              className="pixel-btn px-4"
+            >
               {loading ? "Checking..." : "Verify code"}
             </button>
 
@@ -163,6 +219,7 @@ export default function LandingPage() {
               onClick={() => {
                 setError(null);
                 setCode("");
+                setDevHint(null);
                 setStep("phone");
               }}
               className="pixel-link min-h-[44px] w-full"

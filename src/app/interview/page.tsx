@@ -266,6 +266,7 @@ export default function InterviewPage() {
           <form onSubmit={sendMessage} className="flex gap-2.5">
             <input
               type="text"
+              enterKeyHint="send"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Reply to Tertius..."

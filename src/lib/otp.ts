@@ -19,13 +19,19 @@ export interface OtpVerifier {
 }
 
 /**
- * Single Source of Truth for E.164 phone normalization (auto-formats 10-digit US numbers).
+ * Single Source of Truth for E.164 phone normalization (validates US NANP 10-digit numbers).
  */
 export function normalizePhone(raw: string): string | null {
   const cleaned = raw.trim().replace(/[\s\-().]/g, "");
-  if (/^\+\d{7,15}$/.test(cleaned)) return cleaned;
-  if (/^\d{10}$/.test(cleaned)) return `+1${cleaned}`;
-  if (/^1\d{10}$/.test(cleaned)) return `+${cleaned}`;
+  // US / Canada NANP (+1 NXX-NXX-XXXX where N is 2-9)
+  const usMatch = cleaned.match(/^(?:\+?1)?(\d{10})$/);
+  if (usMatch) {
+    const digits = usMatch[1];
+    if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(digits)) return null;
+    return `+1${digits}`;
+  }
+  // Non-NANP international E.164
+  if (/^\+[2-9]\d{6,14}$/.test(cleaned)) return cleaned;
   return null;
 }
 

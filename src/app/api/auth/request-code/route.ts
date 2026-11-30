@@ -12,7 +12,7 @@ export async function POST(req: Request) {
     const normalized = normalizePhone(body.phone);
     if (!normalized) {
       return NextResponse.json(
-        { error: "Enter a valid phone number (e.g. +1 646 415 2245)." },
+        { error: "Enter a valid 10-digit US mobile number." },
         { status: 400 }
       );
     }

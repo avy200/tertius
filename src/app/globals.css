@@ -192,8 +192,8 @@ body {
 }
 
 .pixel-btn:disabled {
-  opacity: 0.6;
-  cursor: progress;
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .pixel-btn:focus-visible,

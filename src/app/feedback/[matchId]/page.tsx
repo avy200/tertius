@@ -50,6 +50,7 @@ export default function FeedbackPage() {
               <button
                 key={n}
                 type="button"
+                aria-pressed={spark === n}
                 onClick={() => setSpark(n)}
                 className={`font-dos min-h-[48px] flex-1 border text-[24px] transition ${
                   spark === n

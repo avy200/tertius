@@ -51,7 +51,7 @@ export function AppShell({
         </main>
 
         {footer && (
-          <div className="shrink-0 border-t-2 border-[#243154] bg-[#06080f]/95 px-4 py-3 backdrop-blur-md sm:px-5">
+          <div className="shrink-0 border-t-2 border-[#243154] bg-[#06080f]/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:px-5">
             {footer}
           </div>
         )}

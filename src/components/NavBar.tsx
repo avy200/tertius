@@ -19,14 +19,14 @@ export function NavBar() {
         <Link href="/home" className="chrome-title shrink-0 text-[13px] leading-none uppercase">
           TERTIUS
         </Link>
-        <nav aria-label="Main navigation" className="flex items-center gap-1 sm:gap-2">
+        <nav aria-label="Main navigation" className="flex items-center gap-0.5 sm:gap-2">
           {LINKS.map((l) => {
             const active = pathname === l.href;
             return (
               <Link
                 key={l.href}
                 href={l.href}
-                className={`font-dos inline-flex min-h-[38px] items-center px-2 text-[17px] uppercase tracking-[0.06em] transition ${
+                className={`font-dos inline-flex min-h-[40px] items-center px-1.5 text-[15px] uppercase tracking-[0.05em] transition sm:px-2 sm:text-[17px] ${
                   active
                     ? "border-b-2 border-[#73daca] text-[#73daca]"
                     : "text-[#8c9bb8] hover:text-[#e2eaf6]"
