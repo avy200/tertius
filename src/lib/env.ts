@@ -28,6 +28,10 @@ export interface EnvConfig {
   telnyxApiKey: string | undefined;
   telnyxVerifyProfileId: string | undefined;
   telnyxFromNumber: string | undefined;
+  googleClientId: string | undefined;
+  googleClientSecret: string | undefined;
+  googleRedirectUri: string;
+  calendarEncryptionKey: string;
   appUrl: string;
   sessionSecret: string;
   diagEnabled: boolean;
@@ -66,6 +70,15 @@ export function getEnv(): EnvConfig {
     telnyxApiKey: process.env.TELNYX_API_KEY || undefined,
     telnyxVerifyProfileId: process.env.TELNYX_VERIFY_PROFILE_ID || undefined,
     telnyxFromNumber: process.env.TELNYX_FROM_NUMBER || undefined,
+    googleClientId: process.env.GOOGLE_CLIENT_ID || undefined,
+    googleClientSecret: process.env.GOOGLE_CLIENT_SECRET || undefined,
+    googleRedirectUri:
+      process.env.GOOGLE_REDIRECT_URI ||
+      `${(process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "")}/api/calendar/google/callback`,
+    calendarEncryptionKey:
+      process.env.CALENDAR_TOKEN_ENCRYPTION_KEY ||
+      process.env.SESSION_SECRET ||
+      "dev-secret-change-in-production-min-32-chars",
     appUrl: (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, ""),
     sessionSecret:
       process.env.SESSION_SECRET || "dev-secret-change-in-production-min-32-chars",

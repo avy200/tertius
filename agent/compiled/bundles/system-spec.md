@@ -51,8 +51,8 @@ provenance:
 ## 2. Seven Hard Invariants (`domain.ts` — `CLM-SPEC-030`)
 
 Every proposed action must satisfy all seven code-enforced invariants:
-1. **Slot validity:** Proposed slot lies strictly inside all members' declared availability windows and outside dated exceptions (`CLM-SPEC-010`, `CLM-SPEC-035`).
-2. **Weekly cap:** At most **2 chats per person per week**; Tertius aims for **1** and uses a 2nd only when a match is unusually strong or rescuing (`CLM-SPEC-024`).
+1. **Slot validity:** Proposed slot lies strictly inside all members' preferred coffee hours (default Mon–Fri 9:30 AM–4:30 PM NY when Google Calendar is connected), outside dated exceptions, and outside Google Calendar busy blocks padded with a 15-minute walk buffer before and after over a 4-week lookahead (`CLM-SPEC-010`, `CLM-SPEC-035`).
+2. **Weekly cap:** At most **2 chats per person per target calendar week**; Tertius aims for **1** and uses a 2nd only when a match is unusually strong or rescuing (`CLM-SPEC-024`).
 3. **No overlapping bookings:** Unique `(person_id, slot)` + overlap check makes double-booking impossible (`CLM-SPEC-045`).
 4. **Hard membership & team filters:** All members active and opted-in; **no same-team members**; **no prior pair re-matched as a pair**; **at most one prior pair inside any trio** (`CLM-SPEC-023`, `CLM-SPEC-025`).
 5. **Legal state transitions & single live proposal:** Every person has **at most 1 live proposal** at a time (`CLM-SPEC-037`).
@@ -102,21 +102,21 @@ Every proposed action must satisfy all seven code-enforced invariants:
 ## 6. Proposal Workflow, Notifications & Venues
 
 - **Proposal lifecycle (`CLM-SPEC-036`, `CLM-SPEC-037`):** One Vercel Workflow per proposal; soft-holds in Redis re-checked at booking time. **24h:** nudge sent. **48h:** proposal expires, holds release, person flagged slow to respond. *(Preserved tension `D5` → `canon-boundaries.md`: keep 48h timer per spec, neutralize exploding-offer pressure via zero-guilt copy.)*
-- **Second decline (`CLM-SPEC-012`):** Triggers a gentle prompt to update weekly availability windows.
+- **Second decline (`CLM-SPEC-012`):** Triggers a gentle prompt to check Google Calendar connection or preferred coffee hours.
 - **SMS discipline (`CLM-SPEC-008`, `CLM-SPEC-033`, `CLM-SPEC-040`):** Send-only Telnyx SMS (no inbound reply parsing). Always **one clean line + signed, expiring link** — never put counterpart names or intro note bodies in SMS.
 - **Two-step intro generation (`CLM-SPEC-038`, `CLM-SPEC-039`, `CLM-SPEC-050`):**
   - Step 1: One shared `MatchBrief` per match (why this group, 2–3 concrete openers, 1 deeper second-half question) built strictly from `shareable` fields.
   - Step 2: Individualized per-recipient intro notes (brief, specific, lightly delightful, phone-scannable) receiving `recipient_full_profile` + `other_members_shareable_fields_only` + `match_brief`.
-- **Calendars & cafes (`CLM-SPEC-041`, `CLM-SPEC-042`):** Google/Outlook URLs cannot auto-update; reschedule notices explicitly remind users to remove the old event. Meetings are in-person coffee near the office; cafe options come strictly from the live Postgres `Cafe` table (`[live-state: not canon]` — **never** hardcode or invent cafe names).
+- **Calendars & cafes (`CLM-SPEC-041`, `CLM-SPEC-042`):** On unanimous confirmation, code sends a Google Calendar invite (`sendUpdates=all`) and auto-updates the event's `location` when a cafe is chosen (with `.ics` fallback). Meetings are in-person coffee near the office; cafe options come strictly from the live Postgres `Cafe` table (`[live-state: not canon]` — **never** hardcode or invent cafe names).
 
 ---
 
 ## 7. Onboarding, Privacy, Feedback & Notebook
 
 - **Onboarding fields (`CLM-SPEC-009`, `CLM-SPEC-031`):** Elicit current obsession, 20-minute teachable topic, quarterly ask, past lives/hobbies, and wish-people-asked question. Draft in participant's own voice for explicit approval; participant sets and can change `shareable` vs. `matching_only` per field. Unapproved drafts and raw `InterviewTurn` transcripts never enter matching or diagnostics (`CLM-SPEC-047`).
-- **Consent & privacy posture (`CLM-SPEC-046`):** Zero calendar access (availability is self-declared only). Participants may pause, skip, pass, or delete account anytime without giving a reason.
+- **Consent & privacy posture (`CLM-SPEC-046`):** Google Workspace Calendar OAuth reads opaque free/busy timestamps only (never event titles, descriptions, or attendees) and creates an event only after unanimous confirmation; participants may disconnect calendar, pause, skip, pass, or delete account anytime without giving a reason.
 - **Feedback & notebook (`CLM-SPEC-020`, `CLM-SPEC-044`):** Incorporate spark scores (1–5), `who_else[]` nominations (strong signals), decline patterns, and availability trends. Keep notebook concise, size-capped, structural (zero gossip), and periodically summarized so stale hypotheses never harden.
-- **Model routing (`CLM-SPEC-021`):** Primary Sonnet for matching decisions and intros; Haiku for lighter interview turns; exact `compile-manifest.json` hash logged on every `AgentRun` for replay (`CLM-SPEC-047`).
+- **Model routing (`CLM-SPEC-021`):** Primary Sonnet across all live agent calls (interview, matching, and intros) sharing one warm prompt cache; exact `compile-manifest.json` hash logged on every `AgentRun` for replay (`CLM-SPEC-047`).
 
 ---
 

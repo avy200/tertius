@@ -61,7 +61,7 @@ describe("Enforceable Architecture", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("Privacy law: zero /api/diag/** routes ever reference interviewTurns / interview_turns", () => {
+  it("Privacy law: zero /api/diag/** routes ever reference interviewTurns / interview_turns or googleCalendarTokens", () => {
     const diagDir = path.join(SRC_ROOT, "app", "api", "diag");
     const diagFiles = walkTsFiles(diagDir);
     expect(diagFiles.length).toBeGreaterThanOrEqual(12);
@@ -71,6 +71,9 @@ describe("Enforceable Architecture", () => {
       const content = stripComments(fs.readFileSync(file, "utf8"));
       expect(content, `${rel} must never touch interview transcripts`).not.toMatch(
         /\binterviewTurns\b|\binterview_turns\b/
+      );
+      expect(content, `${rel} must never touch OAuth calendar tokens`).not.toMatch(
+        /\bgoogleCalendarTokens\b|\bgoogle_calendar_tokens\b/
       );
     }
   });
@@ -174,6 +177,7 @@ describe("Enforceable Architecture", () => {
       "lib/model.ts": 2,
       "lib/redis.ts": 2,
       "lib/calendar.ts": 2,
+      "lib/google-calendar.ts": 2,
       // DP3: Identity, session, OTP & pure notification transport
       "lib/auth.ts": 3,
       "lib/otp.ts": 3,

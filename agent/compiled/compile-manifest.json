@@ -4,10 +4,10 @@
   "agent_id": "tertius",
   "call_sign": "TERTIUS-01",
   "target_deployment": "headless-claude-api",
-  "compiled_at": "2026-11-30T16:42:21Z",
-  "byte_size": 30776,
+  "compiled_at": "2026-11-30T17:17:39Z",
+  "byte_size": 31593,
   "byte_cap": 100000,
-  "prompt_version_id": "tertius-01-dbe735f80e2d",
+  "prompt_version_id": "tertius-01-cce51fdbe39c",
   "lint_passed": true,
   "checks": {
     "byte_cap_ok": true,
@@ -19,9 +19,9 @@
     "hygiene_markers": 0
   },
   "hashes": {
-    "compiled/system-prompt.md": "dbe735f80e2d03a991d0ee3130100dd3ac45f55cae4b6f3d237aec63a03013c5",
+    "compiled/system-prompt.md": "cce51fdbe39c87b905173bd08404339d27fdec10825ae860648d2cdfc7302b53",
     "config.yaml": "5f0da0836da6797226aee0b67382bff01962d04c08cf43f9b0e50c87f898bbe4",
-    "compiled/bundles/system-spec.md": "1a0c2f24c0c997a72b36b525ac4ae9ba124450b2e52201755259d23078a1eef2",
+    "compiled/bundles/system-spec.md": "b6eea5a5e2b6cd32349908e93e0ad4979a62c01c8fd2f5d09272e176eb2ceee5",
     "compiled/bundles/matching-and-serendipity.md": "a2b293220f847e33a9a54a132bfbab225d58dc3b4d058b9ae47ca62b0928f013",
     "compiled/bundles/gathering-and-ritual.md": "ba83bebaa3ab7df4bef36cebdd203e4f9b9507f19da6770041dcf3abfa0dce2a",
     "compiled/bundles/conversation-and-status.md": "92535314f7c5394b92fbe096ae6f4a3aef88535f38d29852db3f093adde1651a",

@@ -122,6 +122,10 @@ export const matches = pgTable("matches", {
   cafeId: text("cafe_id").references(() => cafes.id),
   menuOrder: jsonb("menu_order").$type<string[]>().notNull().default([]),
   cafeSetBy: text("cafe_set_by"),
+  googleEventId: text("google_event_id"),
+  googleEventOwnerId: text("google_event_owner_id").references(() => persons.id, {
+    onDelete: "set null",
+  }),
   createdByRun: text("created_by_run"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
@@ -275,4 +279,25 @@ export const otpCodes = pgTable("otp_codes", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   consumed: boolean("consumed").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+// ---------------------------------------------------------------------------
+// 16. Google Calendar OAuth Tokens (encrypted at rest; free/busy + invites)
+// ---------------------------------------------------------------------------
+export const googleCalendarTokens = pgTable("google_calendar_tokens", {
+  personId: text("person_id")
+    .primaryKey()
+    .references(() => persons.id, { onDelete: "cascade" }),
+  googleEmail: text("google_email").notNull(),
+  accessTokenEnc: text("access_token_enc").notNull(),
+  refreshTokenEnc: text("refresh_token_enc").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  scopes: text("scopes").notNull(),
+  syncStatus: text("sync_status")
+    .$type<"connected" | "revoked" | "error">()
+    .notNull()
+    .default("connected"),
+  lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });

@@ -179,6 +179,10 @@ const CHAT_DURATION_MINUTES: int := 45
 
 const GRID_STEP_MINUTES: int := 15
 
+const WALK_BUFFER_MINUTES: int := 15
+
+const LOOKAHEAD_WEEKS: int := 4
+
 const MAX_SLOTS_PER_PROPOSAL: int := 3
 
 const MAX_OTHER_TIME_RETRIES: int := 2
@@ -223,6 +227,25 @@ method isSlotWithinWindows(slotStart: int, slotEnd: int, windows: seq<TimeInterv
     j := (j + 1);
   }
   return true;
+}
+
+method padBusyIntervals(intervals: seq<TimeInterval>, bufferMs: int) returns (res: seq<TimeInterval>)
+  requires (bufferMs >= 0)
+  ensures (|res| == |intervals|)
+{
+  var padded: seq<TimeInterval> := [];
+  var i := 0;
+  while (i < |intervals|)
+    invariant (0 <= i)
+    invariant (i <= |intervals|)
+    invariant (|padded| == i)
+    decreases (|intervals| - i)
+  {
+    var iv := intervals[i];
+    padded := (padded + [TimeInterval((iv.startMs - bufferMs), (iv.endMs + bufferMs))]);
+    i := (i + 1);
+  }
+  return padded;
 }
 
 method hasNoOverlappingBooking(slotStart: int, slotEnd: int, existingBookings: seq<TimeInterval>) returns (res: bool)

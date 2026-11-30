@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { buildSignedLink, withUserAuth } from "@/lib/auth";
+import { getCalendarProvider } from "@/lib/google-calendar";
+import { getEnv } from "@/lib/env";
 import { respondToProposal } from "@/lib/agent/proposals";
 import { generateMatchIntros } from "@/lib/agent/intros";
 import { getNotifier } from "@/lib/notifier";
@@ -19,7 +21,10 @@ export const POST = withUserAuth(
       const { action } = BodySchema.parse(await req.json());
       const result = await respondToProposal({ proposalId: id, personId, action });
 
-      // Post-commit orchestration (outside DB transaction!): generate intros + send confirmation SMS
+      // Post-commit orchestration (outside DB transaction!):
+      // 1. Generate personalized intros
+      // 2. Send real Google Calendar invite (if at least one member has Google Calendar connected)
+      // 3. Send confirmation SMS
       if (result.confirmed && result.memberIds && result.slotUtc) {
         await generateMatchIntros(result.matchId);
         const db = getDb();
@@ -27,7 +32,34 @@ export const POST = withUserAuth(
           .select()
           .from(schema.persons)
           .where(inArray(schema.persons.id, result.memberIds));
-        const slotLabel = formatSlot(Date.parse(result.slotUtc)).labelNy;
+        const slotDate = new Date(result.slotUtc);
+        const slotLabel = formatSlot(slotDate.getTime()).labelNy;
+
+        try {
+          const names = memberRows.map((m) => m.name.split(" ")[0]).join(" & ");
+          const matchUrl = `${getEnv().appUrl}/match/${result.matchId}`;
+          const created = await getCalendarProvider().createMatchEvent({
+            memberIds: result.memberIds,
+            attendeeEmails: memberRows.map((m) => m.email),
+            startUtc: slotDate,
+            title: `Tertius Coffee: ${names}`,
+            description: `45-minute cross-disciplinary coffee chat arranged by Tertius.\n\nRead your intro & pick a Herald Square cafe: ${matchUrl}`,
+            location: "Herald Square (cafe TBD)",
+          });
+          if (created) {
+            await db
+              .update(schema.matches)
+              .set({
+                googleEventId: created.eventId,
+                googleEventOwnerId: created.ownerPersonId,
+                updatedAt: new Date(),
+              })
+              .where(eq(schema.matches.id, result.matchId));
+          }
+        } catch {
+          // Non-fatal: SMS & ICS fallback still deliver confirmation cleanly
+        }
+
         const notifier = getNotifier();
         for (const person of memberRows) {
           const link = buildSignedLink(`/match/${result.matchId}`, person.id);

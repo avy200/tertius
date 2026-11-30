@@ -1,9 +1,10 @@
 /**
- * calendar.ts — Google, Outlook, and Apple (.ics) Add-to-Calendar links
+ * calendar.ts — Client-safe Google, Outlook, and Apple (.ics) Add-to-Calendar links
  *
  * - Google & Outlook URLs are built at click/render time with the current cafe.
  * - Apple/others download `/api/ics/[matchId]` with stable `UID` and incrementing
  *   `SEQUENCE` so re-importing updates the existing event cleanly.
+ * - Server-side Google OAuth + free/busy + invite APIs live in `src/lib/google-calendar.ts`.
  */
 
 import { createEvent } from "ics";

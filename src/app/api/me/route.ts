@@ -2,11 +2,12 @@ import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { desc, eq } from "drizzle-orm";
 import { withUserAuth } from "@/lib/auth";
+import { getPersonGoogleCalendarStatus } from "@/lib/google-calendar";
 import { formatSlot } from "@/lib/time";
 
 export const GET = withUserAuth(async (_req, personId) => {
   const db = getDb();
-  const [personRows, profileRows, rules, exceptions, allProposals, allMatches, allBookings, myIntros, allCafes] =
+  const [personRows, profileRows, rules, exceptions, allProposals, allMatches, allBookings, myIntros, allCafes, calendarStatus] =
     await Promise.all([
       db.select().from(schema.persons).where(eq(schema.persons.id, personId)).limit(1),
       db.select().from(schema.profiles).where(eq(schema.profiles.personId, personId)).orderBy(desc(schema.profiles.version)).limit(1),
@@ -17,6 +18,7 @@ export const GET = withUserAuth(async (_req, personId) => {
       db.select().from(schema.bookings).where(eq(schema.bookings.personId, personId)).orderBy(desc(schema.bookings.slotUtc)).limit(10),
       db.select().from(schema.intros).where(eq(schema.intros.recipientId, personId)),
       db.select().from(schema.cafes).where(eq(schema.cafes.active, true)),
+      getPersonGoogleCalendarStatus(personId),
     ]);
 
   const person = personRows[0];
@@ -63,6 +65,7 @@ export const GET = withUserAuth(async (_req, personId) => {
     profile: profileRows[0] ?? null,
     availabilityRules: rules,
     availabilityExceptions: exceptions,
+    calendar: calendarStatus,
     activeProposal,
     matches: myMatches,
     cafes: allCafes,

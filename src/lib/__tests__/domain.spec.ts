@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   isSlotWithinWindows,
+  padBusyIntervals,
   canParticipateInNewProposal,
   hasNoOverlappingBooking,
   validateMatchGroup,
@@ -12,7 +13,8 @@ import {
   MemberEligibility,
   ProfileField,
 } from "../domain";
-import { expandFreeSlots, checkSlots } from "../time";
+import { expandFreeSlots, checkSlots, getNyIsoWeekKey, WALK_BUFFER_MS } from "../time";
+import { encryptCalendarToken, decryptCalendarToken } from "../google-calendar";
 import { DateTime } from "luxon";
 
 describe("domain.ts — Verified Core Invariants", () => {
@@ -216,5 +218,63 @@ describe("time.ts — DST-safe America/New_York 15-min Grid & Intersection", () 
     expect(res.bottleneckMemberId).toBe("p_002");
     expect(res.sharedSlots.length).toBeGreaterThan(0);
     expect(res.sharedSlots[0].labelNy).toContain("2:30 PM");
+  });
+
+  it("applies 15-min walk buffer around external calendar busy blocks, 4-week lookahead, default hours, and per-week caps", () => {
+    // Monday Nov 30, 2026 09:00 NY
+    const now = DateTime.fromISO("2026-11-30T09:00:00", { zone: "America/New_York" }).toJSDate();
+    // Busy meeting on Tue Dec 1, 2026 11:00–12:00 NY -> padded to 10:45–12:15 NY
+    const meetingStart = DateTime.fromISO("2026-12-01T11:00:00", { zone: "America/New_York" }).toMillis();
+    const meetingEnd = DateTime.fromISO("2026-12-01T12:00:00", { zone: "America/New_York" }).toMillis();
+
+    const padded = padBusyIntervals([{ startMs: meetingStart, endMs: meetingEnd }], WALK_BUFFER_MS);
+    expect(padded[0].startMs).toBe(meetingStart - 15 * 60_000);
+    expect(padded[0].endMs).toBe(meetingEnd + 15 * 60_000);
+
+    const thisWeekKey = getNyIsoWeekKey(now.getTime());
+    const slots = expandFreeSlots(
+      [], // empty manual rules -> uses default Mon–Fri 9:30–16:30 NY
+      [],
+      [],
+      now,
+      {
+        calendarBusy: [{ startMs: meetingStart, endMs: meetingEnd }],
+        walkBufferMs: WALK_BUFFER_MS,
+        useDefaultHoursWhenEmpty: true,
+        // Cap this week at 2 chats; weeks 2..4 should still have slots!
+        chatsByWeek: { [thisWeekKey]: 2 },
+      }
+    );
+
+    // Zero slots in this capped week
+    expect(slots.some((s) => getNyIsoWeekKey(s.startMs) === thisWeekKey)).toBe(false);
+    // Slots extend into week 4 (at least 21 days out)
+    const maxStartMs = slots[slots.length - 1].startMs;
+    expect(maxStartMs - now.getTime()).toBeGreaterThan(21 * 24 * 3600_000);
+
+    // Without weekly cap, Tue Dec 1 10:15 AM (ends 11:00 -> hits 10:45 walk buffer) and 12:00 PM (hits 12:15 buffer) are excluded
+    const tueSlots = expandFreeSlots(
+      [{ weekday: 2, startLocal: "09:30", endLocal: "13:30" }],
+      [],
+      [],
+      now,
+      {
+        calendarBusy: [{ startMs: meetingStart, endMs: meetingEnd }],
+        walkBufferMs: WALK_BUFFER_MS,
+      }
+    ).filter((s) => s.labelNy.startsWith("Tue Dec 1,"));
+
+    expect(tueSlots.some((s) => s.labelNy.includes("10:00 AM"))).toBe(true); // 10:00–10:45 OK
+    expect(tueSlots.some((s) => s.labelNy.includes("10:15 AM"))).toBe(false); // overlaps 10:45 buffer
+    expect(tueSlots.some((s) => s.labelNy.includes("12:00 PM"))).toBe(false); // overlaps 12:15 buffer
+    expect(tueSlots.some((s) => s.labelNy.includes("12:15 PM"))).toBe(true); // 12:15–1:00 OK
+  });
+
+  it("encrypts and decrypts Google Calendar OAuth tokens with AES-256-GCM", () => {
+    const secret = "1//0gFakeRefreshToken_Test12345";
+    const enc = encryptCalendarToken(secret);
+    expect(enc).not.toContain(secret);
+    expect(enc.split(".")).toHaveLength(3);
+    expect(decryptCalendarToken(enc)).toBe(secret);
   });
 });

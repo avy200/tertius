@@ -23,6 +23,8 @@ export const MAX_WEEKLY_CHATS = 2;
 export const MAX_LIVE_PROPOSALS = 1;
 export const CHAT_DURATION_MINUTES = 45;
 export const GRID_STEP_MINUTES = 15;
+export const WALK_BUFFER_MINUTES = 15;
+export const LOOKAHEAD_WEEKS = 4;
 export const MAX_SLOTS_PER_PROPOSAL = 3;
 export const MAX_OTHER_TIME_RETRIES = 2;
 
@@ -100,6 +102,27 @@ export function isSlotWithinWindows(
   }
 
   return true;
+}
+
+//@ contract Widens each busy interval by bufferMs before and after (e.g., 15-min walk buffer to/from a cafe).
+//@ requires bufferMs >= 0
+//@ ensures \result.length === intervals.length
+export function padBusyIntervals(
+  intervals: TimeInterval[],
+  bufferMs: number
+): TimeInterval[] {
+  const padded: TimeInterval[] = [];
+  for (let i = 0; i < intervals.length; i++) {
+    //@ invariant 0 <= i && i <= intervals.length
+    //@ invariant padded.length === i
+    //@ decreases intervals.length - i
+    const iv = intervals[i];
+    padded.push({
+      startMs: iv.startMs - bufferMs,
+      endMs: iv.endMs + bufferMs,
+    });
+  }
+  return padded;
 }
 
 // ---------------------------------------------------------------------------

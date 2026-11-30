@@ -11,6 +11,7 @@ import {
   MemberEligibility,
   ProfileField,
 } from "@/lib/domain";
+import { getNyIsoWeekKey } from "@/lib/time";
 import type { TertiusAction } from "./schemas";
 import type { RoomSnapshot } from "./snapshot";
 
@@ -34,21 +35,34 @@ export function validateActionAgainstSnapshot(
   );
 
   // 1. Group eligibility (Invariants 2 & 4)
+  // For multi-week lookahead, evaluate the weekly cap against the target week(s)
+  // of the proposed slots (falling back to chatsThisWeek when chatsByWeek is absent).
+  const targetWeekKeys = action.slotsUtc
+    .map((iso) => Date.parse(iso))
+    .filter((ms) => Number.isFinite(ms))
+    .map((ms) => getNyIsoWeekKey(ms));
+
   const eligibilities: MemberEligibility[] = [];
   for (const pid of action.members) {
     const card = cardById.get(pid);
     if (!card) {
       return { valid: false, reason: `Member ${pid} not found in active approved snapshot` };
     }
+    const maxChatsInTargetWeeks =
+      card.chatsByWeek && targetWeekKeys.length > 0
+        ? Math.max(...targetWeekKeys.map((wk) => card.chatsByWeek[wk] ?? 0))
+        : card.chatsThisWeek;
+    const liveProposalCount =
+      card.hasLiveProposal || ctx.alreadyProposedInRun?.has(pid) ? 1 : 0;
+
     eligibilities.push({
       id: card.id,
       team: card.team,
       status: "active",
       optedIn: true,
       profileApproved: true,
-      liveProposalCount:
-        card.hasLiveProposal || ctx.alreadyProposedInRun?.has(pid) ? 1 : 0,
-      chatsThisWeek: card.chatsThisWeek,
+      liveProposalCount,
+      chatsThisWeek: maxChatsInTargetWeeks,
     });
   }
 

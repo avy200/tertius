@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { eq, sql } from "drizzle-orm";
 import { withUserAuth } from "@/lib/auth";
+import { getCalendarProvider } from "@/lib/google-calendar";
 import { z } from "zod";
 
 const BodySchema = z.object({
@@ -54,6 +55,19 @@ export const POST = withUserAuth(
         .set({ icsSequence: sql`${schema.bookings.icsSequence} + 1` })
         .where(eq(schema.bookings.matchId, matchId));
     });
+
+    // Post-commit: update the Google Calendar event location so everyone's invite stays in sync
+    if (match.googleEventId && match.googleEventOwnerId) {
+      try {
+        await getCalendarProvider().updateMatchEventLocation({
+          ownerPersonId: match.googleEventOwnerId,
+          eventId: match.googleEventId,
+          location: `${cafeRows[0].name}, ${cafeRows[0].address}`,
+        });
+      } catch {
+        // Non-fatal: DB & ICS sequence already updated
+      }
+    }
 
     return NextResponse.json({ ok: true, cafe: cafeRows[0] });
   } catch (err) {

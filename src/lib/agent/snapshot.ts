@@ -16,10 +16,14 @@ import {
   expandFreeSlots,
   summarizeFreeWindows,
   getCurrentNyWeekBounds,
+  getLookaheadEnd,
+  getNyIsoWeekKey,
   computeWaitingDays,
   CHAT_MS,
+  WALK_BUFFER_MS,
   SlotCandidate,
 } from "@/lib/time";
+import { getCalendarProvider } from "@/lib/google-calendar";
 import { getPersonSlotHolds } from "@/lib/redis";
 
 export interface CompactRoomCard {
@@ -30,10 +34,12 @@ export interface CompactRoomCard {
   obsession: string;
   teachable: string;
   tags: string[];
+  calendarConnected: boolean;
   freeWindowsSummary: string;
   freeSlotCount: number;
   availabilityBreadth: "scarce" | "moderate" | "open";
   chatsThisWeek: number;
+  chatsByWeek: Record<string, number>;
   hasLiveProposal: boolean;
   waitingDays: number;
   slowResponder: boolean;
@@ -77,6 +83,7 @@ export async function buildRoomSnapshot(now: Date = new Date()): Promise<FullSna
     allProfiles,
     allRules,
     allExceptions,
+    allCalendarTokens,
     allMatches,
     allProposals,
     allBookings,
@@ -88,6 +95,12 @@ export async function buildRoomSnapshot(now: Date = new Date()): Promise<FullSna
     db.select().from(schema.profiles).orderBy(desc(schema.profiles.version)),
     db.select().from(schema.availabilityRules),
     db.select().from(schema.availabilityExceptions),
+    db
+      .select({
+        personId: schema.googleCalendarTokens.personId,
+        syncStatus: schema.googleCalendarTokens.syncStatus,
+      })
+      .from(schema.googleCalendarTokens),
     db.select().from(schema.matches),
     db.select().from(schema.proposals),
     db.select().from(schema.bookings).where(gte(schema.bookings.slotUtc, new Date(now.getTime() - 7 * 24 * 3600_000))),
@@ -95,6 +108,12 @@ export async function buildRoomSnapshot(now: Date = new Date()): Promise<FullSna
     db.select().from(schema.notebookEntries).where(eq(schema.notebookEntries.archived, false)).orderBy(desc(schema.notebookEntries.createdAt)).limit(25),
     db.select().from(schema.agentRuns).orderBy(desc(schema.agentRuns.createdAt)).limit(1),
   ]);
+
+  const connectedCalendarPersons = new Set(
+    allCalendarTokens
+      .filter((t) => t.syncStatus === "connected")
+      .map((t) => t.personId)
+  );
 
   const lastRunAt = lastRuns[0]?.createdAt ?? new Date(0);
 
@@ -141,14 +160,19 @@ export async function buildRoomSnapshot(now: Date = new Date()): Promise<FullSna
     }
   }
 
-  // Chats this ISO week in America/New_York
+  // Chats per ISO week in America/New_York (across the full 4-week lookahead)
   const { startMs: nyStartOfWeek, endMs: nyEndOfWeek } = getCurrentNyWeekBounds(now);
   const chatsThisWeekByPerson = new Map<string, number>();
+  const chatsByWeekByPerson = new Map<string, Record<string, number>>();
   for (const b of allBookings) {
     const ms = b.slotUtc.getTime();
     if (ms >= nyStartOfWeek && ms <= nyEndOfWeek) {
       chatsThisWeekByPerson.set(b.personId, (chatsThisWeekByPerson.get(b.personId) ?? 0) + 1);
     }
+    const weekKey = getNyIsoWeekKey(ms);
+    const rec = chatsByWeekByPerson.get(b.personId) ?? {};
+    rec[weekKey] = (rec[weekKey] ?? 0) + 1;
+    chatsByWeekByPerson.set(b.personId, rec);
   }
 
   // Changes since last run
@@ -172,15 +196,35 @@ export async function buildRoomSnapshot(now: Date = new Date()): Promise<FullSna
     }
   }
 
+  // Fetch live Google Calendar free/busy in parallel for active approved participants
+  const eligiblePersons = allPersons.filter(
+    (p) => p.status === "active" && p.optedIn && approvedProfileByPerson.has(p.id)
+  );
+  const lookaheadEndDate = getLookaheadEnd(now).toJSDate();
+  const calProvider = getCalendarProvider();
+  const calendarBusyByPerson = new Map<string, Array<{ startMs: number; endMs: number }>>();
+  await Promise.all(
+    eligiblePersons
+      .filter((p) => connectedCalendarPersons.has(p.id))
+      .map(async (p) => {
+        try {
+          const busy = await calProvider.getFreeBusy(p.id, now, lookaheadEndDate);
+          if (busy) {
+            calendarBusyByPerson.set(p.id, busy);
+          }
+        } catch {
+          // Graceful degradation: fall back to manual rules if Google API transiently fails
+        }
+      })
+  );
+
   // Build cards & expanded free slots for active, opted-in, profile-approved persons
   const slotsByPerson: Record<string, SlotCandidate[]> = {};
   const needingAction: CompactRoomCard[] = [];
   const otherParticipants: CompactRoomCard[] = [];
 
-  for (const p of allPersons) {
-    if (p.status !== "active" || !p.optedIn) continue;
-    const prof = approvedProfileByPerson.get(p.id);
-    if (!prof) continue;
+  for (const p of eligiblePersons) {
+    const prof = approvedProfileByPerson.get(p.id)!;
 
     const rules = allRules.filter((r) => r.personId === p.id);
     const exceptions = allExceptions.filter((e) => e.personId === p.id);
@@ -193,7 +237,20 @@ export async function buildRoomSnapshot(now: Date = new Date()): Promise<FullSna
       return { startMs, endMs: startMs + CHAT_MS };
     });
 
-    const freeSlots = expandFreeSlots(rules, exceptions, [...personBookings, ...heldIntervals], now);
+    const calendarConnected = calendarBusyByPerson.has(p.id);
+    const chatsByWeek = chatsByWeekByPerson.get(p.id) ?? {};
+    const freeSlots = expandFreeSlots(
+      rules,
+      exceptions,
+      [...personBookings, ...heldIntervals],
+      now,
+      {
+        calendarBusy: calendarBusyByPerson.get(p.id),
+        walkBufferMs: WALK_BUFFER_MS,
+        chatsByWeek,
+        useDefaultHoursWhenEmpty: calendarConnected,
+      }
+    );
     slotsByPerson[p.id] = freeSlots;
 
     const breadth: "scarce" | "moderate" | "open" =
@@ -215,10 +272,12 @@ export async function buildRoomSnapshot(now: Date = new Date()): Promise<FullSna
       obsession: getField(prof.fields, "obsession"),
       teachable: getField(prof.fields, "teachable"),
       tags: prof.tags ?? [],
+      calendarConnected,
       freeWindowsSummary: summarizeFreeWindows(freeSlots),
       freeSlotCount: freeSlots.length,
       availabilityBreadth: breadth,
       chatsThisWeek,
+      chatsByWeek,
       hasLiveProposal,
       waitingDays,
       slowResponder: p.slowResponderFlag,
@@ -226,7 +285,12 @@ export async function buildRoomSnapshot(now: Date = new Date()): Promise<FullSna
       recentFeedbackSummary,
     };
 
-    if (canParticipateInNewProposal(hasLiveProposal ? 1 : 0, chatsThisWeek)) {
+    // Eligible for a new proposal if no live proposal AND either under this week's cap
+    // OR has open slots in a future week within the 4-week horizon (already cap-filtered).
+    const canBookNowOrFuture =
+      !hasLiveProposal &&
+      (canParticipateInNewProposal(0, chatsThisWeek) || freeSlots.length > 0);
+    if (canBookNowOrFuture) {
       needingAction.push(card);
     } else {
       otherParticipants.push(card);
