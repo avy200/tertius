@@ -14,7 +14,7 @@ import crypto from "crypto";
 import { getDb, schema } from "@/db";
 import { desc, eq, inArray } from "drizzle-orm";
 import type { ProfileField } from "@/lib/domain";
-import { checkSlots } from "@/lib/time";
+import { checkSlots, isNyFriday } from "@/lib/time";
 import { acquireRunDebounceLock } from "@/lib/redis";
 import { getNotifier } from "@/lib/notifier";
 import { buildSignedLink } from "@/lib/auth";
@@ -342,4 +342,58 @@ Return ONLY valid JSON matching DecideOutput:
     actionsRejected,
     costUsd: totalCostUsd,
   };
+}
+
+/**
+ * Friday availability refresh nudge:
+ * Runs only on Fridays (America/New_York). For active, non-paused, approved members
+ * without a connected Google Calendar:
+ * - If they have zero open manual windows for next week, sends one gentle SMS to add hours or pause.
+ * - Their saved weekly pattern otherwise keeps rolling automatically across the 4-week horizon.
+ */
+export async function sweepAvailabilityNudges(
+  now: Date = new Date()
+): Promise<{ checked: number; nudged: number; skippedReason?: string }> {
+  if (!isNyFriday(now)) {
+    return { checked: 0, nudged: 0, skippedReason: "not_friday_ny" };
+  }
+
+  const db = getDb();
+  const [activePersons, allRules, allTokens, allProfiles] = await Promise.all([
+    db.select().from(schema.persons).where(eq(schema.persons.status, "active")),
+    db.select().from(schema.availabilityRules),
+    db.select().from(schema.googleCalendarTokens),
+    db.select().from(schema.profiles),
+  ]);
+
+  const approvedSet = new Set(allProfiles.filter((p) => p.approvedAt).map((p) => p.personId));
+  const connectedCalSet = new Set(
+    allTokens.filter((t) => t.syncStatus === "connected").map((t) => t.personId)
+  );
+  const rulesByPerson = new Map<string, number>();
+  for (const r of allRules) {
+    rulesByPerson.set(r.personId, (rulesByPerson.get(r.personId) ?? 0) + 1);
+  }
+
+  let checked = 0;
+  let nudged = 0;
+  for (const person of activePersons) {
+    if (!person.optedIn || !approvedSet.has(person.id)) continue;
+    if (connectedCalSet.has(person.id)) continue;
+    checked += 1;
+
+    const ruleCount = rulesByPerson.get(person.id) ?? 0;
+    if (ruleCount === 0) {
+      const link = buildSignedLink("/availability", person.id);
+      await getNotifier().sendSms(
+        person.id,
+        person.phone,
+        "availability_nudge",
+        `Quick check from Tertius—you have no coffee hours open for next week. Add a window or pause anytime: ${link}`
+      );
+      nudged += 1;
+    }
+  }
+
+  return { checked, nudged };
 }

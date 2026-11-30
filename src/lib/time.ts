@@ -292,3 +292,10 @@ export function summarizeFreeWindows(slots: SlotCandidate[], maxItems = 6): stri
   }
   return parts.join("; ");
 }
+
+/**
+ * True when `now` falls on Friday in America/New_York (used for weekly availability refresh nudges).
+ */
+export function isNyFriday(now: Date = new Date()): boolean {
+  return DateTime.fromJSDate(now, { zone: COMPANY_TZ }).weekday === 5;
+}

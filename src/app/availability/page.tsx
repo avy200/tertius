@@ -380,7 +380,7 @@ export default function AvailabilityPage() {
           <p className="text-pretty text-[12px] leading-relaxed text-[#8c9bb8]">
             {calendar?.connected
               ? "Optional: narrow the weekday windows Tertius uses alongside your connected calendar."
-              : "Tap the windows that usually work for a 45-minute coffee. We'll nudge you every 4 weeks to refresh."}
+              : "Your weekly pattern rolls forward automatically. If a week has no open windows, we'll send one quiet Friday text so you can update or pause anytime."}
           </p>
 
           <table className="w-full table-fixed text-left">
