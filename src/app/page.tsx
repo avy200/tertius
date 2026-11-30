@@ -84,8 +84,8 @@ export default function LandingPage() {
 
   async function verifyCode(e: React.FormEvent) {
     e.preventDefault();
-    if (code.length !== 6) {
-      setError("Enter the 6-digit code.");
+    if (code.length < 4) {
+      setError("Enter the verification code.");
       return;
     }
     setError(null);
@@ -186,14 +186,14 @@ export default function LandingPage() {
                 autoComplete="one-time-code"
                 enterKeyHint="go"
                 autoFocus
-                maxLength={6}
+                maxLength={8}
                 required
                 value={code}
                 onChange={(e) => {
-                  setCode(e.target.value.replace(/\D/g, "").slice(0, 6));
+                  setCode(e.target.value.replace(/\D/g, "").slice(0, 8));
                   if (error) setError(null);
                 }}
-                placeholder="6 digits"
+                placeholder="Verification code"
                 className="pixel-input font-dos mt-2 px-3.5 text-center text-[32px] tracking-[0.28em] placeholder:text-[20px] placeholder:tracking-[0.1em]"
               />
               {devHint && (
@@ -208,7 +208,7 @@ export default function LandingPage() {
 
             <button
               type="submit"
-              disabled={loading || code.length !== 6}
+              disabled={loading || code.length < 4}
               className="pixel-btn px-4"
             >
               {loading ? "Checking..." : "Verify code"}

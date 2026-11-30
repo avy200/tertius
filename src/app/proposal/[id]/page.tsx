@@ -8,9 +8,12 @@ import { AppShell } from "@/components/AppShell";
 export default function ProposalPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
   const [slotLabel, setSlotLabel] = useState<string | null>(null);
   const [myDecision, setMyDecision] = useState<string>("pending");
   const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [promptHours, setPromptHours] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -24,16 +27,21 @@ export default function ProposalPage() {
         return r.json();
       })
       .then((d) => {
-        if (d?.activeProposal && d.activeProposal.id === id) {
+        if (!d) return;
+        if (d.activeProposal && d.activeProposal.id === id) {
           setSlotLabel(d.activeProposal.slotLabel);
           setMyDecision(d.activeProposal.myDecision);
+        } else {
+          setNotFound(true);
         }
-      });
+      })
+      .finally(() => setLoading(false));
   }, [id, router]);
 
   async function act(action: "accept" | "other_time" | "pass") {
     setBusy(true);
     setMessage(null);
+    setError(null);
     try {
       const res = await fetch(`/api/proposals/${id}/respond`, {
         method: "POST",
@@ -41,7 +49,7 @@ export default function ProposalPage() {
         body: JSON.stringify({ action }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Error");
+      if (!res.ok) throw new Error(data.error ?? "Could not save response.");
 
       if (data.confirmed) {
         router.push(`/match/${data.matchId}`);
@@ -62,15 +70,49 @@ export default function ProposalPage() {
           "Accepted. As soon as everyone confirms, you'll receive your personal intro note."
         );
       } else if (action === "pass") {
+        setMyDecision("passed");
         setMessage(
           "Passed—no reason needed. You're back in the room whenever the next strong match forms."
         );
       }
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : "Failed");
+      setError(err instanceof Error ? err.message : "Could not save response.");
     } finally {
       setBusy(false);
     }
+  }
+
+  if (loading) {
+    return (
+      <AppShell size="sm">
+        <p className="font-dos p-10 text-center text-[20px] text-[#8c9bb8]">Loading proposal…</p>
+      </AppShell>
+    );
+  }
+
+  if (notFound) {
+    return (
+      <AppShell size="sm">
+        <div className="flex min-h-full flex-col justify-center py-2">
+          <section className="pixel-panel px-5 pb-5 pt-6 sm:px-6">
+            <span className="pixel-chip pixel-chip-amber">Proposal closed</span>
+            <h1 className="phosphor font-dos mt-3 text-[28px] leading-tight text-[#e2eaf6]">
+              This proposal is no longer active
+            </h1>
+            <p className="mt-2 text-pretty text-[12.5px] leading-relaxed text-[#8c9bb8]">
+              It may have already confirmed, expired, or been passed on. Check Home for your current
+              status and confirmed chats.
+            </p>
+            <Link
+              href="/home"
+              className="pixel-btn mt-5 inline-flex items-center justify-center px-4"
+            >
+              Back to Home
+            </Link>
+          </section>
+        </div>
+      </AppShell>
+    );
   }
 
   return (
@@ -91,6 +133,11 @@ export default function ProposalPage() {
               {message}
             </p>
           )}
+          {error && (
+            <p role="alert" className="font-dos mt-4 text-[17px] text-[#e08289]">
+              {error}
+            </p>
+          )}
 
           {promptHours ? (
             <Link
@@ -100,9 +147,21 @@ export default function ProposalPage() {
               Update weekly windows
             </Link>
           ) : myDecision === "accepted" ? (
-            <p className="font-dos mt-5 text-[19px] text-[#73daca]">
-              You accepted this time. Waiting on the rest of your group.
-            </p>
+            <div className="mt-5 space-y-3">
+              <p className="font-dos text-[19px] text-[#73daca]">
+                You accepted this time. Waiting on the rest of your group.
+              </p>
+              <Link href="/home" className="pixel-btn-secondary w-full px-4">
+                Back to Home
+              </Link>
+            </div>
+          ) : myDecision === "passed" ? (
+            <Link
+              href="/home"
+              className="pixel-btn-secondary mt-5 w-full px-4"
+            >
+              Back to Home
+            </Link>
           ) : (
             <div className="mt-6 space-y-3">
               <button onClick={() => act("accept")} disabled={busy} className="pixel-btn px-4">

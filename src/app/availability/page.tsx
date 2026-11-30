@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { OnboardingSteps } from "@/components/OnboardingSteps";
@@ -35,6 +36,7 @@ export default function AvailabilityPage() {
   const [disconnecting, setDisconnecting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -99,23 +101,44 @@ export default function AvailabilityPage() {
     setDisconnecting(false);
   }
 
+  function selectAllWindows() {
+    const all = new Set<string>();
+    for (const d of DAYS) {
+      for (const w of WINDOWS) all.add(`${d.weekday}:${w.id}`);
+    }
+    setSelected(all);
+    setSaved(false);
+  }
+
+  function clearAllWindows() {
+    setSelected(new Set());
+    setSaved(false);
+  }
+
   async function save() {
     setSaving(true);
-    const rules: Array<{ weekday: number; startLocal: string; endLocal: string }> = [];
-    for (const key of selected) {
-      const [dayStr, winId] = key.split(":");
-      const w = WINDOWS.find((x) => x.id === winId);
-      if (w) {
-        rules.push({ weekday: Number(dayStr), startLocal: w.startLocal, endLocal: w.endLocal });
+    setSaveError(null);
+    try {
+      const rules: Array<{ weekday: number; startLocal: string; endLocal: string }> = [];
+      for (const key of selected) {
+        const [dayStr, winId] = key.split(":");
+        const w = WINDOWS.find((x) => x.id === winId);
+        if (w) {
+          rules.push({ weekday: Number(dayStr), startLocal: w.startLocal, endLocal: w.endLocal });
+        }
       }
+      const res = await fetch("/api/availability", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rules }),
+      });
+      if (!res.ok) throw new Error("Could not save preferences. Try again.");
+      setSaved(true);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : "Could not save preferences.");
+    } finally {
+      setSaving(false);
     }
-    await fetch("/api/availability", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ rules }),
-    });
-    setSaving(false);
-    setSaved(true);
   }
 
   return (
@@ -132,11 +155,22 @@ export default function AvailabilityPage() {
         </div>
       }
       footer={
-        <div className="flex items-center gap-3">
-          <button type="button" onClick={save} disabled={saving} className="pixel-btn flex-1 px-4">
-            {saving ? "Saving…" : "Save preferences"}
-          </button>
-          {saved && <span className="font-dos shrink-0 text-[19px] text-[#73daca]">Saved.</span>}
+        <div className="space-y-2">
+          {saveError && (
+            <p role="alert" className="font-dos text-[17px] text-[#e08289]">
+              {saveError}
+            </p>
+          )}
+          <div className="flex items-center gap-3">
+            <button type="button" onClick={save} disabled={saving} className="pixel-btn flex-1 px-4">
+              {saving ? "Saving…" : saved ? "Saved" : "Save preferences"}
+            </button>
+            {saved && (
+              <Link href="/home" className="pixel-btn-secondary shrink-0 px-4 text-[#73daca]">
+                Home →
+              </Link>
+            )}
+          </div>
         </div>
       }
     >
@@ -205,22 +239,43 @@ export default function AvailabilityPage() {
 
         {/* Optional Preferred Coffee Hours */}
         <section className="mt-6">
-          <h2 className="font-dos text-[22px] uppercase tracking-[0.08em] text-[#e2eaf6]">
-            Preferred coffee hours (optional)
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-dos text-[22px] uppercase tracking-[0.08em] text-[#e2eaf6]">
+              Preferred coffee hours
+            </h2>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={selectAllWindows}
+                className="font-dos text-[15px] uppercase tracking-[0.08em] text-[#7aa2f7] hover:text-[#73daca]"
+              >
+                Select all
+              </button>
+              <span className="text-[#5c6c8a]" aria-hidden="true">
+                ·
+              </span>
+              <button
+                type="button"
+                onClick={clearAllWindows}
+                className="font-dos text-[15px] uppercase tracking-[0.08em] text-[#8c9bb8] hover:text-[#e2eaf6]"
+              >
+                Clear
+              </button>
+            </div>
+          </div>
           <p className="mt-1 text-pretty text-[12.5px] leading-relaxed text-[#8c9bb8]">
             {calendar?.connected
               ? "Leave empty to use default weekday hours (Mon–Fri 9:30–4:30) minus your calendar, or pick specific windows you prefer."
               : "Without a connected calendar, Tertius only proposes 45-minute times inside the windows you select below."}
           </p>
 
-          <div className="pixel-card mt-3 overflow-x-auto p-4">
-            <table className="w-full text-left">
+          <div className="pixel-card mt-3 p-3 sm:p-4">
+            <table className="w-full table-fixed text-left">
               <thead>
-                <tr className="font-dos text-[16px] uppercase tracking-[0.1em] text-[#8c9bb8]">
-                  <th className="pb-3 pr-2 font-normal">Window</th>
+                <tr className="font-dos text-[15px] uppercase tracking-[0.06em] text-[#8c9bb8]">
+                  <th className="w-[86px] pb-2.5 pr-1 font-normal sm:w-[104px]">Window</th>
                   {DAYS.map((d) => (
-                    <th key={d.weekday} className="pb-3 text-center font-normal">
+                    <th key={d.weekday} className="pb-2.5 text-center font-normal">
                       {d.label}
                     </th>
                   ))}
@@ -229,25 +284,25 @@ export default function AvailabilityPage() {
               <tbody className="divide-y divide-[#243154]/60">
                 {WINDOWS.map((w) => (
                   <tr key={w.id}>
-                    <td className="font-dos py-2.5 pr-2 text-[17px] whitespace-nowrap text-[#e2eaf6]">
+                    <td className="font-dos py-2 pr-1 text-[15px] whitespace-nowrap text-[#e2eaf6] sm:text-[17px]">
                       {w.label}
                     </td>
                     {DAYS.map((d) => {
                       const key = `${d.weekday}:${w.id}`;
                       const on = selected.has(key);
                       return (
-                        <td key={key} className="py-2 text-center">
+                        <td key={key} className="px-0.5 py-1.5 text-center">
                           <button
                             type="button"
                             aria-pressed={on}
                             onClick={() => toggleCell(key)}
-                            className={`font-dos inline-flex h-11 w-12 items-center justify-center border text-[16px] uppercase tracking-[0.06em] transition ${
+                            className={`font-dos inline-flex h-11 w-full items-center justify-center border text-[15px] uppercase tracking-[0.04em] transition ${
                               on
                                 ? "border-[#7aa2f7] bg-[#7aa2f7]/22 text-[#cfe0ff]"
                                 : "border-[#243154] bg-[#06080f]/80 text-[#5c6c8a] hover:border-[#7aa2f7]/50 hover:text-[#8c9bb8]"
                             }`}
                           >
-                            {on ? "Open" : "—"}
+                            {on ? "On" : "—"}
                           </button>
                         </td>
                       );
@@ -257,7 +312,6 @@ export default function AvailabilityPage() {
               </tbody>
             </table>
           </div>
-
         </section>
       </div>
     </AppShell>

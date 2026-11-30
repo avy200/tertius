@@ -11,25 +11,35 @@ export default function FeedbackPage() {
   const [whoElse, setWhoElse] = useState("");
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
-    await fetch("/api/feedback", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        matchId,
-        spark,
-        whoElse: whoElse
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        note: note.trim() || undefined,
-      }),
-    });
-    setSaving(false);
-    router.push("/home");
+    setError(null);
+    try {
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          matchId,
+          spark,
+          whoElse: whoElse
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          note: note.trim() || undefined,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error ?? "Could not save feedback. Try again.");
+      }
+      router.push("/home");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save feedback.");
+      setSaving(false);
+    }
   }
 
   return (
@@ -45,22 +55,28 @@ export default function FeedbackPage() {
             </p>
           </div>
 
-          <div className="flex justify-between gap-2">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <button
-                key={n}
-                type="button"
-                aria-pressed={spark === n}
-                onClick={() => setSpark(n)}
-                className={`font-dos min-h-[48px] flex-1 border text-[24px] transition ${
-                  spark === n
-                    ? "border-[#7aa2f7] bg-[#7aa2f7] text-[#070a14]"
-                    : "border-[#243154] bg-[#06080f]/80 text-[#8c9bb8] hover:border-[#7aa2f7]/60 hover:text-[#e2eaf6]"
-                }`}
-              >
-                {n}
-              </button>
-            ))}
+          <div>
+            <div className="flex justify-between gap-2">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={spark === n}
+                  onClick={() => setSpark(n)}
+                  className={`font-dos min-h-[48px] flex-1 border text-[24px] transition ${
+                    spark === n
+                      ? "border-[#7aa2f7] bg-[#7aa2f7] text-[#070a14]"
+                      : "border-[#243154] bg-[#06080f]/80 text-[#8c9bb8] hover:border-[#7aa2f7]/60 hover:text-[#e2eaf6]"
+                  }`}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+            <div className="mt-1.5 flex justify-between font-dos text-[14px] uppercase tracking-[0.08em] text-[#5c6c8a]">
+              <span>1 · Flat</span>
+              <span>5 · Electric</span>
+            </div>
           </div>
 
           <div>
@@ -73,6 +89,7 @@ export default function FeedbackPage() {
             <input
               id="who-else-input"
               type="text"
+              enterKeyHint="next"
               value={whoElse}
               onChange={(e) => setWhoElse(e.target.value)}
               placeholder="Names or roles, comma-separated"
@@ -95,6 +112,12 @@ export default function FeedbackPage() {
               className="pixel-input mt-2 px-3.5 py-2 text-[14px]"
             />
           </div>
+
+          {error && (
+            <p role="alert" className="font-dos text-[17px] text-[#e08289]">
+              {error}
+            </p>
+          )}
 
           <button type="submit" disabled={saving} className="pixel-btn px-4">
             {saving ? "Sending..." : "Submit feedback"}

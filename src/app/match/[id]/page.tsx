@@ -29,6 +29,7 @@ export default function MatchIntroPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [match, setMatch] = useState<MatchDetail | null>(null);
+  const [loading, setLoading] = useState(true);
   const [cafes, setCafes] = useState<Cafe[]>([]);
   const [picking, setPicking] = useState(false);
   const [cafeMsg, setCafeMsg] = useState<string | null>(null);
@@ -47,7 +48,8 @@ export default function MatchIntroPage() {
         setCafes(d.cafes ?? []);
         const found = (d.matches ?? []).find((m: MatchDetail) => m.id === id) ?? null;
         setMatch(found);
-      });
+      })
+      .finally(() => setLoading(false));
   }, [id, router]);
 
   async function selectCafe(cafeId: string) {
@@ -70,12 +72,35 @@ export default function MatchIntroPage() {
     }
   }
 
-  if (!match) {
+  if (loading) {
     return (
       <AppShell>
         <p className="font-dos p-10 text-center text-[20px] text-[#8c9bb8]">
           Loading your introduction…
         </p>
+      </AppShell>
+    );
+  }
+
+  if (!match) {
+    return (
+      <AppShell size="sm">
+        <div className="flex min-h-full flex-col justify-center py-2">
+          <section className="pixel-panel px-5 pb-5 pt-6 sm:px-6">
+            <h1 className="phosphor font-dos text-[28px] leading-tight text-[#e2eaf6]">
+              Coffee chat not found
+            </h1>
+            <p className="mt-2 text-[12.5px] leading-relaxed text-[#8c9bb8]">
+              This match isn&apos;t in your active list. Head back to Home to see your chats.
+            </p>
+            <Link
+              href="/home"
+              className="pixel-btn mt-5 inline-flex items-center justify-center px-4"
+            >
+              Back to Home
+            </Link>
+          </section>
+        </div>
       </AppShell>
     );
   }
@@ -156,7 +181,19 @@ export default function MatchIntroPage() {
               Meeting point (Herald Square)
             </h2>
             {match.cafe && (
-              <span className="pixel-chip pixel-chip-mint">Current: {match.cafe.name}</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="pixel-chip pixel-chip-mint">Current: {match.cafe.name}</span>
+                {match.cafe.mapsUrl && (
+                  <a
+                    href={match.cafe.mapsUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-dos text-[16px] uppercase tracking-[0.08em] text-[#7aa2f7] hover:text-[#73daca]"
+                  >
+                    Open in Maps ↗
+                  </a>
+                )}
+              </div>
             )}
           </div>
           <p className="mt-1.5 text-[12.5px] text-[#8c9bb8]">

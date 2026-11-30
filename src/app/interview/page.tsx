@@ -14,6 +14,7 @@ interface Turn {
 export default function InterviewPage() {
   const router = useRouter();
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [needsBasics, setNeedsBasics] = useState(false);
   const [name, setName] = useState("");
@@ -27,6 +28,7 @@ export default function InterviewPage() {
   const [sending, setSending] = useState(false);
   const [drafting, setDrafting] = useState(false);
   const [chatDone, setChatDone] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/interview")
@@ -103,6 +105,7 @@ export default function InterviewPage() {
     e.preventDefault();
     if (!input.trim() || sending) return;
     const msg = input.trim();
+    setChatError(null);
     setInput("");
     setTurns((prev) => [...prev, { role: "user", content: msg }]);
     setSending(true);
@@ -113,6 +116,7 @@ export default function InterviewPage() {
         body: JSON.stringify({ message: msg }),
       });
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Could not send message. Try again.");
       if (data.reply) {
         setTurns((prev) => [...prev, { role: "assistant", content: data.reply }]);
       }
@@ -120,12 +124,18 @@ export default function InterviewPage() {
         await persistDraft(data.draft);
         setChatDone(true);
       }
+    } catch (err) {
+      setTurns((prev) => prev.slice(0, -1));
+      setInput(msg);
+      setChatError(err instanceof Error ? err.message : "Connection error. Try again.");
     } finally {
       setSending(false);
+      requestAnimationFrame(() => inputRef.current?.focus());
     }
   }
 
   async function finishEarly() {
+    setChatError(null);
     setDrafting(true);
     try {
       const res = await fetch("/api/interview", {
@@ -134,10 +144,13 @@ export default function InterviewPage() {
         body: JSON.stringify({ generateDraft: true }),
       });
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Could not draft bio. Try again.");
       if (data.draft) {
         await persistDraft(data.draft);
         router.push("/profile");
       }
+    } catch (err) {
+      setChatError(err instanceof Error ? err.message : "Could not draft bio.");
     } finally {
       setDrafting(false);
     }
@@ -162,6 +175,8 @@ export default function InterviewPage() {
               <input
                 id="name-input"
                 type="text"
+                autoComplete="name"
+                enterKeyHint="next"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -180,6 +195,8 @@ export default function InterviewPage() {
                 <input
                   id="role-input"
                   type="text"
+                  autoComplete="organization-title"
+                  enterKeyHint="next"
                   required
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
@@ -197,6 +214,7 @@ export default function InterviewPage() {
                 <input
                   id="team-input"
                   type="text"
+                  enterKeyHint="next"
                   required
                   value={team}
                   onChange={(e) => setTeam(e.target.value)}
@@ -215,6 +233,9 @@ export default function InterviewPage() {
               <input
                 id="email-input"
                 type="email"
+                inputMode="email"
+                autoComplete="email"
+                enterKeyHint="done"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@company.example"
@@ -263,23 +284,31 @@ export default function InterviewPage() {
       }
       footer={
         !chatDone ? (
-          <form onSubmit={sendMessage} className="flex gap-2.5">
-            <input
-              type="text"
-              enterKeyHint="send"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Reply to Tertius..."
-              className="pixel-input flex-1 px-3.5 text-base"
-            />
-            <button
-              type="submit"
-              disabled={sending || !input.trim()}
-              className="pixel-btn w-auto shrink-0 px-5"
-            >
-              Send
-            </button>
-          </form>
+          <div className="space-y-2">
+            {chatError && (
+              <p role="alert" className="font-dos text-[16px] text-[#e08289]">
+                {chatError}
+              </p>
+            )}
+            <form onSubmit={sendMessage} className="flex gap-2.5">
+              <input
+                ref={inputRef}
+                type="text"
+                enterKeyHint="send"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Reply to Tertius..."
+                className="pixel-input flex-1 px-3.5 text-base"
+              />
+              <button
+                type="submit"
+                disabled={sending || !input.trim()}
+                className="pixel-btn w-auto shrink-0 px-5"
+              >
+                Send
+              </button>
+            </form>
+          </div>
         ) : undefined
       }
     >

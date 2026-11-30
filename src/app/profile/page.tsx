@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { OnboardingSteps } from "@/components/OnboardingSteps";
@@ -23,9 +24,11 @@ export default function ProfilePage() {
   const [fields, setFields] = useState<ProfileField[]>([]);
   const [isApproved, setIsApproved] = useState(false);
   const [version, setVersion] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/me")
@@ -43,7 +46,8 @@ export default function ProfilePage() {
         setFields(d.profile.fields ?? []);
         setIsApproved(Boolean(d.profile.approvedAt));
         setVersion(d.profile.version ?? null);
-      });
+      })
+      .finally(() => setLoading(false));
   }, [router]);
 
   function toggleVisibility(idx: number) {
@@ -74,6 +78,7 @@ export default function ProfilePage() {
     e.preventDefault();
     setSaving(true);
     setSavedMsg(null);
+    setError(null);
     try {
       const res = await fetch("/api/profile", {
         method: "POST",
@@ -88,17 +93,50 @@ export default function ProfilePage() {
           approve: true,
         }),
       });
-      if (!res.ok) throw new Error("Failed to save profile");
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Failed to save profile");
+      const wasApproved = isApproved;
       setIsApproved(true);
       setVersion(data.profile?.version ?? version);
-      setSavedMsg("Bio & profile saved.");
-      if (!isApproved) {
-        setTimeout(() => router.push("/availability"), 700);
+      setSavedMsg(wasApproved ? "Bio & profile saved." : "Approved — heading to Calendar & Hours…");
+      if (!wasApproved) {
+        setTimeout(() => router.push("/availability"), 750);
       }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save profile.");
     } finally {
       setSaving(false);
     }
+  }
+
+  if (loading) {
+    return (
+      <AppShell top={<OnboardingSteps current={2} />}>
+        <p className="font-dos p-10 text-center text-[20px] text-[#8c9bb8]">Loading your bio…</p>
+      </AppShell>
+    );
+  }
+
+  if (fields.length === 0 && !bio) {
+    return (
+      <AppShell top={<OnboardingSteps current={2} />}>
+        <section className="pixel-panel px-5 pb-5 pt-6 sm:px-6">
+          <h1 className="phosphor font-dos text-[30px] leading-none text-[#e2eaf6]">
+            No bio draft yet
+          </h1>
+          <p className="mt-2 text-pretty text-[12.5px] leading-relaxed text-[#8c9bb8]">
+            Have a quick 2-minute chat with Tertius first—it will draft your bio and profile fields
+            for you to edit and approve.
+          </p>
+          <Link
+            href="/interview"
+            className="pixel-btn mt-5 inline-flex items-center justify-center px-4"
+          >
+            Start chat with Tertius
+          </Link>
+        </section>
+      </AppShell>
+    );
   }
 
   return (
@@ -138,6 +176,11 @@ export default function ProfilePage() {
       }
       footer={
         <div className="space-y-2">
+          {error && (
+            <p role="alert" className="font-dos text-[17px] text-[#e08289]">
+              {error}
+            </p>
+          )}
           {savedMsg && <p className="font-dos text-[18px] text-[#73daca]">{savedMsg}</p>}
           <button
             type="submit"

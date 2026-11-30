@@ -306,4 +306,44 @@ describe("Enforceable Architecture", () => {
     expect(interviewRoute).not.toMatch(/schema\.(?:matches|proposals|bookings|feedback|agentRuns|cafes|profiles)/);
     expect(interviewRoute).not.toMatch(/buildRoomSnapshot|runMatching/);
   });
+
+  it("enforces UI Styleguide & Single-Window AppShell laws across src/app and src/components", () => {
+    const uiFiles = [
+      ...walkTsFiles(path.join(SRC_ROOT, "app")),
+      ...walkTsFiles(path.join(SRC_ROOT, "components")),
+    ].filter((f) => !f.includes(`${path.sep}api${path.sep}`));
+
+    const legacyColorViolations: string[] = [];
+    const confirmViolations: string[] = [];
+    const shellViolations: string[] = [];
+    const backdropViolations: string[] = [];
+
+    for (const file of uiFiles) {
+      const rel = path.relative(SRC_ROOT, file).split(path.sep).join("/");
+      const code = stripComments(fs.readFileSync(file, "utf8"));
+
+      if (/#0c0618|\bfuchsia-|\bpurple-|#ff4f9a/i.test(code)) {
+        legacyColorViolations.push(rel);
+      }
+      if (/\b(?:window\.)?confirm\s*\(/.test(code)) {
+        confirmViolations.push(rel);
+      }
+      if (rel !== "app/page.tsx" && rel.startsWith("app/") && rel.endsWith("/page.tsx")) {
+        if (!code.includes("AppShell")) shellViolations.push(rel);
+      }
+      if (
+        code.includes("VaporwaveBackdrop") &&
+        rel !== "app/page.tsx" &&
+        rel !== "components/AppShell.tsx" &&
+        rel !== "components/VaporwaveBackdrop.tsx"
+      ) {
+        backdropViolations.push(rel);
+      }
+    }
+
+    expect(legacyColorViolations).toEqual([]);
+    expect(confirmViolations).toEqual([]);
+    expect(shellViolations).toEqual([]);
+    expect(backdropViolations).toEqual([]);
+  });
 });

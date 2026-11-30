@@ -8,6 +8,9 @@ export default function SettingsPage() {
   const router = useRouter();
   const [status, setStatus] = useState<string>("active");
   const [msg, setMsg] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     fetch("/api/me")
@@ -24,6 +27,7 @@ export default function SettingsPage() {
   }, [router]);
 
   async function updateStatus(next: "active" | "paused" | "opted_out") {
+    setError(null);
     const res = await fetch("/api/settings", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -38,13 +42,22 @@ export default function SettingsPage() {
             ? "Paused—no proposals until you resume."
             : "Opted out—removed from snapshots immediately."
       );
+    } else {
+      setError("Could not update status. Try again.");
     }
   }
 
   async function deleteAll() {
-    if (!confirm("Delete your profile, transcripts, and intros and opt out permanently?")) return;
-    await fetch("/api/settings", { method: "DELETE" });
-    router.push("/");
+    setDeleting(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/settings", { method: "DELETE" });
+      if (!res.ok) throw new Error("Could not delete account.");
+      router.push("/");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not delete account.");
+      setDeleting(false);
+    }
   }
 
   async function signOut() {
@@ -79,6 +92,11 @@ export default function SettingsPage() {
               {msg}
             </p>
           )}
+          {error && (
+            <p role="alert" className="font-dos text-[17px] text-[#e08289]">
+              {error}
+            </p>
+          )}
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <button
@@ -93,9 +111,40 @@ export default function SettingsPage() {
           </div>
 
           <div className="border-t border-[#243154] pt-4">
-            <button onClick={deleteAll} className="pixel-btn-danger w-full px-4">
-              Opt out &amp; delete all data
-            </button>
+            {!confirmDelete ? (
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(true)}
+                className="pixel-btn-danger w-full px-4"
+              >
+                Opt out &amp; delete all data
+              </button>
+            ) : (
+              <div className="space-y-3 border border-[#e08289]/40 bg-[#78242e]/15 p-3.5">
+                <p className="text-[12.5px] leading-relaxed text-[#f0b4b9]">
+                  Permanently delete your profile, transcripts, and intro history? This cannot be
+                  undone.
+                </p>
+                <div className="flex gap-2.5">
+                  <button
+                    type="button"
+                    onClick={deleteAll}
+                    disabled={deleting}
+                    className="pixel-btn-danger flex-1 px-3"
+                  >
+                    {deleting ? "Deleting…" : "Yes, delete all"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(false)}
+                    disabled={deleting}
+                    className="pixel-btn-secondary px-4"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </section>
       </div>

@@ -16,6 +16,7 @@ import {
 import { extractJsonFromText } from "@/lib/model";
 import { validateActionAgainstSnapshot } from "@/lib/agent/validate";
 import { signToken, verifyToken } from "@/lib/auth";
+import { normalizePhone } from "@/lib/otp";
 import type { RoomSnapshot } from "@/lib/agent/snapshot";
 
 const BASE_SNAPSHOT: RoomSnapshot = {
@@ -255,5 +256,18 @@ describe("I/O Boundary Contract Tests (Tertius JSON Schemas)", () => {
     expect(verifyToken(scoped, "/api/settings")).toBeNull();
     // Malformed / short signature must return null (never throw RangeError from timingSafeEqual)
     expect(verifyToken(`${scoped.split(".")[0]}.short`)).toBeNull();
+  });
+
+  it("normalizePhone enforces US NANP validity and formats E.164 consistently", () => {
+    expect(normalizePhone("(646)415-2245")).toBe("+16464152245");
+    expect(normalizePhone("646-415-2245")).toBe("+16464152245");
+    expect(normalizePhone("16464152245")).toBe("+16464152245");
+    expect(normalizePhone("+1 646 415 2245")).toBe("+16464152245");
+    expect(normalizePhone("+442079460958")).toBe("+442079460958");
+    // Invalid NANP area codes / exchanges or junk strings rejected
+    expect(normalizePhone("0000000000")).toBeNull();
+    expect(normalizePhone("1234567890")).toBeNull();
+    expect(normalizePhone("(646)111-2222")).toBeNull();
+    expect(normalizePhone("555-0100")).toBeNull();
   });
 });

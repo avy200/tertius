@@ -1,0 +1,61 @@
+# Tertius UX & Interaction Specification
+
+**Core Principle:** Tertius behaves like a **single-window mobile/desktop mini-app** (`AppShell`, `100dvh`, zero outer document scroll). Every screen handles **loading**, **empty**, **happy path**, **inline error**, and **edge-case** states with zero browser `alert()`/`confirm()` dialogs and zero dead ends.
+
+---
+
+## Global Mobile & Keyboard Contract
+
+- **Viewport:** `html, body` locked (`100%`, `overflow: hidden`, `overscroll-behavior: none`), `viewportFit: "cover"`, safe-area bottom insets on pinned footers.
+- **Touch targets:** Every interactive control is `≥ 44px` tall (`48px` for primary inputs & CTAs).
+- **Inputs:** Font size `≥ 16px` (`text-base` or `font-dos text-[22px]`) to prevent iOS Safari auto-zoom; explicit `inputMode`, `autoComplete`, and `enterKeyHint` on every form field.
+- **Errors:** Always rendered inline with `role="alert"` — never swallowed silently and never via native browser modals.
+
+---
+
+## Screen-by-Screen State Matrix
+
+### 1. `/` — Landing & SMS Auth
+- **States:** `phone` → `code` → redirect (`/interview` for new users, `/home` for returning users).
+- **Phone input:** Live `(XXX)XXX-XXXX` formatting (strips non-digits and leading US `1`), NANP validation (`[2-9]XX` area code & exchange), numeric keypad (`inputMode="numeric"`, `pattern="[0-9()-]*"`, `enterKeyHint="send"`). Primary CTA disabled until valid.
+- **OTP input:** Accepts **4–8 digits** (Telnyx Verify sends 5-digit codes by default; local dev sends 6-digit codes), `inputMode="numeric"`, `pattern="[0-9]*"`, `autoComplete="one-time-code"`, `autoFocus`, `enterKeyHint="go"`.
+
+### 2. `/interview` — Quick Intro & Private Chat
+- **States:** `needsBasics` (Quick Intro card) → active chat (`turns`) → `chatDone` (draft ready banner).
+- **Interactions:**
+  - Quick Intro wires `autoComplete` (`name`, `organization-title`, `email`) and `enterKeyHint` (`next` → `done`).
+  - Chat composer stays pinned in `AppShell.footer`, refocuses after send, and surfaces inline `role="alert"` errors if `/api/interview` fails (restoring the unsent message so the user never loses their thought).
+  - Auto-scrolls smoothly inside the internal `AppShell` pane on new turns and typing state.
+
+### 3. `/profile` — Bio & Field Visibility
+- **States:** `loading` → `empty` (not interviewed yet → direct **`Start chat`** CTA) → `draft` / `approved` editor.
+- **Interactions:**
+  - `matching_brief` is visually and server-side locked to `matching_only`.
+  - Every other field toggles cleanly between `Shareable in intros` (`--term-mint`) and `Matching only` (`--term-rose`).
+  - Pinned footer CTA saves changes, surfaces inline errors on failure, and guides first-time users directly to `/availability`.
+
+### 4. `/availability` — Google Calendar & Coffee Windows
+- **States:** `disconnected` / `connected` / `revoked` / `unconfigured` OAuth card + Mon–Fri × 3-window grid.
+- **Interactions:**
+  - All 5 weekday columns fit cleanly inside `390px` with zero horizontal scroll (`aria-pressed` on every slot cell).
+  - Quick **`Select all`** / **`Clear`** actions above the grid.
+  - Pinned footer saves preferences, shows inline confirmation + direct **`Go to Home`** link once saved.
+
+### 5. `/home` — Waiting Room
+- **States:** `loading` → onboarding prompts (`needsProfile` / `needsHours`) → `activeProposal` card → `matches` list (or quiet empty state).
+- **Backdrop:** One of only two screens (`/` and `/home`) rendering `VaporwaveBackdrop`.
+
+### 6. `/proposal/[id]` — Time-Only Match Proposal
+- **States:** `loading` → `not_found` (expired/already resolved → direct link to `/home`) → `pending` (`Accept this time` / `Other times` / `Pass on this match`) → `accepted` (waiting on group) → `passed` (confirmation + **`Back to Home`**) → `promptHours` (reschedules exhausted → `/availability`).
+- **Privacy:** Never reveals other members' names before unanimous confirmation.
+
+### 7. `/match/[id]` — Consigliere Intro Note & Cafe Picker
+- **States:** `loading` → `not_found` (direct link to `/home`) → confirmed intro note + calendar links (Google, Outlook, `.ics`) + Herald Square cafe picker.
+- **Interactions:** Selected cafe displays a direct **`Open in Maps`** link (`cafe.mapsUrl`) alongside address and cross street.
+
+### 8. `/feedback/[matchId]` — Post-Chat Spark
+- **States:** Interactive `1`–`5` spark scale (`1 = flat` … `5 = electric`, `aria-pressed`) + optional `whoElse` + optional private note → inline error handling → saved confirmation → `/home`.
+
+### 9. `/settings` — Pause, Sign Out & Data Deletion
+- **States:** `active` / `paused` status chip + one-tap **`Pause matching` / `Resume matching`** + **`Sign out`**.
+- **Destructive flow:** In-app two-step confirmation (`Opt out & delete all data` → `Yes, delete everything` / `Cancel`) — zero browser `window.confirm()` popups.
