@@ -72,17 +72,20 @@ export default function MatchIntroPage() {
 
   if (!match) {
     return (
-      <div className="min-h-screen bg-[#0c0618]">
+      <div className="font-dos-mono min-h-screen bg-[#06080f]">
         <NavBar />
-        <p className="p-8 text-center text-sm text-slate-400">Loading your introduction...</p>
+        <p className="font-dos p-10 text-center text-[20px] text-[#8c9bb8]">
+          Loading your introduction…
+        </p>
       </div>
     );
   }
 
-  // Order cafes in this group's shuffled menu order
   const orderedCafes =
     match.menuOrder.length > 0
-      ? match.menuOrder.map((cid) => cafes.find((c) => c.id === cid)).filter((c): c is Cafe => Boolean(c))
+      ? match.menuOrder
+          .map((cid) => cafes.find((c) => c.id === cid))
+          .filter((c): c is Cafe => Boolean(c))
       : cafes;
 
   const locationStr = match.cafe
@@ -102,32 +105,34 @@ export default function MatchIntroPage() {
     : null;
 
   return (
-    <div className="min-h-screen bg-[#0c0618]">
+    <div className="font-dos-mono min-h-screen bg-[#06080f]">
       <NavBar />
-      <main className="mx-auto max-w-2xl space-y-6 px-4 py-6">
+      <main className="mx-auto max-w-2xl space-y-5 px-4 py-6 sm:px-5">
         {/* Intro Note — highest legibility, restrained styling */}
-        <article className="rounded-2xl border border-white/15 bg-slate-950 p-6 shadow-xl">
-          <div className="flex items-center justify-between text-xs text-cyan-300">
-            <span className="uppercase tracking-widest">Your Consigliere Note</span>
-            <span>{match.slotLabel} · 45 min</span>
+        <article className="pixel-panel px-5 pb-6 pt-6 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#243154] pb-3">
+            <span className="pixel-chip pixel-chip-mint">Your intro note</span>
+            <span className="font-dos text-[17px] tracking-[0.06em] text-[#8c9bb8]">
+              {match.slotLabel} · 45 min
+            </span>
           </div>
-          <div className="mt-4 whitespace-pre-wrap text-[15px] leading-7 text-slate-100">
-            {match.introBody ?? "Your intro note is being prepared..."}
+          <div className="mt-4 whitespace-pre-wrap text-[14px] leading-[1.75] text-[#e2eaf6]">
+            {match.introBody ?? "Your intro note is being prepared…"}
           </div>
         </article>
 
         {/* Calendar Links */}
         {calEvent && (
-          <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-5">
-            <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-300">
-              Add to Calendar
+          <section className="pixel-card p-5">
+            <h2 className="font-dos text-[20px] uppercase tracking-[0.1em] text-[#8c9bb8]">
+              Add to calendar
             </h2>
             <div className="mt-3 flex flex-wrap gap-2.5">
               <a
                 href={buildGoogleCalendarUrl(calEvent)}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-lg bg-white/10 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/20"
+                className="pixel-btn-secondary px-4"
               >
                 Google Calendar
               </a>
@@ -135,14 +140,11 @@ export default function MatchIntroPage() {
                 href={buildOutlookCalendarUrl(calEvent)}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-lg bg-white/10 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/20"
+                className="pixel-btn-secondary px-4"
               >
                 Outlook
               </a>
-              <a
-                href={`/api/ics/${match.id}`}
-                className="rounded-lg border border-cyan-400/50 bg-cyan-500/10 px-3.5 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/20"
-              >
+              <a href={`/api/ics/${match.id}`} className="pixel-btn-secondary px-4 text-[#73daca]">
                 Apple / .ics
               </a>
             </div>
@@ -150,22 +152,20 @@ export default function MatchIntroPage() {
         )}
 
         {/* Herald Square Cafe Picker */}
-        <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-300">
-              Meeting Point (Herald Square)
+        <section className="pixel-card p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-dos text-[20px] uppercase tracking-[0.1em] text-[#e2eaf6]">
+              Meeting point (Herald Square)
             </h2>
             {match.cafe && (
-              <span className="text-xs font-medium text-emerald-400">
-                Current: {match.cafe.name}
-              </span>
+              <span className="pixel-chip pixel-chip-mint">Current: {match.cafe.name}</span>
             )}
           </div>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1.5 text-[12.5px] text-[#8c9bb8]">
             Anyone in the group can pick or change the cafe up to 1 hour before coffee.
           </p>
-          {cafeMsg && <p className="mt-2 text-xs text-cyan-300">{cafeMsg}</p>}
-          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {cafeMsg && <p className="font-dos mt-2 text-[18px] text-[#73daca]">{cafeMsg}</p>}
+          <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {orderedCafes.map((cafe) => {
               const active = match.cafe?.id === cafe.id;
               return (
@@ -173,15 +173,15 @@ export default function MatchIntroPage() {
                   key={cafe.id}
                   disabled={picking}
                   onClick={() => selectCafe(cafe.id)}
-                  className={`rounded-xl border p-3 text-left transition ${
+                  className={`border p-3.5 text-left transition ${
                     active
-                      ? "border-cyan-400 bg-cyan-500/15"
-                      : "border-white/10 bg-black/40 hover:border-white/25"
+                      ? "border-[#73daca] bg-[#73daca]/12"
+                      : "border-[#243154] bg-[#06080f]/80 hover:border-[#7aa2f7]/60"
                   }`}
                 >
-                  <p className="text-sm font-semibold text-white">{cafe.name}</p>
-                  <p className="text-[11px] text-slate-400">{cafe.address}</p>
-                  <p className="text-[11px] text-slate-500">{cafe.crossStreet}</p>
+                  <p className="font-dos text-[20px] leading-tight text-[#e2eaf6]">{cafe.name}</p>
+                  <p className="mt-1 text-[11.5px] text-[#8c9bb8]">{cafe.address}</p>
+                  <p className="text-[11px] text-[#5c6c8a]">{cafe.crossStreet}</p>
                 </button>
               );
             })}
@@ -189,10 +189,7 @@ export default function MatchIntroPage() {
         </section>
 
         <div className="flex justify-end">
-          <Link
-            href={`/feedback/${match.id}`}
-            className="text-xs text-fuchsia-300 hover:underline"
-          >
+          <Link href={`/feedback/${match.id}`} className="pixel-link inline-flex min-h-[44px] items-center">
             After your chat: share quick feedback →
           </Link>
         </div>

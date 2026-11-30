@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 
 const LINKS = [
   { href: "/home", label: "Home" },
-  { href: "/interview", label: "Interview" },
-  { href: "/profile", label: "Profile" },
+  { href: "/interview", label: "Chat" },
+  { href: "/profile", label: "Bio" },
   { href: "/availability", label: "Hours" },
   { href: "/settings", label: "Settings" },
 ];
@@ -14,22 +14,22 @@ const LINKS = [
 export function NavBar() {
   const pathname = usePathname();
   return (
-    <header className="sticky top-0 z-20 border-b border-fuchsia-500/20 bg-[#0c0618]/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
-        <Link href="/home" className="chrome-title text-sm font-bold uppercase">
+    <header className="sticky top-0 z-20 border-b-2 border-[#243154] bg-[#06080f]/95 backdrop-blur-md">
+      <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 px-4 py-2.5">
+        <Link href="/home" className="chrome-title shrink-0 text-[13px] leading-none uppercase">
           TERTIUS
         </Link>
-        <nav className="flex items-center gap-3 text-xs">
+        <nav aria-label="Main navigation" className="flex items-center gap-1 sm:gap-2">
           {LINKS.map((l) => {
             const active = pathname === l.href;
             return (
               <Link
                 key={l.href}
                 href={l.href}
-                className={`rounded-md px-2 py-1 transition ${
+                className={`font-dos inline-flex min-h-[38px] items-center px-2 text-[17px] uppercase tracking-[0.06em] transition ${
                   active
-                    ? "bg-fuchsia-500/20 text-cyan-300"
-                    : "text-slate-300 hover:text-white"
+                    ? "border-b-2 border-[#73daca] text-[#73daca]"
+                    : "text-[#8c9bb8] hover:text-[#e2eaf6]"
                 }`}
               >
                 {l.label}

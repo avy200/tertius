@@ -49,16 +49,22 @@ export default function ProposalPage() {
       }
       if (data.promptUpdateWindows) {
         setPromptHours(true);
-        setMessage("Those times didn't work—update your weekly windows and Tertius will find a fresh slot.");
+        setMessage(
+          "Those times didn't work—update your weekly windows and Tertius will find a fresh slot."
+        );
       } else if (data.nextSlotLabel) {
         setSlotLabel(data.nextSlotLabel);
         setMyDecision("pending");
         setMessage(`New slot offered: ${data.nextSlotLabel}.`);
       } else if (action === "accept") {
         setMyDecision("accepted");
-        setMessage("Accepted! As soon as everyone confirms, you'll get your personal intro note.");
+        setMessage(
+          "Accepted. As soon as everyone confirms, you'll receive your personal intro note."
+        );
       } else if (action === "pass") {
-        setMessage("Passed—no reason needed. You're back in the room whenever the next strong match forms.");
+        setMessage(
+          "Passed—no reason needed. You're back in the room whenever the next strong match forms."
+        );
       }
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "Failed");
@@ -68,61 +74,58 @@ export default function ProposalPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0c0618]">
+    <div className="font-dos-mono min-h-screen bg-[#06080f]">
       <NavBar />
-      <main className="mx-auto max-w-md px-4 py-10">
-        <div className="rounded-2xl border border-white/15 bg-slate-900/80 p-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-cyan-300">
-            Coffee Match Proposal
-          </p>
-          <h1 className="mt-2 text-2xl font-bold text-white">
+      <main className="mx-auto max-w-[420px] px-4 py-8 sm:px-5">
+        <section className="pixel-panel px-5 pb-5 pt-6 sm:px-6">
+          <span className="pixel-chip pixel-chip-blue">Coffee match proposal</span>
+          <h1 className="phosphor font-dos mt-3 text-[30px] leading-tight text-[#e2eaf6]">
             {slotLabel ?? "45-minute coffee chat"}
           </h1>
-          <p className="mt-2 text-xs leading-relaxed text-slate-400">
-            Rank stays at the door: you&apos;re accepting a time, not a title. Who you&apos;re meeting is revealed in your personal intro note once everyone confirms.
+          <p className="mt-2 text-pretty text-[12.5px] leading-relaxed text-[#8c9bb8]">
+            Rank stays at the door: you&apos;re accepting a time, not a title. Who you&apos;re
+            meeting is revealed in your personal intro note once everyone confirms.
           </p>
 
           {message && (
-            <p className="mt-4 rounded-lg bg-cyan-950/60 p-3 text-xs text-cyan-200">{message}</p>
+            <p className="mt-4 border border-[#73daca]/40 bg-[#73daca]/10 p-3 text-[12.5px] text-[#b4efe4]">
+              {message}
+            </p>
           )}
 
           {promptHours ? (
             <Link
               href="/availability"
-              className="mt-5 block w-full rounded-lg bg-cyan-600 py-3 text-center text-sm font-semibold text-white"
+              className="pixel-btn mt-5 inline-flex items-center justify-center px-4"
             >
-              Update Weekly Windows
+              Update weekly windows
             </Link>
           ) : myDecision === "accepted" ? (
-            <p className="mt-6 text-sm text-emerald-400">
+            <p className="font-dos mt-5 text-[19px] text-[#73daca]">
               You accepted this time. Waiting on the rest of your group.
             </p>
           ) : (
             <div className="mt-6 space-y-3">
-              <button
-                onClick={() => act("accept")}
-                disabled={busy}
-                className="w-full rounded-lg bg-gradient-to-r from-fuchsia-600 to-cyan-500 py-3 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-50"
-              >
-                Accept This Time
+              <button onClick={() => act("accept")} disabled={busy} className="pixel-btn px-4">
+                Accept this time
               </button>
               <button
                 onClick={() => act("other_time")}
                 disabled={busy}
-                className="w-full rounded-lg border border-white/20 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/5 disabled:opacity-50"
+                className="pixel-btn-secondary w-full px-4"
               >
-                Other Times
+                Other times
               </button>
               <button
                 onClick={() => act("pass")}
                 disabled={busy}
-                className="w-full py-2 text-xs text-slate-400 hover:text-rose-300 disabled:opacity-50"
+                className="pixel-link min-h-[44px] w-full hover:text-[#e08289]"
               >
                 Pass on this match
               </button>
             </div>
           )}
-        </div>
+        </section>
       </main>
     </div>
   );

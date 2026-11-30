@@ -50,55 +50,63 @@ export default function HomePage() {
 
   if (loading || !data) {
     return (
-      <div className="min-h-screen bg-[#0c0618] text-slate-300">
+      <div className="font-dos-mono min-h-screen bg-[#06080f] text-[#8c9bb8]">
         <NavBar />
-        <p className="p-8 text-center text-sm">Entering the salon...</p>
+        <p className="font-dos p-10 text-center text-[20px] tracking-[0.08em]">
+          Loading your salon…
+        </p>
       </div>
     );
   }
 
   const needsProfile = !data.profile?.approvedAt;
   const needsHours = data.availabilityRules.length === 0;
+  const isPaused = data.person.status === "paused";
 
   return (
-    <div className="relative min-h-screen">
+    <div className="font-dos-mono relative min-h-screen">
       <VaporwaveBackdrop />
       <NavBar />
 
-      <main className="mx-auto max-w-2xl space-y-5 px-4 py-8">
-        <section className="vapor-card rounded-2xl p-6">
-          <p className="text-xs uppercase tracking-[0.2em] text-cyan-300">
-            {data.person.status === "paused" ? "Paused" : "In the Room"} · {data.person.team}
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-white">Hi, {data.person.name.split(" ")[0]}</h1>
-          <p className="mt-2 text-sm text-slate-300">
-            {data.person.status === "paused"
-              ? "Your matching is paused. Resume anytime in Settings."
+      <main className="mx-auto max-w-2xl space-y-5 px-4 py-6 sm:px-5 sm:py-8">
+        <section className="pixel-panel px-5 pb-5 pt-6 sm:px-6">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`pixel-chip ${isPaused ? "pixel-chip-amber" : "pixel-chip-mint"}`}>
+              {isPaused ? "Paused" : "In the room"}
+            </span>
+            {data.person.team && (
+              <span className="font-dos text-[16px] uppercase tracking-[0.1em] text-[#8c9bb8]">
+                {data.person.team}
+              </span>
+            )}
+          </div>
+
+          <h1 className="phosphor font-dos mt-3 text-[32px] leading-none text-[#e2eaf6] sm:text-[36px]">
+            Hi, {data.person.name ? data.person.name.split(" ")[0] : "there"}
+          </h1>
+
+          <p className="mt-2.5 text-pretty text-[13px] leading-[1.55] text-[#8c9bb8]">
+            {isPaused
+              ? "Matching is paused. Resume anytime in Settings."
               : needsProfile
-                ? "Start with a short conversation so Tertius can draft your profile."
+                ? "Start with a short chat so Tertius can draft your editable bio."
                 : needsHours
-                  ? "Add a few weekly coffee windows in New York time so Tertius can match you."
+                  ? "Connect your Google Calendar or pick a few weekly coffee windows in New York time."
                   : data.activeProposal
-                    ? "Tertius found you a match. Accept or pick another time—identities are revealed once everyone confirms."
-                    : "Nothing to do right now. You'll get one SMS when Tertius finds a genuinely strong match."}
+                    ? "Tertius found a match. Accept or pick another time—identities are revealed once everyone confirms."
+                    : "Nothing to do right now. You’ll get one SMS when Tertius finds a strong match."}
           </p>
 
           {(needsProfile || needsHours) && (
-            <div className="mt-4 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row">
               {needsProfile && (
-                <Link
-                  href="/interview"
-                  className="rounded-lg bg-fuchsia-600 px-4 py-2 text-sm font-semibold text-white hover:bg-fuchsia-500"
-                >
-                  Start Interview
+                <Link href="/interview" className="pixel-btn inline-flex items-center justify-center px-5 sm:w-auto">
+                  Start chat
                 </Link>
               )}
               {needsHours && (
-                <Link
-                  href="/availability"
-                  className="rounded-lg border border-cyan-400/50 px-4 py-2 text-sm font-semibold text-cyan-300 hover:bg-cyan-400/10"
-                >
-                  Set Coffee Windows
+                <Link href="/availability" className="pixel-btn-secondary px-5">
+                  Set coffee windows
                 </Link>
               )}
             </div>
@@ -106,57 +114,51 @@ export default function HomePage() {
         </section>
 
         {data.activeProposal && (
-          <section className="vapor-card rounded-2xl border-cyan-400/40 p-6">
-            <p className="text-xs font-semibold uppercase tracking-widest text-fuchsia-300">
-              Pending Proposal
-            </p>
-            <h2 className="mt-1 text-lg font-semibold text-white">
+          <section className="pixel-card p-5 sm:p-6">
+            <span className="pixel-chip pixel-chip-blue">Pending proposal</span>
+            <h2 className="phosphor font-dos mt-2.5 text-[26px] leading-tight text-[#e2eaf6]">
               {data.activeProposal.slotLabel} · 45 min
             </h2>
-            <p className="mt-1 text-xs text-slate-400">
-              Your status: <span className="text-cyan-300">{data.activeProposal.myDecision}</span> · Rank stays at the door until everyone confirms.
+            <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
+              Status:{" "}
+              <span className="text-[#73daca]">{data.activeProposal.myDecision}</span> · Rank stays
+              at the door until everyone confirms.
             </p>
             <Link
               href={`/proposal/${data.activeProposal.id}`}
-              className="mt-4 inline-block rounded-lg bg-gradient-to-r from-fuchsia-600 to-cyan-500 px-4 py-2 text-sm font-semibold text-white"
+              className="pixel-btn mt-4 inline-flex items-center justify-center px-5 sm:w-auto"
             >
-              Respond to Proposal
+              Respond to proposal
             </Link>
           </section>
         )}
 
-        <section className="vapor-card rounded-2xl p-6">
-          <h2 className="text-sm font-semibold uppercase tracking-widest text-cyan-300">
-            Your Coffee Chats
+        <section className="pixel-card p-5 sm:p-6">
+          <h2 className="font-dos text-[20px] uppercase tracking-[0.12em] text-[#73daca]">
+            Your coffee chats
           </h2>
           {data.matches.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-400">No confirmed chats yet.</p>
+            <p className="mt-2.5 text-[13px] text-[#5c6c8a]">No confirmed chats yet.</p>
           ) : (
-            <ul className="mt-3 space-y-3">
+            <ul className="mt-3.5 space-y-3">
               {data.matches.map((m) => (
                 <li
                   key={m.id}
-                  className="flex items-center justify-between rounded-xl border border-white/10 bg-black/40 p-4"
+                  className="flex flex-col justify-between gap-3 border border-[#243154] bg-[#06080f]/80 p-4 sm:flex-row sm:items-center"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-white">
+                    <p className="font-dos text-[21px] leading-tight text-[#e2eaf6]">
                       {m.slotLabel ?? "Scheduled"} · {m.trioOrigin === "pair" ? "Pair" : "Trio"}
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="mt-1 text-[12px] text-[#8c9bb8]">
                       {m.cafe ? `${m.cafe.name} (${m.cafe.address})` : "Cafe not chosen yet"}
                     </p>
                   </div>
                   <div className="flex gap-2">
-                    <Link
-                      href={`/match/${m.id}`}
-                      className="rounded-md bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/20"
-                    >
+                    <Link href={`/match/${m.id}`} className="pixel-btn-secondary px-4">
                       Intro
                     </Link>
-                    <Link
-                      href={`/feedback/${m.id}`}
-                      className="rounded-md border border-fuchsia-400/40 px-3 py-1.5 text-xs font-medium text-fuchsia-300 hover:bg-fuchsia-500/10"
-                    >
+                    <Link href={`/feedback/${m.id}`} className="pixel-btn-secondary px-4">
                       Feedback
                     </Link>
                   </div>

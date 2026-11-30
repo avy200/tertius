@@ -34,6 +34,7 @@ agent/                  (Mindprinting v2 source-of-truth: Shared Core + Intervie
 | Time & slot arithmetic | `src/lib/time.ts` | Sole `luxon` owner. All UTC/NY conversions, DST handling, 4-week lookahead, 15-min walk buffer, per-target-week cap, waiting-day math, and 45-min intersections live here — never in prompts, UI, or routes. |
 | Database schema | `src/db/schema.ts` | All 16 tables; Neon WebSocket `Pool` in `src/db/index.ts` (local `pg` fallback in dev) for `SELECT ... FOR UPDATE`. |
 | Agent mind & prompts | `agent/prompts/` + `agent/bundles/` | Shared Core (`core.md`, `voice.md`, `rules.md`) + split Modalities (`interview.md`, `matching.md`). Run `pnpm mindprint:compile`. **Never hand-edit `agent/compiled/`.** |
+| UI design system & tokens | `docs/STYLEGUIDE.md` + `src/app/globals.css` | Subdued Tokyo Night DOS pixel system (`pixel-panel`, `pixel-card`, `pixel-input`, `pixel-btn`). Zero purple/violet or acidic pink; `VaporwaveBackdrop` on `/` and `/home` only. |
 | Herald Square cafes | `src/db/cafes.seed.ts` | Live-state fixture (`[live-state: not canon]`); never hardcode cafe names into `agent/prompts/`. |
 
 ---

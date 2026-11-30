@@ -14,9 +14,9 @@ const DAYS = [
 ];
 
 const WINDOWS = [
-  { id: "am", label: "9:30–11:30 AM", startLocal: "09:30", endLocal: "11:30" },
-  { id: "mid", label: "11:30 AM–2:00 PM", startLocal: "11:30", endLocal: "14:00" },
-  { id: "pm", label: "2:00–4:30 PM", startLocal: "14:00", endLocal: "16:30" },
+  { id: "am", label: "9:30–11:30", startLocal: "09:30", endLocal: "11:30" },
+  { id: "mid", label: "11:30–2:00", startLocal: "11:30", endLocal: "14:00" },
+  { id: "pm", label: "2:00–4:30", startLocal: "14:00", endLocal: "16:30" },
 ];
 
 interface CalendarStatus {
@@ -40,9 +40,13 @@ export default function AvailabilityPage() {
     const params = new URLSearchParams(window.location.search);
     const calParam = params.get("calendar");
     if (calParam === "connected") {
-      setBanner("Google Calendar connected. Tertius reads busy timestamps only and never edits your calendar.");
+      setBanner(
+        "Google Calendar connected. Tertius reads busy timestamps only and never edits your calendar."
+      );
     } else if (calParam === "denied") {
-      setBanner("Google Calendar connection was cancelled. You can connect anytime or set preferred hours below.");
+      setBanner(
+        "Google Calendar connection was cancelled. You can connect anytime or set preferred hours below."
+      );
     } else if (calParam === "error" || calParam === "invalid_state") {
       setBanner("Could not complete Google Calendar connection. Please try again.");
     }
@@ -115,28 +119,35 @@ export default function AvailabilityPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0c0618]">
+    <div className="font-dos-mono min-h-screen bg-[#06080f]">
       <NavBar />
-      <main className="mx-auto max-w-2xl px-4 py-6">
+      <main className="mx-auto max-w-2xl px-4 py-6 sm:px-5">
         <OnboardingSteps current={3} />
-        <h1 className="text-xl font-semibold text-white">Calendar & Coffee Windows (New York)</h1>
-        <p className="mt-1 text-xs leading-relaxed text-slate-400">
-          Connect your Google Calendar so Tertius can find real 45-minute openings up to 4 weeks out—with a 15-minute walk buffer before and after every meeting.
+        <h1 className="phosphor font-dos text-[30px] leading-none text-[#e2eaf6]">
+          Calendar &amp; coffee hours
+        </h1>
+        <p className="mt-2 text-pretty text-[12.5px] leading-relaxed text-[#8c9bb8]">
+          Connect Google Calendar so Tertius finds real 45-minute openings up to 4 weeks out—with a
+          15-minute walk buffer before and after every meeting (New York time).
         </p>
 
         {banner && (
-          <div className="mt-4 rounded-xl border border-cyan-400/30 bg-cyan-500/10 px-4 py-3 text-xs text-cyan-200">
+          <div className="mt-4 border border-[#73daca]/40 bg-[#73daca]/10 px-4 py-3 text-[12.5px] text-[#b4efe4]">
             {banner}
           </div>
         )}
 
         {/* Google Calendar OAuth Card */}
-        <section className="mt-5 rounded-xl border border-white/10 bg-slate-900/70 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <section className="pixel-panel mt-5 px-5 pb-5 pt-6 sm:px-6">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <h2 className="text-sm font-semibold text-white">Google Calendar</h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                Reads <span className="text-slate-200">busy timestamps only</span> (never event titles, attendees, or edits to your calendar). Confirmed matches include one-click Add-to-Calendar and `.ics` links.
+              <h2 className="font-dos text-[22px] uppercase tracking-[0.08em] text-[#e2eaf6]">
+                Google Calendar
+              </h2>
+              <p className="mt-1 text-[12.5px] leading-relaxed text-[#8c9bb8]">
+                Reads <span className="text-[#e2eaf6]">busy timestamps only</span> (never titles,
+                attendees, or edits). Confirmed chats include one-click Add-to-Calendar and{" "}
+                <code>.ics</code> links.
               </p>
             </div>
             {calendar?.connected ? (
@@ -144,18 +155,16 @@ export default function AvailabilityPage() {
                 type="button"
                 onClick={disconnectCalendar}
                 disabled={disconnecting}
-                className="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-slate-200 transition hover:bg-white/10 disabled:opacity-50"
+                className="pixel-btn-secondary shrink-0 px-4"
               >
                 {disconnecting ? "Disconnecting…" : "Disconnect"}
               </button>
             ) : calendar?.configured === false ? (
-              <span className="rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-200">
-                Google OAuth not configured yet
-              </span>
+              <span className="pixel-chip pixel-chip-amber shrink-0">OAuth not configured</span>
             ) : (
               <a
                 href="/api/calendar/google/connect"
-                className="rounded-xl bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-cyan-400"
+                className="pixel-btn inline-flex shrink-0 items-center justify-center px-5 sm:w-auto"
               >
                 Connect Google Calendar
               </a>
@@ -163,13 +172,12 @@ export default function AvailabilityPage() {
           </div>
 
           {calendar?.connected && (
-            <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-white/5 pt-3 text-xs text-slate-300">
-              <span className="inline-flex items-center gap-1.5 text-emerald-300">
-                <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                Connected{calendar.googleEmail ? ` (${calendar.googleEmail})` : ""}
+            <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[#243154] pt-3 text-[12px] text-[#8c9bb8]">
+              <span className="pixel-chip pixel-chip-mint">
+                Connected{calendar.googleEmail ? ` · ${calendar.googleEmail}` : ""}
               </span>
               {calendar.lastSyncedAt && (
-                <span className="text-slate-500">
+                <span className="text-[#5c6c8a]">
                   Last synced {new Date(calendar.lastSyncedAt).toLocaleString()}
                 </span>
               )}
@@ -177,37 +185,42 @@ export default function AvailabilityPage() {
           )}
 
           {calendar?.syncStatus === "revoked" && (
-            <p className="mt-3 text-xs text-amber-300">
-              Your Google Calendar access was revoked. Reconnect above so Tertius can read your free/busy windows.
+            <p className="mt-3 text-[12.5px] text-[#e0b878]">
+              Google Calendar access was revoked. Reconnect above so Tertius can read free/busy
+              windows.
             </p>
           )}
         </section>
 
         {/* Optional Preferred Coffee Hours */}
         <section className="mt-6">
-          <h2 className="text-sm font-semibold text-white">Preferred Coffee Hours (Optional)</h2>
-          <p className="mt-1 text-xs leading-relaxed text-slate-400">
+          <h2 className="font-dos text-[22px] uppercase tracking-[0.08em] text-[#e2eaf6]">
+            Preferred coffee hours (optional)
+          </h2>
+          <p className="mt-1 text-pretty text-[12.5px] leading-relaxed text-[#8c9bb8]">
             {calendar?.connected
-              ? "Leave empty to use default weekday hours (Mon–Fri 9:30 AM – 4:30 PM) minus your calendar, or select specific windows you prefer for coffee chats."
+              ? "Leave empty to use default weekday hours (Mon–Fri 9:30–4:30) minus your calendar, or pick specific windows you prefer."
               : "Without a connected calendar, Tertius only proposes 45-minute times inside the windows you select below."}
           </p>
 
-          <div className="mt-3 overflow-x-auto rounded-xl border border-white/10 bg-slate-900/70 p-4">
-            <table className="w-full text-left text-xs">
+          <div className="pixel-card mt-3 overflow-x-auto p-4">
+            <table className="w-full text-left">
               <thead>
-                <tr className="text-slate-400">
-                  <th className="pb-3 pr-2">Window</th>
+                <tr className="font-dos text-[16px] uppercase tracking-[0.1em] text-[#8c9bb8]">
+                  <th className="pb-3 pr-2 font-normal">Window</th>
                   {DAYS.map((d) => (
-                    <th key={d.weekday} className="pb-3 text-center">
+                    <th key={d.weekday} className="pb-3 text-center font-normal">
                       {d.label}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-[#243154]/60">
                 {WINDOWS.map((w) => (
                   <tr key={w.id}>
-                    <td className="py-3 pr-2 font-medium text-slate-200">{w.label}</td>
+                    <td className="font-dos py-2.5 pr-2 text-[17px] whitespace-nowrap text-[#e2eaf6]">
+                      {w.label}
+                    </td>
                     {DAYS.map((d) => {
                       const key = `${d.weekday}:${w.id}`;
                       const on = selected.has(key);
@@ -216,10 +229,10 @@ export default function AvailabilityPage() {
                           <button
                             type="button"
                             onClick={() => toggleCell(key)}
-                            className={`h-10 w-12 rounded-lg text-xs font-semibold transition ${
+                            className={`font-dos inline-flex h-11 w-12 items-center justify-center border text-[16px] uppercase tracking-[0.06em] transition ${
                               on
-                                ? "border border-cyan-400 bg-cyan-500/30 text-cyan-200"
-                                : "border border-white/10 bg-black/40 text-slate-500 hover:border-white/25"
+                                ? "border-[#7aa2f7] bg-[#7aa2f7]/22 text-[#cfe0ff]"
+                                : "border-[#243154] bg-[#06080f]/80 text-[#5c6c8a] hover:border-[#7aa2f7]/50 hover:text-[#8c9bb8]"
                             }`}
                           >
                             {on ? "Open" : "—"}
@@ -233,16 +246,16 @@ export default function AvailabilityPage() {
             </table>
           </div>
 
-          <div className="mt-4 flex items-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center gap-4">
             <button
               type="button"
               onClick={save}
               disabled={saving}
-              className="rounded-xl bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:opacity-50"
+              className="pixel-btn px-5 sm:w-auto"
             >
               {saving ? "Saving…" : "Save preferences"}
             </button>
-            {saved && <span className="text-xs text-emerald-300">Saved!</span>}
+            {saved && <span className="font-dos text-[19px] text-[#73daca]">Saved.</span>}
           </div>
         </section>
       </main>

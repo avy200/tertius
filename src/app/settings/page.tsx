@@ -53,40 +53,52 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0c0618]">
+    <div className="font-dos-mono min-h-screen bg-[#06080f]">
       <NavBar />
-      <main className="mx-auto max-w-md space-y-5 px-4 py-8">
-        <div className="rounded-2xl border border-white/15 bg-slate-900/80 p-6 space-y-4">
-          <h1 className="text-xl font-semibold text-white">Settings & Privacy</h1>
-          <p className="text-xs text-slate-400">
-            Current status: <span className="font-semibold text-cyan-300">{status}</span>. Leave, pause, or resume anytime without explanation.
-          </p>
-          {msg && <p className="rounded-md bg-cyan-950/60 p-2.5 text-xs text-cyan-200">{msg}</p>}
+      <main className="mx-auto max-w-[420px] px-4 py-8 sm:px-5">
+        <section className="pixel-panel space-y-5 px-5 pb-5 pt-6 sm:px-6">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <h1 className="phosphor font-dos text-[30px] leading-none text-[#e2eaf6]">
+                Settings &amp; privacy
+              </h1>
+              <span
+                className={`pixel-chip ${
+                  status === "paused" ? "pixel-chip-amber" : "pixel-chip-mint"
+                }`}
+              >
+                {status}
+              </span>
+            </div>
+            <p className="mt-2 text-pretty text-[12.5px] leading-relaxed text-[#8c9bb8]">
+              Leave, pause, or resume matching anytime without explanation.
+            </p>
+          </div>
 
-          <div className="flex gap-2">
+          {msg && (
+            <p className="border border-[#73daca]/40 bg-[#73daca]/10 p-3 text-[12.5px] text-[#b4efe4]">
+              {msg}
+            </p>
+          )}
+
+          <div className="flex flex-col gap-3 sm:flex-row">
             <button
               onClick={() => updateStatus(status === "paused" ? "active" : "paused")}
-              className="flex-1 rounded-lg border border-cyan-400/50 py-2.5 text-sm font-semibold text-cyan-200 hover:bg-cyan-500/10"
+              className="pixel-btn flex-1 px-4"
             >
-              {status === "paused" ? "Resume Matching" : "Pause Matching"}
+              {status === "paused" ? "Resume matching" : "Pause matching"}
             </button>
-            <button
-              onClick={signOut}
-              className="rounded-lg border border-white/15 px-4 py-2.5 text-sm text-slate-300 hover:bg-white/5"
-            >
-              Sign Out
+            <button onClick={signOut} className="pixel-btn-secondary px-4">
+              Sign out
             </button>
           </div>
 
-          <div className="border-t border-white/10 pt-4">
-            <button
-              onClick={deleteAll}
-              className="w-full rounded-lg border border-rose-500/40 bg-rose-950/30 py-2.5 text-xs font-semibold text-rose-300 hover:bg-rose-950/60"
-            >
-              Opt Out & Delete Profile, Transcripts & Intros
+          <div className="border-t border-[#243154] pt-4">
+            <button onClick={deleteAll} className="pixel-btn-danger w-full px-4">
+              Opt out &amp; delete all data
             </button>
           </div>
-        </div>
+        </section>
       </main>
     </div>
   );

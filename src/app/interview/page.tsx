@@ -92,7 +92,6 @@ export default function InterviewPage() {
   }
 
   async function persistDraft(draft: unknown) {
-    // Persist unapproved draft directly to Postgres via /api/profile so refresh never loses it
     await fetch("/api/profile", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -145,91 +144,118 @@ export default function InterviewPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0c0618]">
+    <div className="font-dos-mono min-h-screen bg-[#06080f]">
       <NavBar />
-      <main className="mx-auto flex max-w-2xl flex-col px-4 py-6">
+      <main className="mx-auto flex max-w-2xl flex-col px-4 py-6 sm:px-5">
         <OnboardingSteps current={1} />
 
         {needsBasics ? (
-          <section className="rounded-2xl border border-white/10 bg-slate-900/80 p-6">
-            <h1 className="text-lg font-semibold text-white">Quick Intro</h1>
-            <p className="mt-1 text-xs text-slate-400">
-              Just the basics so Tertius knows who you are and never matches you with your own team.
+          <section className="pixel-panel px-5 pb-5 pt-6 sm:px-6">
+            <h1 className="phosphor font-dos text-[30px] leading-none text-[#e2eaf6]">
+              Quick intro
+            </h1>
+            <p className="mt-2 text-pretty text-[12.5px] leading-relaxed text-[#8c9bb8]">
+              Just the basics so Tertius knows who you are and never pairs you with your own team.
             </p>
             <form onSubmit={saveBasics} className="mt-5 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-300">Your Name</label>
+                <label
+                  htmlFor="name-input"
+                  className="font-dos block text-[17px] uppercase tracking-[0.08em] text-[#8c9bb8]"
+                >
+                  Your name
+                </label>
                 <input
+                  id="name-input"
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Alex Rivera"
-                  className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-3.5 py-2 text-sm text-white outline-none focus:border-cyan-400"
+                  className="pixel-input mt-1.5 px-3.5 text-base"
                 />
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300">Role</label>
+                  <label
+                    htmlFor="role-input"
+                    className="font-dos block text-[17px] uppercase tracking-[0.08em] text-[#8c9bb8]"
+                  >
+                    Role
+                  </label>
                   <input
+                    id="role-input"
                     type="text"
                     required
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
                     placeholder="Product Designer"
-                    className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-3.5 py-2 text-sm text-white outline-none focus:border-cyan-400"
+                    className="pixel-input mt-1.5 px-3.5 text-base"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-300">Team</label>
+                  <label
+                    htmlFor="team-input"
+                    className="font-dos block text-[17px] uppercase tracking-[0.08em] text-[#8c9bb8]"
+                  >
+                    Team
+                  </label>
                   <input
+                    id="team-input"
                     type="text"
                     required
                     value={team}
                     onChange={(e) => setTeam(e.target.value)}
                     placeholder="Design"
-                    className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-3.5 py-2 text-sm text-white outline-none focus:border-cyan-400"
+                    className="pixel-input mt-1.5 px-3.5 text-base"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-300">
-                  Email <span className="text-slate-500">(optional)</span>
+                <label
+                  htmlFor="email-input"
+                  className="font-dos block text-[17px] uppercase tracking-[0.08em] text-[#8c9bb8]"
+                >
+                  Email <span className="text-[#5c6c8a]">(optional)</span>
                 </label>
                 <input
+                  id="email-input"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="alex@company.com"
-                  className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-3.5 py-2 text-sm text-white outline-none focus:border-cyan-400"
+                  placeholder="name@company.example"
+                  className="pixel-input mt-1.5 px-3.5 text-base"
                 />
               </div>
-              {basicsError && <p className="text-xs text-rose-400">{basicsError}</p>}
-              <button
-                type="submit"
-                disabled={savingBasics}
-                className="w-full rounded-xl bg-gradient-to-r from-fuchsia-600 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-95 disabled:opacity-50"
-              >
-                {savingBasics ? "Saving..." : "Start Chat with Tertius →"}
+              {basicsError && (
+                <p role="alert" className="font-dos text-[17px] text-[#e08289]">
+                  {basicsError}
+                </p>
+              )}
+              <button type="submit" disabled={savingBasics} className="pixel-btn px-4">
+                {savingBasics ? "Saving..." : "Start chat with Tertius"}
               </button>
             </form>
           </section>
         ) : (
           <>
-            <div className="mb-4 flex items-center justify-between gap-2">
+            <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h1 className="text-lg font-semibold text-white">Chat with Tertius</h1>
-                <p className="text-xs text-slate-400">
-                  Private 2-minute chat. Tertius wraps up automatically and drafts your editable bio.
+                <h1 className="phosphor font-dos text-[30px] leading-none text-[#e2eaf6]">
+                  Chat with Tertius
+                </h1>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
+                  Private 2-minute chat. Tertius wraps up automatically and drafts your editable
+                  bio.
                 </p>
               </div>
               {!chatDone && turns.filter((t) => t.role === "user").length >= 1 && (
                 <button
                   onClick={finishEarly}
                   disabled={drafting}
-                  className="shrink-0 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-white/10 disabled:opacity-40"
+                  className="pixel-btn-secondary shrink-0 px-3.5"
                 >
-                  {drafting ? "Drafting..." : "Finish Early →"}
+                  {drafting ? "Drafting..." : "Finish early"}
                 </button>
               )}
             </div>
@@ -238,42 +264,47 @@ export default function InterviewPage() {
               {turns.map((t, idx) => (
                 <div
                   key={idx}
-                  className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                  className={`max-w-[90%] px-4 py-3 text-[13.5px] leading-[1.6] ${
                     t.role === "assistant"
-                      ? "border border-fuchsia-500/20 bg-slate-900/90 text-slate-100"
-                      : "ml-auto border border-fuchsia-400/30 bg-fuchsia-600/30 text-white"
+                      ? "pixel-card text-[#e2eaf6]"
+                      : "ml-auto border border-[#7aa2f7]/50 bg-[#7aa2f7]/14 text-[#e2eaf6]"
                   }`}
                 >
-                  {t.content}
+                  <p className="font-dos mb-1 text-[14px] uppercase tracking-[0.12em] text-[#73daca]">
+                    {t.role === "assistant" ? "Tertius" : "You"}
+                  </p>
+                  <p className="whitespace-pre-wrap">{t.content}</p>
                 </div>
               ))}
 
               {sending && (
-                <div className="max-w-[60%] rounded-2xl border border-fuchsia-500/20 bg-slate-900/70 px-4 py-3 text-xs text-slate-400">
+                <div className="pixel-card max-w-[65%] px-4 py-3 font-dos text-[18px] tracking-[0.06em] text-[#8c9bb8]">
                   Tertius is thinking…
                 </div>
               )}
 
               {chatDone && (
-                <div className="rounded-2xl border border-cyan-400/40 bg-cyan-500/10 p-4">
-                  <p className="text-sm font-semibold text-cyan-200">
-                    Your bio & profile draft is ready
+                <div className="pixel-panel px-5 pb-5 pt-6">
+                  <span className="pixel-chip pixel-chip-mint">Draft ready</span>
+                  <h2 className="phosphor font-dos mt-2 text-[26px] leading-tight text-[#e2eaf6]">
+                    Your bio &amp; profile draft is ready
+                  </h2>
+                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
+                    Review it, edit any line in your own voice, and choose what&apos;s shareable vs.
+                    matching-only.
                   </p>
-                  <p className="mt-1 text-xs text-slate-300">
-                    Review it, edit any line in your own voice, and choose what&apos;s shareable vs. matching-only.
-                  </p>
-                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
                     <button
                       type="button"
                       onClick={() => router.push("/profile")}
-                      className="rounded-xl bg-gradient-to-r from-cyan-500 to-fuchsia-600 px-4 py-2 text-xs font-semibold text-white transition hover:opacity-95"
+                      className="pixel-btn px-5 sm:w-auto"
                     >
-                      Review & Edit Your Bio →
+                      Review &amp; edit bio
                     </button>
                     <button
                       type="button"
                       onClick={() => setChatDone(false)}
-                      className="text-xs text-slate-400 hover:text-slate-200"
+                      className="pixel-link min-h-[44px] px-2"
                     >
                       Add one more thought
                     </button>
@@ -286,20 +317,20 @@ export default function InterviewPage() {
             {!chatDone && (
               <form
                 onSubmit={sendMessage}
-                className="fixed bottom-0 left-0 right-0 border-t border-white/10 bg-[#0c0618]/95 p-3 backdrop-blur-md"
+                className="fixed bottom-0 left-0 right-0 z-10 border-t-2 border-[#243154] bg-[#06080f]/95 p-3 backdrop-blur-md"
               >
-                <div className="mx-auto flex max-w-2xl gap-2">
+                <div className="mx-auto flex max-w-2xl gap-2.5">
                   <input
                     type="text"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     placeholder="Reply to Tertius..."
-                    className="flex-1 rounded-lg border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-400"
+                    className="pixel-input flex-1 px-3.5 text-base"
                   />
                   <button
                     type="submit"
                     disabled={sending || !input.trim()}
-                    className="rounded-lg bg-fuchsia-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-fuchsia-500 disabled:opacity-50"
+                    className="pixel-btn w-auto shrink-0 px-5"
                   >
                     Send
                   </button>

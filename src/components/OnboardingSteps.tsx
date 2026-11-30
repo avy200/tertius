@@ -3,14 +3,14 @@
 import Link from "next/link";
 
 const STEPS = [
-  { step: 1, label: "Chat with Tertius", href: "/interview" },
-  { step: 2, label: "Edit & Approve Bio", href: "/profile" },
-  { step: 3, label: "Calendar & Hours", href: "/availability" },
+  { step: 1, label: "Chat", href: "/interview" },
+  { step: 2, label: "Bio", href: "/profile" },
+  { step: 3, label: "Hours", href: "/availability" },
 ];
 
 export function OnboardingSteps({ current }: { current: 1 | 2 | 3 }) {
   return (
-    <div className="mb-5 flex items-center gap-2 text-[11px]">
+    <nav aria-label="Onboarding progress" className="mb-5 flex flex-wrap items-center gap-2">
       {STEPS.map((s, idx) => {
         const active = s.step === current;
         const done = s.step < current;
@@ -18,21 +18,25 @@ export function OnboardingSteps({ current }: { current: 1 | 2 | 3 }) {
           <div key={s.step} className="flex items-center gap-2">
             <Link
               href={s.href}
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium transition ${
+              className={`pixel-chip min-h-[34px] transition ${
                 active
-                  ? "border border-cyan-400/50 bg-cyan-500/15 text-cyan-200"
+                  ? "pixel-chip-blue"
                   : done
-                    ? "border border-emerald-400/30 bg-emerald-500/10 text-emerald-300"
-                    : "border border-white/10 bg-white/5 text-slate-400 hover:text-slate-200"
+                    ? "pixel-chip-mint"
+                    : "hover:border-[#7aa2f7]/50 hover:text-[#e2eaf6]"
               }`}
             >
-              <span className="font-mono text-[10px]">{done ? "✓" : s.step}</span>
+              <span>{done ? "✓" : `0${s.step}`}</span>
               <span>{s.label}</span>
             </Link>
-            {idx < STEPS.length - 1 && <span className="text-slate-600">→</span>}
+            {idx < STEPS.length - 1 && (
+              <span className="font-dos text-[16px] text-[#5c6c8a]" aria-hidden="true">
+                /
+              </span>
+            )}
           </div>
         );
       })}
-    </div>
+    </nav>
   );
 }

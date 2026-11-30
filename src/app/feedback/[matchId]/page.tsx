@@ -33,13 +33,15 @@ export default function FeedbackPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0c0618]">
+    <div className="font-dos-mono min-h-screen bg-[#06080f]">
       <NavBar />
-      <main className="mx-auto max-w-md px-4 py-8">
-        <form onSubmit={submit} className="space-y-6 rounded-2xl border border-white/15 bg-slate-900/80 p-6">
+      <main className="mx-auto max-w-[420px] px-4 py-8 sm:px-5">
+        <form onSubmit={submit} className="pixel-panel space-y-5 px-5 pb-5 pt-6 sm:px-6">
           <div>
-            <h1 className="text-xl font-semibold text-white">Did anything spark?</h1>
-            <p className="mt-1 text-xs text-slate-400">
+            <h1 className="phosphor font-dos text-[30px] leading-none text-[#e2eaf6]">
+              Did anything spark?
+            </h1>
+            <p className="mt-2 text-pretty text-[12.5px] leading-relaxed text-[#8c9bb8]">
               Two quick taps help Tertius tune future matches. Never shared with anyone.
             </p>
           </div>
@@ -50,10 +52,10 @@ export default function FeedbackPage() {
                 key={n}
                 type="button"
                 onClick={() => setSpark(n)}
-                className={`flex-1 rounded-xl py-3 text-base font-bold transition ${
+                className={`font-dos min-h-[48px] flex-1 border text-[24px] transition ${
                   spark === n
-                    ? "bg-fuchsia-600 text-white"
-                    : "border border-white/15 bg-black/40 text-slate-300 hover:border-white/30"
+                    ? "border-[#7aa2f7] bg-[#7aa2f7] text-[#070a14]"
+                    : "border-[#243154] bg-[#06080f]/80 text-[#8c9bb8] hover:border-[#7aa2f7]/60 hover:text-[#e2eaf6]"
                 }`}
               >
                 {n}
@@ -62,36 +64,40 @@ export default function FeedbackPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <label
+              htmlFor="who-else-input"
+              className="font-dos block text-[17px] uppercase tracking-[0.08em] text-[#8c9bb8]"
+            >
               Who else should either of you meet? (optional)
             </label>
             <input
+              id="who-else-input"
               type="text"
               value={whoElse}
               onChange={(e) => setWhoElse(e.target.value)}
               placeholder="Names or roles, comma-separated"
-              className="mt-1.5 w-full rounded-lg border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-400"
+              className="pixel-input mt-2 px-3.5 text-base"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <label
+              htmlFor="note-input"
+              className="font-dos block text-[17px] uppercase tracking-[0.08em] text-[#8c9bb8]"
+            >
               Anything else for Tertius? (optional)
             </label>
             <textarea
+              id="note-input"
               rows={2}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-white/15 bg-black/50 px-3.5 py-2 text-sm text-white outline-none focus:border-cyan-400"
+              className="pixel-input mt-2 px-3.5 py-2 text-[14px]"
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={saving}
-            className="w-full rounded-lg bg-gradient-to-r from-fuchsia-600 to-cyan-500 py-3 text-sm font-semibold text-white"
-          >
-            {saving ? "Sending..." : "Submit Feedback"}
+          <button type="submit" disabled={saving} className="pixel-btn px-4">
+            {saving ? "Sending..." : "Submit feedback"}
           </button>
         </form>
       </main>
