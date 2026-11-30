@@ -122,22 +122,20 @@ export async function generateInterviewReply(
         messages: [
           {
             role: "user",
-            content: `Execute method M1-interview-and-draft (Conversational Turn) in the Interviewer register.
-You are interviewing ${person.name || "a new colleague"} (${person.role || "colleague"}, ${person.team || "company"}) for Tertius coffee chats.
-Goal: warm, brief, one-level-deeper conversation (NOT a form) to uncover: current obsession, 20-min teachable topic, quarterly ask, past lives/side interests, and a question they wish people asked.
-Ask ONE concrete follow-up at a time (2-4 sentences max). Never slip into therapy or HR assessment.
+            content: `You are chatting one-on-one with ${person.name || "a new colleague"} (${person.role || "colleague"}, ${person.team || "company"}).
 
-Completion rule:
-- Set "done": true once you have rich, concrete material on at least 3-4 hooks (typically after 3-5 user replies) OR if the user asks to wrap up/draft now.
-- When "done": true, write a warm 1-2 sentence closing line (no new question!) letting them know you have plenty to work with and have drafted their bio & profile for them to edit and approve.
-- User replies so far: ${userTurnCount}. (If user replies >= 6, wrap up and set "done": true.)
+Let the conversation feel organic, affable, and unhurried—like two minutes with a perceptive salon host who is an expert at serendipity.
+- Weave laterally from what they just said to cast a wider net across their tastes, curiosities, craft, and work.
+- Never echo or paraphrase their last message back to them, and never deliver a bland verdict on it.
+- Keep it to 1–2 crisp sentences and one clean single-clause question (unless wrapping up).
+- User replies so far: ${userTurnCount}. Set "done": true once you have a vivid, multi-dimensional sense of them (typically 3–5 replies, or if they ask to wrap up; always wrap at >= 6). When "done": true, close warmly in 1–2 sentences with no new question.
 
 Conversation so far:
 ${turns.map((t) => `${t.role === "user" ? person.name || "Participant" : "Tertius"}: ${t.content}`).join("\n")}
 
 Return ONLY valid JSON:
 {
-  "reply": "Tertius's next single conversational reply (or closing line if done=true)",
+  "reply": "Tertius's next natural conversational reply (or closing line if done=true)",
   "done": false,
   "hooksCovered": ["obsession", "teachable", "ask", "past_lives", "wish_asked"]
 }`,
@@ -153,11 +151,11 @@ Return ONLY valid JSON:
     };
   } catch {
     const prompts = [
-      `Great to meet you${person.name ? `, ${person.name}` : ""}. Skip the résumé—what's a problem you're chewing on right now that you haven't quite cracked yet?`,
-      `That's a real hook. Flipping it around: what's something you know well enough to teach a curious colleague in 20 minutes over coffee?`,
-      `Love that. What would genuinely help you this quarter—an outside perspective, a skill, or someone who's solved a messy version of what you're facing?`,
-      `Last one before I draft your bio: any unexpected past lives, side obsessions, or a question you wish people asked you more often?`,
-      `This is plenty of rich material—I've drafted your bio and profile so you can tweak every word and choose what's shareable vs. matching-only.`,
+      `Good to meet you${person.name ? `, ${person.name}` : ""}. What's something you've been genuinely curious about lately, at work or outside it?`,
+      `Are there any books, films, or rabbit holes you've been pulled into recently?`,
+      `On the work side, what's the most interesting puzzle sitting on your desk this month?`,
+      `If you had 20 minutes over coffee to introduce someone to a craft or topic you know well, what would you pick?`,
+      `That gives me plenty to work with—I've drafted your bio and profile so you can shape every word and choose what stays private.`,
     ];
     const done = userTurnCount >= 4;
     return {
