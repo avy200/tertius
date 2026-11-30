@@ -119,3 +119,18 @@ export function withDiagAuth<TCtx = unknown>(
     return handler(req, ctx);
   };
 }
+
+/**
+ * Canonical participant session wrapper for authenticated user routes.
+ */
+export function withUserAuth<TCtx = unknown>(
+  handler: (req: Request, personId: string, ctx: TCtx) => Promise<Response>
+) {
+  return async (req: Request, ctx: TCtx): Promise<Response> => {
+    const personId = await getSessionPersonId(req);
+    if (!personId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    return handler(req, personId, ctx);
+  };
+}

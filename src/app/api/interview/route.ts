@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { asc, eq } from "drizzle-orm";
-import { getSessionPersonId } from "@/lib/auth";
+import { withUserAuth } from "@/lib/auth";
 import {
   draftProfileFromTranscript,
   generateInterviewReply,
@@ -13,10 +13,7 @@ const PostSchema = z.object({
   generateDraft: z.boolean().optional(),
 });
 
-export async function GET(req: Request) {
-  const personId = await getSessionPersonId(req);
-  if (!personId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
+export const GET = withUserAuth(async (_req, personId) => {
   const db = getDb();
   const turns = await db
     .select()
@@ -25,12 +22,9 @@ export async function GET(req: Request) {
     .orderBy(asc(schema.interviewTurns.createdAt));
 
   return NextResponse.json({ turns });
-}
+});
 
-export async function POST(req: Request) {
-  const personId = await getSessionPersonId(req);
-  if (!personId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
+export const POST = withUserAuth(async (req, personId) => {
   try {
     const body = PostSchema.parse(await req.json());
     const db = getDb();
@@ -76,4 +70,4 @@ export async function POST(req: Request) {
       { status: 400 }
     );
   }
-}
+});

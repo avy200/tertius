@@ -125,4 +125,24 @@ describe("Enforceable Architecture", () => {
     }
     expect(offenders).toEqual([]);
   });
+
+  it("SDK isolation: luxon, @upstash/*, and ics stay strictly inside their own adapters", () => {
+    const rules: Array<{ pkg: RegExp; owner: string }> = [
+      { pkg: /from\s+["']luxon["']/, owner: path.join("lib", "time.ts") },
+      { pkg: /from\s+["']@upstash\//, owner: path.join("lib", "redis.ts") },
+      { pkg: /from\s+["']ics["']/, owner: path.join("lib", "calendar.ts") },
+    ];
+    const files = walkTsFiles(SRC_ROOT);
+    const offenders: string[] = [];
+    for (const file of files) {
+      const rel = path.relative(SRC_ROOT, file);
+      const content = stripComments(fs.readFileSync(file, "utf8"));
+      for (const r of rules) {
+        if (rel !== r.owner && r.pkg.test(content)) {
+          offenders.push(`${rel} imported ${r.pkg} (owner: ${r.owner})`);
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
 });

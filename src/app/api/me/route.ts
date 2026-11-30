@@ -1,15 +1,10 @@
 import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { desc, eq } from "drizzle-orm";
-import { getSessionPersonId } from "@/lib/auth";
+import { withUserAuth } from "@/lib/auth";
 import { formatSlot } from "@/lib/time";
 
-export async function GET(req: Request) {
-  const personId = await getSessionPersonId(req);
-  if (!personId) {
-    return NextResponse.json({ authenticated: false }, { status: 401 });
-  }
-
+export const GET = withUserAuth(async (_req, personId) => {
   const db = getDb();
   const [personRows, profileRows, rules, exceptions, allProposals, allMatches, allBookings, myIntros, allCafes] =
     await Promise.all([
@@ -72,4 +67,4 @@ export async function GET(req: Request) {
     matches: myMatches,
     cafes: allCafes,
   });
-}
+});

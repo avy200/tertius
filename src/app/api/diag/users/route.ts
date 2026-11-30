@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { withDiagAuth } from "@/lib/auth";
 import { getDb, schema } from "@/db";
 import { desc } from "drizzle-orm";
-import { DateTime } from "luxon";
+import { MAX_WEEKLY_CHATS } from "@/lib/domain";
+import { getCurrentNyWeekBounds, computeWaitingDays } from "@/lib/time";
 
 export const GET = withDiagAuth(async () => {
-
   const db = getDb();
   const [persons, profiles, bookings, matches] = await Promise.all([
     db.select().from(schema.persons),
@@ -15,8 +15,7 @@ export const GET = withDiagAuth(async () => {
   ]);
 
   const now = new Date();
-  const weekStart = DateTime.fromJSDate(now, { zone: "America/New_York" }).startOf("week").toMillis();
-  const weekEnd = DateTime.fromJSDate(now, { zone: "America/New_York" }).endOf("week").toMillis();
+  const { startMs: weekStart, endMs: weekEnd } = getCurrentNyWeekBounds(now);
 
   const users = persons.map((p) => {
     const approved = profiles.find((pr) => pr.personId === p.id && pr.approvedAt !== null);
@@ -24,10 +23,7 @@ export const GET = withDiagAuth(async () => {
       (b) => b.personId === p.id && b.slotUtc.getTime() >= weekStart && b.slotUtc.getTime() <= weekEnd
     ).length;
     const lastMatch = matches.find((m) => m.members.includes(p.id));
-    const waitingDays = Math.max(
-      0,
-      Math.round((now.getTime() - (p.waitingSince ?? p.createdAt).getTime()) / (24 * 3600_000))
-    );
+    const waitingDays = computeWaitingDays(p.waitingSince ?? p.createdAt, now);
 
     return {
       id: p.id,
@@ -39,7 +35,7 @@ export const GET = withDiagAuth(async () => {
       profileApproved: Boolean(approved),
       profileVersion: approved?.version ?? null,
       chatsThisWeek,
-      weeklyCap: 2,
+      weeklyCap: MAX_WEEKLY_CHATS,
       waitingDays,
       lastMatchId: lastMatch?.id ?? null,
       lastMatchStatus: lastMatch?.status ?? null,

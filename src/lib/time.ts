@@ -56,6 +56,24 @@ export function getLookaheadEnd(now: Date = new Date()): DateTime {
 }
 
 /**
+ * Current ISO calendar week bounds [startMs, endMs] in America/New_York.
+ */
+export function getCurrentNyWeekBounds(now: Date = new Date()): { startMs: number; endMs: number } {
+  const nyNow = DateTime.fromJSDate(now, { zone: COMPANY_TZ });
+  return {
+    startMs: nyNow.startOf("week").toMillis(),
+    endMs: nyNow.endOf("week").toMillis(),
+  };
+}
+
+/**
+ * Whole days elapsed since `since` (clamped at 0).
+ */
+export function computeWaitingDays(since: Date, now: Date = new Date()): number {
+  return Math.max(0, Math.round((now.getTime() - since.getTime()) / (24 * 3600_000)));
+}
+
+/**
  * Expand a person's recurring local rules + dated exceptions into concrete UTC
  * intervals, then subtract booked/held slots and return all valid 45-min starts
  * aligned to the 15-minute grid.

@@ -11,10 +11,16 @@
 import crypto from "crypto";
 import { getDb, schema } from "@/db";
 import { desc, eq, gte } from "drizzle-orm";
-import { expandFreeSlots, summarizeFreeWindows, SlotCandidate } from "@/lib/time";
+import { canParticipateInNewProposal } from "@/lib/domain";
+import {
+  expandFreeSlots,
+  summarizeFreeWindows,
+  getCurrentNyWeekBounds,
+  computeWaitingDays,
+  CHAT_MS,
+  SlotCandidate,
+} from "@/lib/time";
 import { getPersonSlotHolds } from "@/lib/redis";
-import { CHAT_MS } from "@/lib/time";
-import { DateTime } from "luxon";
 
 export interface CompactRoomCard {
   id: string; // stable ID e.g. "p_001" — NEVER a name
@@ -136,8 +142,7 @@ export async function buildRoomSnapshot(now: Date = new Date()): Promise<FullSna
   }
 
   // Chats this ISO week in America/New_York
-  const nyStartOfWeek = DateTime.fromJSDate(now, { zone: "America/New_York" }).startOf("week").toMillis();
-  const nyEndOfWeek = DateTime.fromJSDate(now, { zone: "America/New_York" }).endOf("week").toMillis();
+  const { startMs: nyStartOfWeek, endMs: nyEndOfWeek } = getCurrentNyWeekBounds(now);
   const chatsThisWeekByPerson = new Map<string, number>();
   for (const b of allBookings) {
     const ms = b.slotUtc.getTime();
@@ -195,8 +200,7 @@ export async function buildRoomSnapshot(now: Date = new Date()): Promise<FullSna
       freeSlots.length <= 4 ? "scarce" : freeSlots.length <= 16 ? "moderate" : "open";
     const chatsThisWeek = chatsThisWeekByPerson.get(p.id) ?? 0;
     const hasLiveProposal = liveProposalPersons.has(p.id);
-    const waitingSinceMs = (p.waitingSince ?? p.createdAt).getTime();
-    const waitingDays = Math.max(0, Math.round((now.getTime() - waitingSinceMs) / (24 * 3600_000)));
+    const waitingDays = computeWaitingDays(p.waitingSince ?? p.createdAt, now);
 
     const latestFb = allFeedback.find((f) => f.personId === p.id);
     const recentFeedbackSummary = latestFb
@@ -222,7 +226,7 @@ export async function buildRoomSnapshot(now: Date = new Date()): Promise<FullSna
       recentFeedbackSummary,
     };
 
-    if (!hasLiveProposal && chatsThisWeek < 2) {
+    if (canParticipateInNewProposal(hasLiveProposal ? 1 : 0, chatsThisWeek)) {
       needingAction.push(card);
     } else {
       otherParticipants.push(card);

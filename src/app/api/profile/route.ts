@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { desc, eq } from "drizzle-orm";
-import { getSessionPersonId } from "@/lib/auth";
+import { withUserAuth } from "@/lib/auth";
 import { z } from "zod";
 
 const ProfileSaveSchema = z.object({
@@ -19,10 +19,7 @@ const ProfileSaveSchema = z.object({
   approve: z.boolean().default(true),
 });
 
-export async function POST(req: Request) {
-  const personId = await getSessionPersonId(req);
-  if (!personId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
+export const POST = withUserAuth(async (req, personId) => {
   try {
     const body = ProfileSaveSchema.parse(await req.json());
     const db = getDb();
@@ -55,4 +52,4 @@ export async function POST(req: Request) {
       { status: 400 }
     );
   }
-}
+});

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { eq } from "drizzle-orm";
-import { getSessionPersonId } from "@/lib/auth";
+import { withUserAuth } from "@/lib/auth";
 import { z } from "zod";
 
 const AvailabilitySchema = z.object({
@@ -24,10 +24,7 @@ const AvailabilitySchema = z.object({
     .optional(),
 });
 
-export async function PUT(req: Request) {
-  const personId = await getSessionPersonId(req);
-  if (!personId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
+export const PUT = withUserAuth(async (req, personId) => {
   try {
     const body = AvailabilitySchema.parse(await req.json());
     const db = getDb();
@@ -68,4 +65,4 @@ export async function PUT(req: Request) {
       { status: 400 }
     );
   }
-}
+});

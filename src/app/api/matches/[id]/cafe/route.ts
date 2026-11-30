@@ -1,21 +1,16 @@
 import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { eq, sql } from "drizzle-orm";
-import { getSessionPersonId } from "@/lib/auth";
+import { withUserAuth } from "@/lib/auth";
 import { z } from "zod";
 
 const BodySchema = z.object({
   cafeId: z.string().min(1),
 });
 
-export async function POST(
-  req: Request,
-  context: { params: Promise<{ id: string }> }
-) {
-  const personId = await getSessionPersonId(req);
-  if (!personId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  try {
+export const POST = withUserAuth(
+  async (req: Request, personId: string, context: { params: Promise<{ id: string }> }) => {
+    try {
     const { id: matchId } = await context.params;
     const { cafeId } = BodySchema.parse(await req.json());
     const db = getDb();
@@ -67,4 +62,4 @@ export async function POST(
       { status: 400 }
     );
   }
-}
+});

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { eq } from "drizzle-orm";
-import { getSessionPersonId, clearSessionCookie } from "@/lib/auth";
+import { withUserAuth, clearSessionCookie } from "@/lib/auth";
 import { z } from "zod";
 
 const SettingsSchema = z.object({
@@ -9,10 +9,7 @@ const SettingsSchema = z.object({
   optedIn: z.boolean().optional(),
 });
 
-export async function PATCH(req: Request) {
-  const personId = await getSessionPersonId(req);
-  if (!personId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
+export const PATCH = withUserAuth(async (req, personId) => {
   try {
     const body = SettingsSchema.parse(await req.json());
     const db = getDb();
@@ -32,16 +29,13 @@ export async function PATCH(req: Request) {
       { status: 400 }
     );
   }
-}
+});
 
 /**
  * Privacy spec: opting out with deletion removes profile, transcripts, and intros,
  * and anonymizes their feedback (personId -> null).
  */
-export async function DELETE(req: Request) {
-  const personId = await getSessionPersonId(req);
-  if (!personId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
+export const DELETE = withUserAuth(async (_req, personId) => {
   const db = getDb();
   await db.transaction(async (tx) => {
     await tx.delete(schema.profiles).where(eq(schema.profiles.personId, personId));
@@ -63,4 +57,4 @@ export async function DELETE(req: Request) {
 
   await clearSessionCookie();
   return NextResponse.json({ ok: true, deleted: true });
-}
+});
