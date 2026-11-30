@@ -13,7 +13,7 @@
 import crypto from "crypto";
 import { getDb, schema } from "@/db";
 import { desc, eq, inArray } from "drizzle-orm";
-import type { ProfileField } from "@/lib/domain";
+import { shouldSendAvailabilityNudge, type ProfileField } from "@/lib/domain";
 import { checkSlots, isNyFriday } from "@/lib/time";
 import { acquireRunDebounceLock } from "@/lib/redis";
 import { getNotifier } from "@/lib/notifier";
@@ -378,12 +378,17 @@ export async function sweepAvailabilityNudges(
   let checked = 0;
   let nudged = 0;
   for (const person of activePersons) {
-    if (!person.optedIn || !approvedSet.has(person.id)) continue;
-    if (connectedCalSet.has(person.id)) continue;
     checked += 1;
-
     const ruleCount = rulesByPerson.get(person.id) ?? 0;
-    if (ruleCount === 0) {
+    const eligible = shouldSendAvailabilityNudge(
+      true,
+      person.status as "active" | "paused" | "opted_out",
+      person.optedIn,
+      approvedSet.has(person.id),
+      connectedCalSet.has(person.id),
+      ruleCount
+    );
+    if (eligible) {
       const link = buildSignedLink("/availability", person.id);
       await getNotifier().sendSms(
         person.id,

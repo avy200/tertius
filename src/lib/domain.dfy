@@ -171,6 +171,23 @@ lemma isWithinNotificationLimit_ensures(sentInWindow: int, maxPerWindow: int)
 {
 }
 
+function shouldSendAvailabilityNudge(isFriday: bool, status: PersonStatus, optedIn: bool, hasApprovedProfile: bool, hasConnectedCalendar: bool, manualRuleCount: int): bool
+  requires (manualRuleCount >= 0)
+{
+  (((((isFriday && status.active?) && optedIn) && hasApprovedProfile) && !(hasConnectedCalendar)) && (manualRuleCount == 0))
+}
+
+lemma shouldSendAvailabilityNudge_ensures(isFriday: bool, status: PersonStatus, optedIn: bool, hasApprovedProfile: bool, hasConnectedCalendar: bool, manualRuleCount: int)
+  requires (manualRuleCount >= 0)
+  ensures (!(isFriday) ==> (shouldSendAvailabilityNudge(isFriday, status, optedIn, hasApprovedProfile, hasConnectedCalendar, manualRuleCount) == false))
+  ensures ((!status.active?) ==> (shouldSendAvailabilityNudge(isFriday, status, optedIn, hasApprovedProfile, hasConnectedCalendar, manualRuleCount) == false))
+  ensures (!(optedIn) ==> (shouldSendAvailabilityNudge(isFriday, status, optedIn, hasApprovedProfile, hasConnectedCalendar, manualRuleCount) == false))
+  ensures (!(hasApprovedProfile) ==> (shouldSendAvailabilityNudge(isFriday, status, optedIn, hasApprovedProfile, hasConnectedCalendar, manualRuleCount) == false))
+  ensures (hasConnectedCalendar ==> (shouldSendAvailabilityNudge(isFriday, status, optedIn, hasApprovedProfile, hasConnectedCalendar, manualRuleCount) == false))
+  ensures ((manualRuleCount > 0) ==> (shouldSendAvailabilityNudge(isFriday, status, optedIn, hasApprovedProfile, hasConnectedCalendar, manualRuleCount) == false))
+{
+}
+
 const MAX_WEEKLY_CHATS: int := 2
 
 const MAX_LIVE_PROPOSALS: int := 1

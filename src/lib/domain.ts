@@ -436,3 +436,33 @@ export function verifyRationaleQuotes(
   }
   return { valid: true, reason: "ok" };
 }
+
+// ---------------------------------------------------------------------------
+// Invariant 8: Friday Availability Refresh Nudge Eligibility
+// ---------------------------------------------------------------------------
+
+//@ contract A member is nudged on Friday iff they are active, opted-in, profile-approved, have no connected calendar, and have zero open manual windows.
+//@ requires manualRuleCount >= 0
+//@ ensures !isFriday ==> \result === false
+//@ ensures status !== "active" ==> \result === false
+//@ ensures !optedIn ==> \result === false
+//@ ensures !hasApprovedProfile ==> \result === false
+//@ ensures hasConnectedCalendar ==> \result === false
+//@ ensures manualRuleCount > 0 ==> \result === false
+export function shouldSendAvailabilityNudge(
+  isFriday: boolean,
+  status: PersonStatus,
+  optedIn: boolean,
+  hasApprovedProfile: boolean,
+  hasConnectedCalendar: boolean,
+  manualRuleCount: number
+): boolean {
+  return (
+    isFriday &&
+    status === "active" &&
+    optedIn &&
+    hasApprovedProfile &&
+    !hasConnectedCalendar &&
+    manualRuleCount === 0
+  );
+}

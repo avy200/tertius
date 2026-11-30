@@ -10,10 +10,11 @@ import {
   assembleIntroInputs,
   isWithinNotificationLimit,
   verifyRationaleQuotes,
+  shouldSendAvailabilityNudge,
   MemberEligibility,
   ProfileField,
 } from "../domain";
-import { expandFreeSlots, checkSlots, getNyIsoWeekKey, WALK_BUFFER_MS } from "../time";
+import { expandFreeSlots, checkSlots, getNyIsoWeekKey, isNyFriday, WALK_BUFFER_MS } from "../time";
 import { encryptCalendarToken, decryptCalendarToken } from "../google-calendar";
 import { DateTime } from "luxon";
 
@@ -276,5 +277,22 @@ describe("time.ts — DST-safe America/New_York 15-min Grid & Intersection", () 
     expect(enc).not.toContain(secret);
     expect(enc.split(".")).toHaveLength(3);
     expect(decryptCalendarToken(enc)).toBe(secret);
+  });
+
+  it("Invariant 8: Friday empty-window nudge honors NY Friday boundary, pause status, and calendar connection", () => {
+    // Fri Dec 4, 2026 11:30 PM EST = Sat Dec 5, 2026 04:30 UTC -> still Friday in NY
+    const friLateNy = DateTime.fromISO("2026-12-04T23:30:00", { zone: "America/New_York" }).toJSDate();
+    const thuLateNy = DateTime.fromISO("2026-12-03T23:30:00", { zone: "America/New_York" }).toJSDate();
+    expect(isNyFriday(friLateNy)).toBe(true);
+    expect(isNyFriday(thuLateNy)).toBe(false);
+
+    // Eligible: Friday + active + optedIn + approved + no Google Cal + 0 manual rules
+    expect(shouldSendAvailabilityNudge(true, "active", true, true, false, 0)).toBe(true);
+    // Excluded: not Friday, paused, unapproved, connected calendar, or >=1 manual window
+    expect(shouldSendAvailabilityNudge(false, "active", true, true, false, 0)).toBe(false);
+    expect(shouldSendAvailabilityNudge(true, "paused", true, true, false, 0)).toBe(false);
+    expect(shouldSendAvailabilityNudge(true, "active", true, false, false, 0)).toBe(false);
+    expect(shouldSendAvailabilityNudge(true, "active", true, true, true, 0)).toBe(false);
+    expect(shouldSendAvailabilityNudge(true, "active", true, true, false, 3)).toBe(false);
   });
 });
