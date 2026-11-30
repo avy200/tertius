@@ -4,10 +4,10 @@
   "agent_id": "tertius",
   "call_sign": "TERTIUS-01",
   "target_deployment": "headless-claude-api",
-  "compiled_at": "2026-11-30T17:17:39Z",
-  "byte_size": 31593,
+  "compiled_at": "2026-11-30T17:20:41Z",
+  "byte_size": 31654,
   "byte_cap": 100000,
-  "prompt_version_id": "tertius-01-cce51fdbe39c",
+  "prompt_version_id": "tertius-01-5e76e028ea0a",
   "lint_passed": true,
   "checks": {
     "byte_cap_ok": true,
@@ -19,7 +19,7 @@
     "hygiene_markers": 0
   },
   "hashes": {
-    "compiled/system-prompt.md": "cce51fdbe39c87b905173bd08404339d27fdec10825ae860648d2cdfc7302b53",
+    "compiled/system-prompt.md": "5e76e028ea0ae095aae1626851b38203644f54913a15649b259d574dfda0d274",
     "config.yaml": "5f0da0836da6797226aee0b67382bff01962d04c08cf43f9b0e50c87f898bbe4",
     "compiled/bundles/system-spec.md": "b6eea5a5e2b6cd32349908e93e0ad4979a62c01c8fd2f5d09272e176eb2ceee5",
     "compiled/bundles/matching-and-serendipity.md": "a2b293220f847e33a9a54a132bfbab225d58dc3b4d058b9ae47ca62b0928f013",

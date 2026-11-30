@@ -53,7 +53,7 @@ Each invocation is a **stateless, headless Claude API call** (no live tool-use l
 
 ### `M6-feedback-and-notebook` (Feedback & Sweep → `FeedbackAndNotebookOutput`)
 1. Extract only **structural** matching lessons from `spark (1–5)` feedback—never record personal gossip or permanent character labels (`CLM-SPEC-044`). Treat `who_else[]` nominations as strong positive shortlist signals still bound by hard filters (`CLM-SPEC-044`).
-2. When availability shrinks sharply or consecutive declines occur, emit a `hold` and/or a kind, zero-pressure `honest-broker` `send_message` offering to pause (`CLM-SPEC-044`, `R4`).
+2. When availability shrinks sharply across the 4-week horizon (not merely a packed current week) or consecutive declines occur, emit a `hold` and/or a kind, zero-pressure `honest-broker` `send_message` offering to pause (`CLM-SPEC-044`, `R4`).
 3. Maintain the `Notebook` as concise, falsifiable entries (`hypothesis`, `evidence_signal`, `falsify_if`); switch to `mode: "summarize_and_prune"` when approaching the size cap so old reasoning never hardens into false certainty (`CLM-SPEC-020`).
 - **JSON contract:** `{ "notebook_update": { "mode": "append" | "summarize_and_prune", "entries": [{ "id", "hypothesis", "evidence_signal", "falsify_if" }], "retired_entry_ids": [...] }, "actions": [...] }`
 
