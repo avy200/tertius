@@ -18,15 +18,14 @@ import { checkSlots } from "@/lib/time";
 import { acquireRunDebounceLock } from "@/lib/redis";
 import { getNotifier } from "@/lib/notifier";
 import { buildSignedLink } from "@/lib/auth";
+import { getModel, type Model } from "@/lib/model";
 import { buildRoomSnapshot, RoomSnapshot } from "./snapshot";
-import { callTertiusClaude, getCompileManifest } from "./mindprint";
-import {
-  ShortlistOutputSchema,
-  DecideOutputSchema,
-  extractJsonFromModelText,
-} from "./schemas";
+import { buildSystemBlocks, getCompileManifest } from "./mindprint";
+import { ShortlistOutputSchema, DecideOutputSchema } from "./schemas";
 import { createProposalForMatch } from "./proposals";
 import { validateActionAgainstSnapshot } from "./validate";
+
+const MATCHING_BUNDLES = ["system-spec", "matching-and-serendipity"] as const;
 
 export interface RunResult {
   runId: string;
@@ -45,8 +44,10 @@ export async function runTertiusMatching(opts: {
   dryRun?: boolean;
   overrideModel?: string;
   snapshotOverride?: RoomSnapshot;
+  model?: Model;
 }): Promise<RunResult> {
   const manifest = getCompileManifest();
+  const model = opts.model ?? getModel();
 
   if (!opts.bypassDebounce && !opts.dryRun) {
     const acquired = await acquireRunDebounceLock(60);
@@ -93,13 +94,16 @@ export async function runTertiusMatching(opts: {
   }
 
   // ── PASS 1: SHORTLIST ─────────────────────────────────────────────────────
-  const pass1 = await callTertiusClaude({
-    bundles: ["system-spec", "matching-and-serendipity"],
-    model: opts.overrideModel,
-    messages: [
-      {
-        role: "user",
-        content: `Execute method M2-whole-room-shortlist (Pass 1: Shortlist).
+  const pass1 = await model.generateJson(
+    {
+      system: buildSystemBlocks([...MATCHING_BUNDLES]),
+      tier: "primary",
+      modelOverride: opts.overrideModel,
+      maxTokens: 16000,
+      messages: [
+        {
+          role: "user",
+          content: `Execute method M2-whole-room-shortlist (Pass 1: Shortlist).
 Use STABLE IDs ONLY (never names). Place scarce-availability and longest-waiting people first. Aim for one handle + one gap (preferring offer-meets-ask). Hold honestly if no strong match exists.
 
 ROOM SNAPSHOT:
@@ -111,12 +115,13 @@ Return ONLY valid JSON matching ShortlistOutput:
   "holds": [{ "personId": "p_003", "reason": "..." }],
   "nudges": [{ "personId": "p_004", "reason": "..." }]
 }`,
-      },
-    ],
-    maxTokens: 16000,
-  });
+        },
+      ],
+    },
+    ShortlistOutputSchema
+  );
 
-  const shortlist = ShortlistOutputSchema.parse(extractJsonFromModelText(pass1.text));
+  const shortlist = pass1.data;
 
   // ── CODE BRIDGE: COMPUTE EXACT SHARED SLOTS + FULL APPROVED PROFILES ─────
   const shortlistedIds = new Set<string>();
@@ -165,13 +170,16 @@ Return ONLY valid JSON matching ShortlistOutput:
   }
 
   // ── PASS 2: DECIDE ────────────────────────────────────────────────────────
-  const pass2 = await callTertiusClaude({
-    bundles: ["system-spec", "matching-and-serendipity"],
-    model: opts.overrideModel,
-    messages: [
-      {
-        role: "user",
-        content: `Execute method M3-match-decide (Pass 2: Decide).
+  const pass2 = await model.generateJson(
+    {
+      system: buildSystemBlocks([...MATCHING_BUNDLES]),
+      tier: "primary",
+      modelOverride: opts.overrideModel,
+      maxTokens: 16000,
+      messages: [
+        {
+          role: "user",
+          content: `Execute method M3-match-decide (Pass 2: Decide).
 Rules:
 - Choose slotsUtc ONLY from each candidate's code-computed \`sharedSlots\` (2-3 earliest comparable slots).
 - Every \`propose_match\` MUST include \`rationaleQuotes\` quoting exact verbatim substrings from the approved profile fields below.
@@ -197,12 +205,13 @@ Return ONLY valid JSON matching DecideOutput:
     { "type": "wake_me", "whenUtc": "2026-12-05T14:00:00.000Z", "reason": "..." }
   ]
 }`,
-      },
-    ],
-    maxTokens: 16000,
-  });
+        },
+      ],
+    },
+    DecideOutputSchema
+  );
 
-  const decide = DecideOutputSchema.parse(extractJsonFromModelText(pass2.text));
+  const decide = pass2.data;
   const totalCostUsd = pass1.costUsd + pass2.costUsd;
 
   // ── VERIFIED GATE (`domain.ts`) & EXECUTION ───────────────────────────────

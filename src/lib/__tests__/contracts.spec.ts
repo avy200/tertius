@@ -12,8 +12,8 @@ import {
   DecideOutputSchema,
   MatchBriefOutputSchema,
   ProfileDraftOutputSchema,
-  extractJsonFromModelText,
 } from "@/lib/agent/schemas";
+import { extractJsonFromText } from "@/lib/model";
 import { validateActionAgainstSnapshot } from "@/lib/agent/validate";
 import type { RoomSnapshot } from "@/lib/agent/snapshot";
 
@@ -87,7 +87,7 @@ const BASE_SNAPSHOT: RoomSnapshot = {
 describe("I/O Boundary Contract Tests (Tertius JSON Schemas)", () => {
   it("extracts JSON cleanly from fenced markdown model output", () => {
     const raw = '```json\n{"actions":[{"type":"note","text":"Holding p_003 for next week"}]}\n```';
-    const parsed = DecideOutputSchema.parse(extractJsonFromModelText(raw));
+    const parsed = DecideOutputSchema.parse(extractJsonFromText(raw));
     expect(parsed.actions).toHaveLength(1);
     expect(parsed.actions[0].type).toBe("note");
   });

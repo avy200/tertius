@@ -13,11 +13,17 @@
 import { getDb, schema } from "@/db";
 import { eq, desc, inArray } from "drizzle-orm";
 import { assembleIntroInputs, filterShareableFields, IntroMemberInput } from "@/lib/domain";
-import { callTertiusClaude } from "./mindprint";
-import { MatchBriefOutputSchema, extractJsonFromModelText } from "./schemas";
+import { getModel, type Model } from "@/lib/model";
+import { buildSystemBlocks } from "./mindprint";
+import { MatchBriefOutputSchema } from "./schemas";
 import type { MatchBriefData } from "@/db/schema";
 
-export async function generateMatchIntros(matchId: string): Promise<{
+const INTRO_BUNDLES = ["gathering-and-ritual", "conversation-and-status"] as const;
+
+export async function generateMatchIntros(
+  matchId: string,
+  model: Model = getModel()
+): Promise<{
   brief: MatchBriefData;
   introsByRecipient: Record<string, string>;
 }> {
@@ -61,12 +67,15 @@ export async function generateMatchIntros(matchId: string): Promise<{
 
   let brief: MatchBriefData;
   try {
-    const briefRes = await callTertiusClaude({
-      bundles: ["gathering-and-ritual", "conversation-and-status"],
-      messages: [
-        {
-          role: "user",
-          content: `Execute method M5-consigliere-intro (Step 1: Match Brief).
+    const briefRes = await model.generateJson(
+      {
+        system: buildSystemBlocks([...INTRO_BUNDLES]),
+        tier: "primary",
+        maxTokens: 8000,
+        messages: [
+          {
+            role: "user",
+            content: `Execute method M5-consigliere-intro (Step 1: Match Brief).
 Match type: ${match.trioOrigin}.
 Members (shareable fields only):
 ${JSON.stringify(shareableMembers, null, 2)}
@@ -77,11 +86,12 @@ Return ONLY valid JSON matching:
   "openers": ["2-3 concrete dialogic prompts — NOT generic topics; if junior/senior pairing, give junior an opener where they hold expertise"],
   "deeperQuestion": "1 exploratory question for the second half of the coffee"
 }`,
-        },
-      ],
-      maxTokens: 8000,
-    });
-    brief = MatchBriefOutputSchema.parse(extractJsonFromModelText(briefRes.text));
+          },
+        ],
+      },
+      MatchBriefOutputSchema
+    );
+    brief = briefRes.data;
   } catch {
     // Graceful deterministic fallback if ANTHROPIC_API_KEY is unset in local dev
     const names = shareableMembers.map((m) => m.name).join(" and ");
@@ -107,8 +117,10 @@ Return ONLY valid JSON matching:
     let body: string;
 
     try {
-      const noteRes = await callTertiusClaude({
-        bundles: ["gathering-and-ritual", "conversation-and-status"],
+      const noteRes = await model.generate({
+        system: buildSystemBlocks([...INTRO_BUNDLES]),
+        tier: "primary",
+        maxTokens: 6000,
         messages: [
           {
             role: "user",
@@ -130,7 +142,6 @@ Match Brief:
 ${JSON.stringify(brief, null, 2)}`,
           },
         ],
-        maxTokens: 6000,
       });
       body = noteRes.text.trim();
     } catch {

@@ -23,6 +23,7 @@ agent/                  (Mindprinting v2 source-of-truth -> agent/compiled/ is g
 | Concern | Authoritative Location | Rule |
 |---|---|---|
 | Business invariants (7 rules) | `src/lib/domain.ts` | Pure TS only; zero DB/HTTP/env/clock access. Regenerate `.dfy` with `lsc gen --backend=dafny src/lib/domain.ts` after edits. |
+| Model contract & LLM adapter | `src/lib/model.ts` | First-class `Model` interface (`generate`, `generateJson`) + Anthropic adapter, tier/effort resolution, and pricing. **No other file in `src/` may import `@anthropic-ai/sdk`, and no `/api/**` route may import `src/lib/model` directly.** |
 | Action validation gate | `src/lib/agent/validate.ts` | Canonical gate used by both `runner.ts` and `/api/diag/validate`. |
 | Environment configuration | `src/lib/env.ts` | **No other file in `src/` may read `process.env` directly.** |
 | Diagnostics authentication | `withDiagAuth` in `src/lib/auth.ts` | **Every** route under `src/app/api/diag/**` must wrap its handler(s) in `withDiagAuth`. |

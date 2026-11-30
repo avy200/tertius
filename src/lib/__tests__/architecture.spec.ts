@@ -97,4 +97,32 @@ describe("Enforceable Architecture", () => {
       );
     }
   });
+
+  it("Model isolation: zero @anthropic-ai/sdk imports outside src/lib/model.ts", () => {
+    const files = walkTsFiles(SRC_ROOT);
+    const offenders: string[] = [];
+    for (const file of files) {
+      const rel = path.relative(SRC_ROOT, file);
+      if (rel === path.join("lib", "model.ts")) continue;
+      const content = stripComments(fs.readFileSync(file, "utf8"));
+      if (/@anthropic-ai\/sdk/.test(content)) {
+        offenders.push(rel);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it("Thin API layer: zero /api/** routes import src/lib/model directly", () => {
+    const apiDir = path.join(SRC_ROOT, "app", "api");
+    const apiFiles = walkTsFiles(apiDir);
+    const offenders: string[] = [];
+    for (const file of apiFiles) {
+      const rel = path.relative(SRC_ROOT, file);
+      const content = stripComments(fs.readFileSync(file, "utf8"));
+      if (/from\s+["']@\/lib\/model["']/.test(content)) {
+        offenders.push(rel);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
 });

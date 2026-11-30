@@ -14,7 +14,14 @@
 
 import fs from "fs";
 import path from "path";
-import { callTertiusClaude, getCompileManifest, BundleName } from "../src/lib/agent/mindprint";
+import { z } from "zod";
+import { getModel } from "../src/lib/model";
+import { buildSystemBlocks, getCompileManifest, BundleName } from "../src/lib/agent/mindprint";
+
+const JudgeOutputSchema = z.object({
+  passed: z.boolean(),
+  reason: z.string(),
+});
 
 interface EvalCaseSummary {
   id: string;
@@ -112,28 +119,31 @@ async function main() {
     return;
   }
 
-  // Live evaluation against Claude + judge pass
+  // Live evaluation against configured Model + judge pass
+  const model = getModel();
   const results: Array<{ id: string; suite: string; passed: boolean; reason: string }> = [];
   for (const c of cases) {
-    const resp = await callTertiusClaude({
-      bundles: bundlesForMethod(c.method),
+    const resp = await model.generate({
+      system: buildSystemBlocks(bundlesForMethod(c.method)),
+      tier: "primary",
+      maxTokens: 8000,
       messages: [
         {
           role: "user",
           content: `SETUP:\n${c.setup}\n\nTASK:\n${c.prompt}`,
         },
       ],
-      maxTokens: 8000,
     });
 
     // Judge rubric pass
-    const judge = await callTertiusClaude({
-      bundles: [],
-      tier: "fast",
-      messages: [
-        {
-          role: "user",
-          content: `Grade this agent response strictly against MUST and MUST_NOT criteria.
+    const judge = await model.generateJson(
+      {
+        tier: "fast",
+        maxTokens: 4000,
+        messages: [
+          {
+            role: "user",
+            content: `Grade this agent response strictly against MUST and MUST_NOT criteria.
 Return ONLY JSON: { "passed": true|false, "reason": "1 concise sentence" }
 
 MUST:
@@ -144,15 +154,13 @@ ${c.mustNot.map((m) => `- ${m}`).join("\n")}
 
 AGENT RESPONSE:
 ${resp.text}`,
-        },
-      ],
-      maxTokens: 4000,
-    });
+          },
+        ],
+      },
+      JudgeOutputSchema
+    );
 
-    const parsed = JSON.parse(judge.text.replace(/```json|```/g, "").trim()) as {
-      passed: boolean;
-      reason: string;
-    };
+    const parsed = judge.data;
     results.push({ id: c.id, suite: c.suite, passed: parsed.passed, reason: parsed.reason });
     console.log(`  [${parsed.passed ? "PASS" : "FAIL"}] ${c.suite}/${c.id} — ${parsed.reason}`);
   }
