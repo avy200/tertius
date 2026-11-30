@@ -101,7 +101,7 @@ export async function generateInterviewReply(
   try {
     const res = await model.generate({
       system: buildSystemBlocks([...INTERVIEW_BUNDLES]),
-      tier: "fast",
+      tier: "primary",
       maxTokens: 4000,
       messages: [
         {

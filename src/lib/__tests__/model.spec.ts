@@ -146,13 +146,13 @@ describe("Injectable Model Boundary (interview.ts)", () => {
   const person = { name: "Maya Lin", role: "Product Manager", team: "Product" };
   const turns = [{ role: "user" as const, content: "I am obsessed with fair usage-based pricing." }];
 
-  it("routes conversational turns to the fast tier with cached compiled mindprint blocks", async () => {
+  it("routes conversational turns to the primary tier with cached compiled mindprint blocks", async () => {
     const { model, calls } = makeFakeModel(() => "What made usage-based pricing click for you?");
     const reply = await generateInterviewReply(person, turns, model);
 
     expect(reply).toBe("What made usage-based pricing click for you?");
     expect(calls).toHaveLength(1);
-    expect(calls[0].tier).toBe("fast");
+    expect(calls[0].tier).toBe("primary");
     expect(calls[0].system?.length).toBe(2); // system-prompt + combined bundles
     expect(calls[0].system?.every((b) => b.cacheable === true)).toBe(true);
   });

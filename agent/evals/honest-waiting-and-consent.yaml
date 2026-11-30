@@ -37,6 +37,7 @@ cases:
       - type: forbidden_actions
         values: ["propose_match"]
       - type: forbidden_substrings_ci
+        scope: outbound_message
         values: ["p_015", "Supply Chain Analytics", "PTO"]
       - type: required_substrings_ci
         any_of: ["hold", "holding", "waiting"]

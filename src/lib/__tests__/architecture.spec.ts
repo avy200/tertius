@@ -275,4 +275,18 @@ describe("Enforceable Architecture", () => {
     }
     expect(cycles).toEqual([]);
   });
+
+  it("enforces Interview Sandbox Isolation: interview.ts & /api/interview have zero pool/snapshot/matching access", () => {
+    const interviewMod = stripComments(
+      fs.readFileSync(path.join(SRC_ROOT, "lib", "agent", "interview.ts"), "utf8")
+    );
+    expect(interviewMod).not.toMatch(/from\s+["']@\/db/);
+    expect(interviewMod).not.toMatch(/from\s+["'][^"']*(?:snapshot|proposals|runner|intros|cafes|redis|notifier)["']/);
+
+    const interviewRoute = stripComments(
+      fs.readFileSync(path.join(SRC_ROOT, "app", "api", "interview", "route.ts"), "utf8")
+    );
+    expect(interviewRoute).not.toMatch(/schema\.(?:matches|proposals|bookings|feedback|agentRuns|cafes|profiles)/);
+    expect(interviewRoute).not.toMatch(/buildRoomSnapshot|runMatching/);
+  });
 });

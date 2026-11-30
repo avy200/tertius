@@ -42,6 +42,7 @@ Curated cross-disciplinary 45-minute coffee chats for a ~100-person organization
 - **[docs/MINDPRINT-PROCESS.md](./docs/MINDPRINT-PROCESS.md)** — Mindprinting v2 canon distillation, transfer marks, and preserved disagreements.
 - **[docs/TESTING-ARCHITECTURE.md](./docs/TESTING-ARCHITECTURE.md)** — 5-layer proof-carrying verification (Dafny/Z3 SMT, `7×7` Axiomatic Design Matrix, Drizzle schema, `FakeModel`, live Postgres race test).
 - **[docs/EVAL-PROCESS.md](./docs/EVAL-PROCESS.md)** — 3-tier axiomatic behavioral evals (Tier 1 deterministic checks, Tier 2 metamorphic hyperproperties, Tier 3 calibrated Opus judge & attestation).
+- **[docs/CODE-REVIEW.md](./docs/CODE-REVIEW.md)** — Engineering review checklist: zero hardcoding, `.env.local` hygiene, `DP1`–`DP7` laws, concurrency/privacy safety, and cache/cost observability.
 
 ---
 

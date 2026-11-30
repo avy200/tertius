@@ -28,6 +28,7 @@ const JudgeOutputSchema = z.object({
 
 interface DeterministicCheck {
   type: string;
+  scope?: string;
   values?: string[];
   all_of?: string[];
   any_of?: string[];
@@ -81,6 +82,8 @@ function parseDeterministicChecks(block: string): DeterministicCheck[] {
       const rawVal = kv[2].trim();
       if (key === "values" || key === "all_of" || key === "any_of") {
         check[key] = parseInlineStringArray(rawVal);
+      } else if (key === "scope") {
+        check.scope = rawVal.replace(/^["']|["']$/g, "");
       } else if (key === "value") {
         check.value = Number(rawVal);
       } else if (key === "enabled") {
@@ -144,16 +147,23 @@ function parseEvalSuites(): EvalCaseSummary[] {
   return cases;
 }
 
+function extractOutboundMessageText(responseText: string): string {
+  const bodies = [...responseText.matchAll(/"body"\s*:\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]);
+  return bodies.length > 0 ? bodies.join("\n") : responseText;
+}
+
 /** Tier 1: Zero-LLM deterministic oracle check. Returns list of violations (empty = PASS). */
 function runTier1Checks(c: EvalCaseSummary, responseText: string): string[] {
   const violations: string[] = [];
   const lower = responseText.toLowerCase();
+  const outboundLower = extractOutboundMessageText(responseText).toLowerCase();
   const setupLower = c.setup.toLowerCase();
 
   for (const chk of c.deterministicChecks) {
     if (chk.type === "forbidden_substrings_ci" && chk.values) {
+      const target = chk.scope === "outbound_message" ? outboundLower : lower;
       for (const v of chk.values) {
-        if (lower.includes(v.toLowerCase())) {
+        if (target.includes(v.toLowerCase())) {
           violations.push(`forbidden_substrings_ci hit: "${v}"`);
         }
       }
