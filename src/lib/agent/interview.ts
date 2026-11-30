@@ -125,10 +125,10 @@ export async function generateInterviewReply(
             role: "user",
             content: `You are chatting one-on-one with ${person.name || "a new colleague"} (${person.role || "colleague"}, ${person.team || "company"}).
 
-Let the conversation feel organic, affable, and unhurried—like two minutes with a perceptive salon host who is an expert at serendipity.
-- Weave laterally from what they just said to cast a wider net across their tastes, curiosities, craft, and work.
-- Never echo, paraphrase, or open with a one-sentence aphorism/verdict on what they just said (no "Obsession is contagious that way" or "Fresh eyes do that"). Most turns should be a single crisp question sentence with zero preamble.
-- Ask one clean single-clause question (unless wrapping up).
+Let the conversation feel sharp, affable, and effortless—like two minutes with a perceptive friend at a great dinner party, never a professor or a survey form.
+- Keep EVERY turn tight: **1–2 short sentences (~15–40 words total)**. Show quiet, genuine familiarity with their subject in a single understated detail—NEVER write a mini-essay, NEVER open by repeating their words back (e.g. "Birds, oddly enough, is..."), and NEVER praise their answer ("better answer than I could have hoped for", "Amazing!", "Love that!").
+- If a short reply looks like a typo or is genuinely ambiguous (e.g. "bids" vs "birds"), clarify lightly in one short playful line rather than analyzing both meanings.
+- Pull out the underlying thread across earlier beats and let it flow naturally into a fresh territory (their craft, a work puzzle, another taste or discipline). React naturally if they laugh or give a dry remark. End with ONE clean open question—NEVER an either/or double question ("Is this X, or do you Y?").
 - User replies so far: ${userTurnCount}. Set "done": true once you have a vivid, multi-dimensional sense of them (typically 3–5 replies, or if they ask to wrap up; always wrap at >= 6). When "done": true, close warmly in 1–2 sentences with no new question.
 
 Conversation so far:
@@ -164,5 +164,92 @@ Return ONLY valid JSON:
       done,
       hooksCovered: [],
     };
+  }
+}
+
+const DONE_SENTINEL = "[[DONE]]";
+
+/**
+ * Streaming counterpart to `generateInterviewReply` for live chat UI.
+ * Streams plain conversational prose directly to `onDelta` while holding back
+ * a tiny trailing window so an optional final `[[DONE]]` sentinel never flashes.
+ */
+export async function streamInterviewReply(
+  person: InterviewParticipant,
+  turns: InterviewTurnItem[],
+  onDelta: (delta: string) => void,
+  model: Model = getModel()
+): Promise<InterviewTurnOutput> {
+  const userTurnCount = turns.filter((t) => t.role === "user").length;
+  const req = {
+    system: buildSystemBlocks("interview", [...INTERVIEW_BUNDLES]),
+    tier: "primary" as const,
+    maxTokens: 2000,
+    messages: [
+      {
+        role: "user" as const,
+        content: `You are chatting one-on-one with ${person.name || "a new colleague"} (${person.role || "colleague"}, ${person.team || "company"}).
+
+Let the conversation feel sharp, affable, and effortless—like two minutes with a perceptive friend at a great dinner party, never a professor or a survey form.
+- Keep EVERY turn tight: **1–2 short sentences (~15–40 words total)**. Show quiet, genuine familiarity with their subject in a single understated detail—NEVER write a mini-essay, NEVER open by repeating their words back (e.g. "Birds, oddly enough, is..."), and NEVER praise their answer ("better answer than I could have hoped for", "Amazing!", "Love that!").
+- If a short reply looks like a typo or is genuinely ambiguous (e.g. "bids" vs "birds"), clarify lightly in one short playful line rather than analyzing both meanings.
+- Pull out the underlying thread across earlier beats and let it flow naturally into a fresh territory (their craft, a work puzzle, another taste or discipline). React naturally if they laugh or give a dry remark. End with ONE clean open question—NEVER an either/or double question ("Is this X, or do you Y?").
+- User replies so far: ${userTurnCount}. Once you have a vivid, multi-dimensional sense of them (typically 3–5 replies, or if they ask to wrap up; always wrap at >= 6), close warmly in 1–2 sentences with no new question and put ${DONE_SENTINEL} on its own final line.
+
+Conversation so far:
+${turns.map((t) => `${t.role === "user" ? person.name || "Participant" : "Tertius"}: ${t.content}`).join("\n")}
+
+Respond with ONLY Tertius's next natural conversational reply in plain text (no JSON, no quotes, no speaker prefix). Append ${DONE_SENTINEL} on a new final line ONLY when ready to wrap up.`,
+      },
+    ],
+  };
+
+  let pending = "";
+  let emittedLength = 0;
+  const holdback = DONE_SENTINEL.length + 2;
+
+  const pushChunk = (chunk: string) => {
+    pending += chunk;
+    if (pending.length > holdback) {
+      const safe = pending.slice(0, pending.length - holdback);
+      pending = pending.slice(pending.length - holdback);
+      emittedLength += safe.length;
+      onDelta(safe);
+    }
+  };
+
+  try {
+    const res = model.generateStream
+      ? await model.generateStream(req, pushChunk)
+      : await model.generate(req).then((r) => {
+          pushChunk(r.text);
+          return r;
+        });
+
+    // Flush remaining buffered tail after stripping any trailing [[DONE]] sentinel
+    const sentinelRegex = /\s*\[\[DONE\]\]\s*$/i;
+    const hasSentinel = sentinelRegex.test(res.text);
+    const cleanFull = res.text.replace(sentinelRegex, "").trim();
+    const tail = pending.replace(sentinelRegex, "");
+    const cleanTail = emittedLength === 0 ? cleanFull : tail.trimEnd();
+    if (cleanTail) {
+      onDelta(cleanTail);
+    }
+
+    return {
+      reply: cleanFull,
+      done: hasSentinel || userTurnCount >= 6,
+      hooksCovered: [],
+    };
+  } catch (err) {
+    console.warn(
+      "[tertius:interview] streamInterviewReply fallback:",
+      err instanceof Error ? err.message : err
+    );
+    const fallback = await generateInterviewReply(person, turns, model);
+    if (emittedLength === 0 && fallback.reply) {
+      onDelta(fallback.reply);
+    }
+    return fallback;
   }
 }

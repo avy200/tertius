@@ -54,6 +54,10 @@ export interface ModelResponse {
 export interface Model {
   readonly provider: string;
   generate(req: ModelRequest): Promise<ModelResponse>;
+  generateStream?(
+    req: ModelRequest,
+    onDelta: (delta: string) => void
+  ): Promise<ModelResponse>;
   generateJson<T>(
     req: ModelRequest,
     schema: z.ZodType<T, z.ZodTypeDef, unknown>
@@ -165,6 +169,79 @@ export class AnthropicModel implements Model {
       messages: req.messages,
     });
 
+    const text = response.content
+      .filter((b): b is Anthropic.TextBlock => b.type === "text")
+      .map((b) => b.text)
+      .join("\n");
+
+    const stopReason = response.stop_reason;
+    if (stopReason === "refusal") {
+      throw new Error(`Model ${model} declined the request (stop_reason=refusal).`);
+    }
+    if (!text.trim()) {
+      throw new Error(`Model ${model} returned no text (stop_reason=${stopReason}).`);
+    }
+
+    const usage = response.usage as
+      | {
+          input_tokens?: number;
+          output_tokens?: number;
+          cache_read_input_tokens?: number;
+          cache_creation_input_tokens?: number;
+        }
+      | undefined;
+    const inputTokens = usage?.input_tokens ?? 0;
+    const outputTokens = usage?.output_tokens ?? 0;
+    const cacheReadTokens = usage?.cache_read_input_tokens ?? 0;
+    const cacheWriteTokens = usage?.cache_creation_input_tokens ?? 0;
+    const costUsd = estimateCostUsd(
+      model,
+      inputTokens,
+      outputTokens,
+      cacheWriteTokens,
+      cacheReadTokens
+    );
+
+    const result: ModelResponse = {
+      text,
+      model,
+      inputTokens,
+      outputTokens,
+      cacheReadTokens,
+      cacheWriteTokens,
+      costUsd,
+    };
+    logModelUsage(this.provider, result);
+    return result;
+  }
+
+  async generateStream(
+    req: ModelRequest,
+    onDelta: (delta: string) => void
+  ): Promise<ModelResponse> {
+    const client = this.getClient();
+    const model = req.modelOverride ?? resolveModel(req.tier);
+    const effort = resolveEffort(req.tier);
+
+    const systemBlocks: Anthropic.TextBlockParam[] | undefined = req.system?.map((b) => ({
+      type: "text",
+      text: b.text,
+      ...(b.cacheable ? { cache_control: { type: "ephemeral" as const } } : {}),
+    }));
+
+    const stream = client.messages.stream({
+      model,
+      max_tokens: req.maxTokens ?? 16000,
+      ...(effort ? { output_config: { effort } } : {}),
+      ...(systemBlocks && systemBlocks.length > 0 ? { system: systemBlocks } : {}),
+      messages: req.messages,
+    });
+
+    stream.on("text", (delta) => {
+      if (delta) onDelta(delta);
+    });
+
+    const response = await stream.finalMessage();
     const text = response.content
       .filter((b): b is Anthropic.TextBlock => b.type === "text")
       .map((b) => b.text)
@@ -377,6 +454,135 @@ export class ClaudeCliModel implements Model {
     });
 
     const result = parseClaudeCliJson(stdout, model);
+    logModelUsage(this.provider, result);
+    return result;
+  }
+
+  async generateStream(
+    req: ModelRequest,
+    onDelta: (delta: string) => void
+  ): Promise<ModelResponse> {
+    const env = getEnv();
+    const rawModel = req.modelOverride ?? resolveModel(req.tier);
+    const model = rawModel.replace(/^anthropic\//, "");
+    const effort = resolveEffort(req.tier);
+
+    const args = [
+      "-p",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--include-partial-messages",
+      "--tools",
+      "",
+      "--no-session-persistence",
+      "--safe-mode",
+      "--model",
+      model,
+    ];
+    if (effort) {
+      args.push("--effort", effort);
+    }
+    const systemText = req.system?.map((b) => b.text).join("\n\n").trim();
+    if (systemText) {
+      args.push("--system-prompt", systemText);
+    }
+
+    const prompt = formatMessagesForCli(req.messages);
+    let emittedAny = false;
+
+    const resultLine = await new Promise<string>((resolve, reject) => {
+      const child = spawn(env.claudeCliBin, args, {
+        stdio: ["pipe", "pipe", "pipe"],
+        env: getClaudeCliSpawnEnv(),
+      });
+
+      let lineBuf = "";
+      let lastResultLine = "";
+      let rawOut = "";
+      let err = "";
+      const timer = setTimeout(() => {
+        child.kill("SIGKILL");
+        reject(new Error("Claude CLI stream timed out after 120s."));
+      }, 120_000);
+
+      const handleLine = (line: string) => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+        try {
+          const obj = JSON.parse(trimmed) as {
+            type?: string;
+            event?: {
+              type?: string;
+              delta?: { type?: string; text?: string };
+            };
+          };
+          if (
+            obj.type === "stream_event" &&
+            obj.event?.type === "content_block_delta" &&
+            obj.event.delta?.type === "text_delta" &&
+            typeof obj.event.delta.text === "string" &&
+            obj.event.delta.text.length > 0
+          ) {
+            emittedAny = true;
+            onDelta(obj.event.delta.text);
+          } else if (obj.type === "result") {
+            lastResultLine = trimmed;
+          }
+        } catch {
+          // Ignore non-JSON diagnostic lines in stream-json mode
+        }
+      };
+
+      child.stdout.setEncoding("utf8");
+      child.stderr.setEncoding("utf8");
+      child.stdout.on("data", (chunk: string) => {
+        rawOut += chunk;
+        lineBuf += chunk;
+        let nl = lineBuf.indexOf("\n");
+        while (nl !== -1) {
+          handleLine(lineBuf.slice(0, nl));
+          lineBuf = lineBuf.slice(nl + 1);
+          nl = lineBuf.indexOf("\n");
+        }
+      });
+      child.stderr.on("data", (chunk: string) => {
+        err += chunk;
+      });
+      child.on("error", (spawnErr) => {
+        clearTimeout(timer);
+        reject(
+          new Error(
+            `Failed to spawn Claude CLI (${env.claudeCliBin}): ${spawnErr.message}`
+          )
+        );
+      });
+      child.on("close", (code) => {
+        clearTimeout(timer);
+        if (lineBuf.trim()) handleLine(lineBuf);
+        if (code !== 0) {
+          reject(
+            new Error(
+              `Claude CLI exited with code ${code}: ${(err || rawOut).trim().slice(0, 500)}`
+            )
+          );
+          return;
+        }
+        if (!lastResultLine) {
+          reject(new Error("Claude CLI stream ended without a result event."));
+          return;
+        }
+        resolve(lastResultLine);
+      });
+
+      child.stdin.write(prompt);
+      child.stdin.end();
+    });
+
+    const result = parseClaudeCliJson(resultLine, model);
+    if (!emittedAny && result.text) {
+      onDelta(result.text);
+    }
     logModelUsage(this.provider, result);
     return result;
   }

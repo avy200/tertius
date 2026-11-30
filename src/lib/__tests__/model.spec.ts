@@ -26,6 +26,7 @@ import {
 import { hasLlmCredentials } from "@/lib/env";
 import {
   generateInterviewReply,
+  streamInterviewReply,
   draftProfileFromTranscript,
 } from "@/lib/agent/interview";
 import type { z } from "zod";
@@ -208,5 +209,36 @@ describe("Injectable Model Boundary (interview.ts)", () => {
     const { model: failingModel } = makeFakeModel(() => new Error("stop_reason=refusal"));
     const fallback = await draftProfileFromTranscript(person, turns, failingModel);
     expect(fallback.fields.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("streams plain prose deltas and strips [[DONE]] sentinel without leaking it", async () => {
+    const streamedChunks: string[] = [];
+    const streamingFake: Model = {
+      provider: "fake-stream",
+      async generate() {
+        throw new Error("should use generateStream");
+      },
+      async generateStream(_req, onDelta) {
+        const parts = ["That gives me ", "plenty to work with—", "drafting your bio now.\n[[DO", "NE]]"];
+        for (const p of parts) onDelta(p);
+        return {
+          text: parts.join(""),
+          model: "fake-primary",
+          inputTokens: 100,
+          outputTokens: 20,
+          costUsd: 0,
+        };
+      },
+      async generateJson() {
+        throw new Error("unused");
+      },
+    };
+
+    const res = await streamInterviewReply(person, turns, (d) => streamedChunks.push(d), streamingFake);
+    const rendered = streamedChunks.join("");
+    expect(rendered).toBe("That gives me plenty to work with—drafting your bio now.");
+    expect(rendered).not.toContain("[[DONE]]");
+    expect(res.reply).toBe("That gives me plenty to work with—drafting your bio now.");
+    expect(res.done).toBe(true);
   });
 });

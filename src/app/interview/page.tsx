@@ -1,9 +1,38 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { OnboardingSteps } from "@/components/OnboardingSteps";
+
+/** Lightweight, safe inline markdown renderer (*italic*, **bold**, `code`) for chat bubbles. */
+function renderInlineMarkdown(text: string): React.ReactNode {
+  const tokens = text.split(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`)/g);
+  return tokens.map((tok, i) => {
+    if (tok.startsWith("**") && tok.endsWith("**") && tok.length > 4) {
+      return (
+        <strong key={i} className="font-semibold text-[#f0f5ff]">
+          {tok.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (tok.startsWith("*") && tok.endsWith("*") && tok.length > 2) {
+      return (
+        <em key={i} className="italic text-[#d5e0f5]">
+          {tok.slice(1, -1)}
+        </em>
+      );
+    }
+    if (tok.startsWith("`") && tok.endsWith("`") && tok.length > 2) {
+      return (
+        <code key={i} className="border border-[#243154] bg-[#06080f] px-1 py-0.5 text-[12px] text-[#73daca]">
+          {tok.slice(1, -1)}
+        </code>
+      );
+    }
+    return tok;
+  });
+}
 
 interface Turn {
   id?: number;
@@ -15,6 +44,13 @@ const DRAFT_STAGES = [
   "Reading back the thread of your conversation…",
   "Finding the unexpected angles worth sharing…",
   "Writing your bio and private matching notes…",
+];
+
+const THINKING_PHRASES = [
+  "Listening…",
+  "Following the thread…",
+  "Connecting the dots…",
+  "Composing a thought…",
 ];
 
 export default function InterviewPage() {
@@ -33,6 +69,8 @@ export default function InterviewPage() {
 
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [streamingReply, setStreamingReply] = useState("");
+  const [thinkingIdx, setThinkingIdx] = useState(0);
   const [drafting, setDrafting] = useState(false);
   const [draftStage, setDraftStage] = useState(0);
   const [chatError, setChatError] = useState<string | null>(null);
@@ -74,7 +112,18 @@ export default function InterviewPage() {
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [turns, sending]);
+  }, [turns, sending, streamingReply]);
+
+  useEffect(() => {
+    if (!sending || streamingReply) {
+      setThinkingIdx(0);
+      return;
+    }
+    const id = window.setInterval(() => {
+      setThinkingIdx((i) => (i + 1) % THINKING_PHRASES.length);
+    }, 1400);
+    return () => window.clearInterval(id);
+  }, [sending, streamingReply]);
 
   useEffect(() => {
     if (!drafting) return;
@@ -155,6 +204,7 @@ export default function InterviewPage() {
     const msg = input.trim();
     setChatError(null);
     setInput("");
+    setStreamingReply("");
     if (inputRef.current) inputRef.current.style.height = "auto";
     setTurns((prev) => [...prev, { role: "user", content: msg }]);
     setSending(true);
@@ -162,21 +212,85 @@ export default function InterviewPage() {
       const res = await fetch("/api/interview", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: msg }),
+        body: JSON.stringify({ message: msg, stream: true }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Could not send message. Try again.");
-      if (data.reply) {
-        setTurns((prev) => [...prev, { role: "assistant", content: data.reply }]);
+
+      const contentType = res.headers.get("content-type") ?? "";
+      if (!res.ok) {
+        const errData = contentType.includes("application/json")
+          ? ((await res.json()) as { error?: string })
+          : null;
+        throw new Error(errData?.error ?? "Could not send message. Try again.");
       }
-      if (data.done || data.readyToDraft) {
+
+      let finalReply = "";
+      let isDone = false;
+
+      if (contentType.includes("text/event-stream") && res.body) {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let accumulated = "";
+
+        const processBlock = (block: string) => {
+          for (const line of block.split("\n")) {
+            if (!line.startsWith("data: ")) continue;
+            const payload = JSON.parse(line.slice(6)) as {
+              type?: string;
+              text?: string;
+              reply?: string;
+              done?: boolean;
+              readyToDraft?: boolean;
+              error?: string;
+            };
+            if (payload.type === "delta" && payload.text) {
+              accumulated += payload.text;
+              setStreamingReply(accumulated);
+            } else if (payload.type === "done") {
+              finalReply = payload.reply ?? accumulated;
+              isDone = Boolean(payload.done || payload.readyToDraft);
+            } else if (payload.type === "error") {
+              throw new Error(payload.error ?? "Connection error. Try again.");
+            }
+          }
+        };
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let sep = buffer.indexOf("\n\n");
+          while (sep !== -1) {
+            processBlock(buffer.slice(0, sep));
+            buffer = buffer.slice(sep + 2);
+            sep = buffer.indexOf("\n\n");
+          }
+        }
+        if (buffer.trim()) processBlock(buffer);
+        if (!finalReply) finalReply = accumulated;
+      } else {
+        const data = (await res.json()) as {
+          reply?: string;
+          done?: boolean;
+          readyToDraft?: boolean;
+        };
+        finalReply = data.reply ?? "";
+        isDone = Boolean(data.done || data.readyToDraft);
+      }
+
+      setStreamingReply("");
+      if (finalReply) {
+        setTurns((prev) => [...prev, { role: "assistant", content: finalReply }]);
+      }
+      if (isDone) {
         setSending(false);
         window.setTimeout(() => {
           void runDraftAndNavigate();
-        }, 900);
+        }, 1200);
         return;
       }
     } catch (err) {
+      setStreamingReply("");
       setTurns((prev) => prev.slice(0, -1));
       setInput(msg);
       setChatError(err instanceof Error ? err.message : "Connection error. Try again.");
@@ -378,13 +492,31 @@ export default function InterviewPage() {
             <p className="font-dos mb-1 text-[14px] uppercase tracking-[0.12em] text-[#73daca]">
               {t.role === "assistant" ? "Tertius" : "You"}
             </p>
-            <p className="whitespace-pre-wrap">{t.content}</p>
+            <p className="whitespace-pre-wrap">
+              {t.role === "assistant" ? renderInlineMarkdown(t.content) : t.content}
+            </p>
           </div>
         ))}
 
-        {sending && (
-          <div className="pixel-card max-w-[65%] px-4 py-3 font-dos text-[18px] tracking-[0.06em] text-[#8c9bb8]">
-            Tertius is thinking…
+        {sending && streamingReply && (
+          <div className="pixel-card max-w-[90%] px-4 py-3 text-[13.5px] leading-[1.6] text-[#e2eaf6]">
+            <p className="font-dos mb-1 text-[14px] uppercase tracking-[0.12em] text-[#73daca]">
+              Tertius
+            </p>
+            <p className="whitespace-pre-wrap">
+              {renderInlineMarkdown(streamingReply)}
+              <span
+                aria-hidden="true"
+                className="ml-0.5 inline-block h-[13px] w-[7px] translate-y-[2px] animate-pulse bg-[#73daca]"
+              />
+            </p>
+          </div>
+        )}
+
+        {sending && !streamingReply && (
+          <div className="pixel-card inline-flex items-center gap-2.5 px-4 py-3 font-dos text-[18px] tracking-[0.06em] text-[#8c9bb8]">
+            <span className="inline-block h-1.5 w-1.5 animate-pulse bg-[#73daca]" />
+            <span>{THINKING_PHRASES[thinkingIdx]}</span>
           </div>
         )}
         <div ref={bottomRef} />

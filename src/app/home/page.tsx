@@ -9,6 +9,12 @@ interface MeData {
   person: { id: string; name: string; role: string; team: string; status: string };
   profile: { version: number; approvedAt: string | null } | null;
   availabilityRules: Array<{ weekday: number; startLocal: string; endLocal: string }>;
+  calendar?: {
+    configured: boolean;
+    connected: boolean;
+    googleEmail: string | null;
+    syncStatus: "connected" | "revoked" | "error" | null;
+  };
   activeProposal: {
     id: string;
     slotLabel: string;
@@ -21,6 +27,13 @@ interface MeData {
     slotLabel: string | null;
     cafe: { name: string; address: string } | null;
   }>;
+}
+
+function getGreeting(firstName: string): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return `Good morning, ${firstName}`;
+  if (hour < 17) return `Good afternoon, ${firstName}`;
+  return `Evening, ${firstName}`;
 }
 
 export default function HomePage() {
@@ -53,61 +66,75 @@ export default function HomePage() {
     );
   }
 
+  const firstName = data.person.name ? data.person.name.split(" ")[0] : "there";
   const needsProfile = !data.profile?.approvedAt;
-  const needsHours = data.availabilityRules.length === 0;
+  const hasCalendar = Boolean(data.calendar?.connected);
+  const hasManualHours = data.availabilityRules.length > 0;
+  const needsHours = !hasCalendar && !hasManualHours;
   const isPaused = data.person.status === "paused";
+  const isReadyAndQuiet =
+    !isPaused && !needsProfile && !needsHours && !data.activeProposal && data.matches.length === 0;
 
   return (
     <AppShell backdrop>
-      <div className="space-y-4 pb-2">
+      <div className="space-y-4 pt-2 pb-2 sm:pt-4">
         <section className="pixel-panel px-5 pb-5 pt-6 sm:px-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={`pixel-chip ${isPaused ? "pixel-chip-amber" : "pixel-chip-mint"}`}>
-              {isPaused ? "Paused" : "In the room"}
-            </span>
-            {data.person.team && (
-              <span className="font-dos text-[16px] uppercase tracking-[0.1em] text-[#8c9bb8]">
-                {data.person.team}
-              </span>
-            )}
-          </div>
-
-          <h1 className="phosphor font-dos mt-3 text-[32px] leading-none text-[#e2eaf6] sm:text-[36px]">
-            Hi, {data.person.name ? data.person.name.split(" ")[0] : "there"}
+          <h1 className="phosphor font-dos text-[32px] leading-none text-[#e2eaf6] sm:text-[36px]">
+            {getGreeting(firstName)}
           </h1>
 
-          <p className="mt-2.5 text-pretty text-[13px] leading-[1.55] text-[#8c9bb8]">
+          <p className="mt-3 text-pretty text-[13px] leading-[1.6] text-[#8c9bb8]">
             {isPaused
-              ? "Matching is paused. Resume anytime in Settings."
+              ? "You’re stepped out for now. Whenever you’re ready for another table, unpause in Settings."
               : needsProfile
-                ? "Start with a short chat so Tertius can draft your editable bio."
+                ? "Start with a short chat so Tertius can get a feel for your world and draft your bio."
                 : needsHours
-                  ? "Connect your Google Calendar or pick a few weekly coffee windows in New York time."
+                  ? "Connect your Google Calendar or pick a few coffee windows so Tertius knows when you can slip out."
                   : data.activeProposal
-                    ? "Tertius found a match. Accept or pick another time—identities are revealed once everyone confirms."
-                    : "Nothing to do right now. You’ll get one SMS when Tertius finds a strong match."}
+                    ? "A table is lined up. Accept or nudge the time—names stay at the door until everyone’s in."
+                    : "You’re in the room. Tertius is quietly reading the field—when the right 45 minutes lines up, one text will find you."}
           </p>
 
-          {(needsProfile || needsHours) && (
+          {(needsProfile || needsHours) && !isPaused && (
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
               {needsProfile && (
-                <Link href="/interview" className="pixel-btn inline-flex items-center justify-center px-5 sm:w-auto">
+                <Link
+                  href="/interview"
+                  className="pixel-btn inline-flex items-center justify-center px-5 sm:w-auto"
+                >
                   Start chat
                 </Link>
               )}
               {needsHours && (
                 <Link href="/availability" className="pixel-btn-secondary px-5">
-                  Set coffee windows
+                  Set coffee hours
                 </Link>
               )}
+            </div>
+          )}
+
+          {isPaused && (
+            <div className="mt-5">
+              <Link href="/settings" className="pixel-btn-secondary px-5">
+                Open Settings
+              </Link>
+            </div>
+          )}
+
+          {isReadyAndQuiet && (
+            <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#1e2a4a]/80 pt-3.5 text-[11.5px] text-[#5c6c8a]">
+              <span className="inline-flex items-center gap-2 text-[#73daca]/90">
+                <span className="inline-block h-1.5 w-1.5 animate-pulse bg-[#73daca]" />
+                {hasCalendar ? "Calendar live" : "Coffee hours set"}
+              </span>
+              <span>Nothing on the books yet</span>
             </div>
           )}
         </section>
 
         {data.activeProposal && (
           <section className="pixel-card p-5 sm:p-6">
-            <span className="pixel-chip pixel-chip-blue">Pending proposal</span>
-            <h2 className="phosphor font-dos mt-2.5 text-[26px] leading-tight text-[#e2eaf6]">
+            <h2 className="phosphor font-dos text-[26px] leading-tight text-[#e2eaf6]">
               {data.activeProposal.slotLabel} · 45 min
             </h2>
             <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
@@ -124,13 +151,11 @@ export default function HomePage() {
           </section>
         )}
 
-        <section className="pixel-card p-5 sm:p-6">
-          <h2 className="font-dos text-[20px] uppercase tracking-[0.12em] text-[#73daca]">
-            Your coffee chats
-          </h2>
-          {data.matches.length === 0 ? (
-            <p className="mt-2.5 text-[13px] text-[#5c6c8a]">No confirmed chats yet.</p>
-          ) : (
+        {data.matches.length > 0 && (
+          <section className="pixel-card p-5 sm:p-6">
+            <h2 className="font-dos text-[20px] uppercase tracking-[0.12em] text-[#73daca]">
+              On the books
+            </h2>
             <ul className="mt-3.5 space-y-3">
               {data.matches.map((m) => (
                 <li
@@ -156,8 +181,8 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
-          )}
-        </section>
+          </section>
+        )}
       </div>
     </AppShell>
   );

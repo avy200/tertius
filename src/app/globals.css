@@ -358,13 +358,9 @@ body {
   backdrop-filter: blur(12px);
 }
 
-/* Static night shown before WebGL starts and under reduced motion */
+/* Clean midnight canvas shown before WebGL fades in and under reduced motion */
 .night-fallback {
   background-color: var(--night);
-  background-image:
-    radial-gradient(ellipse 70% 22% at 50% 48%, rgba(181, 116, 155, 0.2), transparent 70%),
-    radial-gradient(circle at 50% 42%, rgba(207, 140, 85, 0.18) 0 12%, transparent 12.2%),
-    linear-gradient(180deg, #05060b 0%, #111629 38%, #261933 50%, #05060b 52%, #05060b 100%);
 }
 
 .night-vignette {

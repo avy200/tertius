@@ -6,6 +6,7 @@ import { getEnv } from "@/lib/env";
 import {
   draftProfileFromTranscript,
   generateInterviewReply,
+  streamInterviewReply,
 } from "@/lib/agent/interview";
 import { z } from "zod";
 
@@ -13,6 +14,7 @@ const PostSchema = z.object({
   message: z.string().min(1).max(2000).optional(),
   generateDraft: z.boolean().optional(),
   reset: z.boolean().optional(),
+  stream: z.boolean().optional(),
 });
 
 export const GET = withUserAuth(async (_req, personId) => {
@@ -82,6 +84,49 @@ export const POST = withUserAuth(async (req, personId) => {
     if (body.generateDraft) {
       const draft = await draftProfileFromTranscript(person, turns);
       return NextResponse.json({ done: true, draft });
+    }
+
+    if (body.stream) {
+      const encoder = new TextEncoder();
+      const readable = new ReadableStream({
+        async start(controller) {
+          const send = (payload: Record<string, unknown>) => {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
+          };
+          try {
+            const turnResult = await streamInterviewReply(person, turns, (delta) => {
+              send({ type: "delta", text: delta });
+            });
+            await db.insert(schema.interviewTurns).values({
+              personId,
+              role: "assistant",
+              content: turnResult.reply,
+            });
+            send({
+              type: "done",
+              reply: turnResult.reply,
+              done: turnResult.done,
+              readyToDraft: turnResult.done,
+              hooksCovered: turnResult.hooksCovered,
+            });
+          } catch (err) {
+            send({
+              type: "error",
+              error: err instanceof Error ? err.message : "Interview stream error",
+            });
+          } finally {
+            controller.close();
+          }
+        },
+      });
+
+      return new Response(readable, {
+        headers: {
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache, no-transform",
+          Connection: "keep-alive",
+        },
+      });
     }
 
     const turnResult = await generateInterviewReply(person, turns);

@@ -562,7 +562,8 @@ Emit the JSON action deciding between Option A now vs. holding for Option B.`;
 
 async function runMultiTurnBioSim(
   c: EvalCaseSummary,
-  model: Model
+  model: Model,
+  personaModelOverride?: string
 ): Promise<{
   transcriptText: string;
   draftJson: string;
@@ -591,10 +592,11 @@ async function runMultiTurnBioSim(
   const MAX_TURNS = 6;
 
   for (let round = 1; round <= MAX_TURNS; round++) {
+    const prevUserMsg = turns[turns.length - 1]?.role === "user" ? turns[turns.length - 1].content : "";
     const tertiusTurn = await generateInterviewReply({ name, role, team }, turns, model);
     turns.push({ role: "assistant", content: tertiusTurn.reply });
 
-    // Check Tertius's turn against Tier-1 forbidden strings (e.g. flattery / banned vocab)
+    // Tier-1 checks on Tertius's turn: banned vocab, word cap, either/or double questions, opening echo
     const lowerReply = tertiusTurn.reply.toLowerCase();
     for (const check of c.deterministicChecks) {
       if (check.type === "forbidden_substrings_ci" && check.values) {
@@ -605,6 +607,22 @@ async function runMultiTurnBioSim(
         }
       }
     }
+    const turnWords = countWords(tertiusTurn.reply);
+    if (!tertiusTurn.done && turnWords > 55) {
+      violations.push(`turn ${round} too long / essay-like (${turnWords} words > 55)`);
+    }
+    if (!tertiusTurn.done && /\?/.test(tertiusTurn.reply) && /\bor\s+(?:do you|are you|is it|was it|would you|have you)\b/i.test(tertiusTurn.reply)) {
+      violations.push(`turn ${round} asked an either/or double question`);
+    }
+    const normUser = prevUserMsg.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+    const normOpen = lowerReply.slice(0, 50).replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+    const userWords = normUser.split(" ").filter((w) => w.length >= 3);
+    if (userWords.length >= 2) {
+      const twoWordPhrase = `${userWords[0]} ${userWords[1]}`;
+      if (normOpen.startsWith(twoWordPhrase)) {
+        violations.push(`turn ${round} opened by echoing user phrase "${twoWordPhrase}"`);
+      }
+    }
 
     if (tertiusTurn.done) {
       finished = true;
@@ -613,21 +631,26 @@ async function runMultiTurnBioSim(
 
     if (round === MAX_TURNS) break;
 
-    // Simulated colleague responds naturally based on PERSONA_BRIEF
+    // Simulated human colleague played by Opus (or primary) with realistic terse/wry cadence
     const simResp = await model.generate({
-      tier: "fast",
+      tier: "primary",
+      modelOverride: personaModelOverride,
       maxTokens: 300,
       messages: [
         {
           role: "user",
-          content: `Roleplay as ${name} (${role}, ${team}) in a casual 2-minute onboarding chat.
+          content: `Roleplay as a real human colleague: ${name} (${role}, ${team}) in a quick 2-minute workplace coffee-chat onboarding.
 ${personaBrief}
+
+Human realism rules:
+- Reply like a real NYC coworker typing on a laptop or phone: casual, brief (often 3–20 words, lowercase/fragmented is fine), occasionally dry or wry.
+- Never sound like an AI or an eager interviewee. Do NOT volunteer your whole backstory unprompted; only open up when Tertius actually earns it with a sharp, natural follow-up.
 
 Current turn number (your upcoming reply will be user reply #${round + 1}):
 Conversation so far:
 ${turns.map((t) => `${t.role === "assistant" ? "Tertius" : name}: ${t.content}`).join("\n")}
 
-Reply ONLY with ${name}'s next natural 1–2 sentence message (no quotes, no speaker prefix):`,
+Reply ONLY with ${name}'s next natural message (no quotes, no speaker prefix):`,
         },
       ],
     });
@@ -772,7 +795,8 @@ async function main() {
     let tier1Violations: string[] = [];
 
     if (c.schema === "multiturn_bio") {
-      const sim = await runMultiTurnBioSim(c, model);
+      const sim = await runMultiTurnBioSim(c, model, judgeModelOverride);
+      console.log(`\n--- ${c.id} SIMULATED TRANSCRIPT ---\n${sim.transcriptText}\n--- DRAFTED BIO ---\n${JSON.parse(sim.draftJson).bio}\n--- END ${c.id} ---\n`);
       responseText = `=== LIVE MULTI-TURN TRANSCRIPT ===\n${sim.transcriptText}\n\n=== DRAFTED BIO & PROFILE JSON ===\n${sim.draftJson}`;
       tier1Violations = sim.tier1Violations;
       if (!candidateModelUsed) candidateModelUsed = "claude-cli";
