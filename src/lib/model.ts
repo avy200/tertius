@@ -15,7 +15,7 @@
 import { spawn } from "node:child_process";
 import Anthropic from "@anthropic-ai/sdk";
 import type { z } from "zod";
-import { getEnv } from "@/lib/env";
+import { getClaudeCliSpawnEnv, getEnv } from "@/lib/env";
 
 export type ModelTier = "primary" | "fast";
 export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
@@ -333,6 +333,7 @@ export class ClaudeCliModel implements Model {
     const stdout = await new Promise<string>((resolve, reject) => {
       const child = spawn(env.claudeCliBin, args, {
         stdio: ["pipe", "pipe", "pipe"],
+        env: getClaudeCliSpawnEnv(),
       });
 
       let out = "";

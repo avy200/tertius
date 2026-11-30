@@ -96,6 +96,19 @@ export function hasLlmCredentials(): boolean {
   );
 }
 
+/**
+ * Returns a child-process env with all Anthropic API / Gateway key variables stripped,
+ * guaranteeing `ClaudeCliModel` uses the local Claude Code login rather than billing `ANTHROPIC_API_KEY`.
+ */
+export function getClaudeCliSpawnEnv(): NodeJS.ProcessEnv {
+  const childEnv: NodeJS.ProcessEnv = { ...process.env };
+  delete childEnv.ANTHROPIC_API_KEY;
+  delete childEnv.ANTHROPIC_AUTH_TOKEN;
+  delete childEnv.AI_GATEWAY_API_KEY;
+  delete childEnv.AI_GATEWAY_BASE_URL;
+  return childEnv;
+}
+
 export function getEnvHealthSummary(): {
   missingRequiredEnv: string[];
   missingOptionalProdEnv: string[];

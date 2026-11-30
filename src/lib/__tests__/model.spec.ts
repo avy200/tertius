@@ -9,6 +9,7 @@
  */
 
 import { describe, it, expect, afterEach } from "vitest";
+import { getClaudeCliSpawnEnv } from "../env";
 import {
   resolveModel,
   resolveEffort,
@@ -139,6 +140,19 @@ describe("Model Contract (src/lib/model.ts)", () => {
     env.NODE_ENV = "production";
     env.TERTIUS_MODEL_PROVIDER = "claude-cli";
     expect(getModel().provider).toBe("anthropic");
+  });
+
+  it("strips ANTHROPIC_API_KEY and gateway keys from ClaudeCliModel child env so CLI never bills the API key", () => {
+    const env = process.env as Record<string, string | undefined>;
+    env.ANTHROPIC_API_KEY = "sk-ant-should-not-leak";
+    env.ANTHROPIC_AUTH_TOKEN = "tok-should-not-leak";
+    env.AI_GATEWAY_API_KEY = "gw-should-not-leak";
+
+    const spawnEnv = getClaudeCliSpawnEnv();
+    expect(spawnEnv.ANTHROPIC_API_KEY).toBeUndefined();
+    expect(spawnEnv.ANTHROPIC_AUTH_TOKEN).toBeUndefined();
+    expect(spawnEnv.AI_GATEWAY_API_KEY).toBeUndefined();
+    expect(spawnEnv.AI_GATEWAY_BASE_URL).toBeUndefined();
   });
 });
 
