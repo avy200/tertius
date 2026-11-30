@@ -157,4 +157,122 @@ describe("Enforceable Architecture", () => {
     );
     expect(notifierSrc).not.toMatch(/\botpCodes\b|\bverifyCode\b/);
   });
+
+  it("Computed Axiomatic Design Matrix: entire src/** import graph is strictly lower-triangular (DP1..DP7) and acyclic (DAG)", () => {
+    // Explicit DP layer assignment for every module in src/
+    const LAYER_MAP: Record<string, number> = {
+      // DP1: Pure invariants, time math, env, pure schemas
+      "lib/domain.ts": 1,
+      "lib/time.ts": 1,
+      "lib/env.ts": 1,
+      "lib/agent/schemas.ts": 1,
+      // DP2: Persistence & external SDK adapters
+      "db/schema.ts": 2,
+      "db/index.ts": 2,
+      "db/cafes.seed.ts": 2,
+      "db/seed.ts": 2,
+      "lib/model.ts": 2,
+      "lib/redis.ts": 2,
+      "lib/calendar.ts": 2,
+      // DP3: Identity, session, OTP & pure notification transport
+      "lib/auth.ts": 3,
+      "lib/otp.ts": 3,
+      "lib/notifier.ts": 3,
+      // DP4: Mindprint, snapshot, validation, interview, intros, cafes
+      "lib/agent/mindprint.ts": 4,
+      "lib/agent/snapshot.ts": 4,
+      "lib/agent/validate.ts": 4,
+      "lib/agent/interview.ts": 4,
+      "lib/agent/intros.ts": 4,
+      "lib/agent/cafes.ts": 4,
+      // DP5: Proposal state machine
+      "lib/agent/proposals.ts": 5,
+      // DP6: Top-level matching runner
+      "lib/agent/runner.ts": 6,
+    };
+
+    function classifyLayer(rel: string): number {
+      const norm = rel.split(path.sep).join("/");
+      if (norm in LAYER_MAP) return LAYER_MAP[norm];
+      if (norm.startsWith("app/") || norm.startsWith("components/")) return 7;
+      throw new Error(`Unclassified module in Axiomatic Design Matrix: ${norm}`);
+    }
+
+    function resolveImport(fromFile: string, specifier: string): string | null {
+      let base: string;
+      if (specifier.startsWith("@/")) {
+        base = path.join(SRC_ROOT, specifier.slice(2));
+      } else if (specifier.startsWith(".")) {
+        base = path.resolve(path.dirname(fromFile), specifier);
+      } else {
+        return null; // external package
+      }
+      const candidates = [
+        base,
+        `${base}.ts`,
+        `${base}.tsx`,
+        path.join(base, "index.ts"),
+        path.join(base, "index.tsx"),
+      ];
+      for (const c of candidates) {
+        if (fs.existsSync(c) && fs.statSync(c).isFile()) {
+          return path.relative(SRC_ROOT, c).split(path.sep).join("/");
+        }
+      }
+      return null;
+    }
+
+    const files = walkTsFiles(SRC_ROOT);
+    const graph = new Map<string, string[]>();
+    const matrix: number[][] = Array.from({ length: 7 }, () => Array(7).fill(0));
+    const upwardViolations: string[] = [];
+
+    for (const file of files) {
+      const fromRel = path.relative(SRC_ROOT, file).split(path.sep).join("/");
+      const fromLayer = classifyLayer(fromRel);
+      const content = stripComments(fs.readFileSync(file, "utf8"));
+      const importRegex = /\bfrom\s+["']([^"']+)["']/g;
+      const deps: string[] = [];
+      let m: RegExpExecArray | null;
+      while ((m = importRegex.exec(content)) !== null) {
+        const targetRel = resolveImport(file, m[1]);
+        if (!targetRel) continue;
+        deps.push(targetRel);
+        const toLayer = classifyLayer(targetRel);
+        matrix[fromLayer - 1][toLayer - 1] += 1;
+        if (toLayer > fromLayer) {
+          upwardViolations.push(`DP${fromLayer} (${fromRel}) -> DP${toLayer} (${targetRel})`);
+        }
+      }
+      graph.set(fromRel, deps);
+    }
+
+    // 1. Assert strict lower-triangularity: every entry above diagonal (i < j) is 0
+    expect(upwardViolations).toEqual([]);
+    for (let i = 0; i < 7; i++) {
+      for (let j = i + 1; j < 7; j++) {
+        expect(matrix[i][j], `Upper-triangle entry M[DP${i + 1}][DP${j + 1}] must be 0`).toBe(0);
+      }
+    }
+
+    // 2. Assert module-level DAG (zero cycles even within the same DP layer)
+    const state = new Map<string, 0 | 1 | 2>(); // 0=unvisited, 1=visiting, 2=done
+    const cycles: string[] = [];
+    function dfs(node: string, stack: string[]) {
+      state.set(node, 1);
+      for (const next of graph.get(node) ?? []) {
+        const s = state.get(next) ?? 0;
+        if (s === 1) {
+          cycles.push([...stack.slice(stack.indexOf(next)), next].join(" -> "));
+        } else if (s === 0) {
+          dfs(next, [...stack, next]);
+        }
+      }
+      state.set(node, 2);
+    }
+    for (const node of graph.keys()) {
+      if ((state.get(node) ?? 0) === 0) dfs(node, [node]);
+    }
+    expect(cycles).toEqual([]);
+  });
 });

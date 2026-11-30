@@ -41,17 +41,17 @@ agent/                  (Mindprinting v2 source-of-truth -> agent/compiled/ is g
 
 Tertius is structured to satisfy **Suh's Independence Axiom** with a strictly **lower-triangular** Design Matrix (decoupled, acyclic topological order — every DP depends only on DPs above it, never below):
 
-| Layer | Functional Requirement (FR) | Design Parameter (DP) | Forbidden Reverse Edges (Enforced) |
+| Layer | Functional Requirement (FR) | Design Parameter (DP) | Computed Constraint (`architecture.spec.ts`) |
 |---|---|---|---|
-| **DP1** | Pure business invariants & time math | `domain.ts`, `time.ts`, `env.ts` | Zero I/O, zero DB, zero SDKs |
-| **DP2** | Persistence & model abstraction | `db/schema.ts`, `model.ts`, `redis.ts` | Never imported by `domain.ts`; `model.ts` never imported by `app/api/**` |
-| **DP3** | Identity, session & OTP auth | `auth.ts`, `otp.ts` | Never coupled to `notifier.ts` (`DP3 ↛ DP5`) |
-| **DP4** | Mindprint compilation & snapshot/validation | `mindprint.ts`, `snapshot.ts`, `validate.ts`, `interview.ts` | Pure gate; never mutates DB |
-| **DP5** | Proposal state machine & matching runner | `proposals.ts`, `runner.ts` | Never imports `intros.ts` or `cafes.ts` (`DP5 ↛ DP6`) |
-| **DP6** | Post-commit dispatch (intros, cafes, SMS) | `intros.ts`, `cafes.ts`, `notifier.ts` | Invoked by thin routes/cron *after* SQL commit |
-| **DP7** | Thin HTTP & UI adapters | `src/app/**`, `src/components/**` | Orchestrates DP3–DP6; zero business logic |
+| **DP1** | Pure invariants, time math, env, pure schemas | `domain.ts`, `time.ts`, `env.ts`, `agent/schemas.ts` | Zero I/O, zero DB, zero SDKs; `M[1][2..7] = 0` |
+| **DP2** | Persistence & external SDK adapters | `db/*`, `model.ts`, `redis.ts`, `calendar.ts` | Only imports DP1–DP2; `M[2][3..7] = 0` |
+| **DP3** | Identity, session, OTP & pure SMS transport | `auth.ts`, `otp.ts`, `notifier.ts` | `notifier.ts ↛ otp/auth`; `M[3][4..7] = 0` |
+| **DP4** | Mindprint, snapshot, validate, interview, intros, cafes | `mindprint.ts`, `snapshot.ts`, `validate.ts`, `interview.ts`, `intros.ts`, `cafes.ts` | Never depends on proposals or runner; `M[4][5..7] = 0` |
+| **DP5** | Proposal state machine | `proposals.ts` | Never imports intros, cafes, or runner; `M[5][6..7] = 0` |
+| **DP6** | Top-level matching orchestrator | `runner.ts` | Coordinates DP1–DP5; `M[6][7] = 0` |
+| **DP7** | Thin HTTP & UI adapters | `src/app/**`, `src/components/**` | Orchestrates DP3–DP6; `/api/** ↛ model.ts` |
 
-> **Rule for agents:** Before adding an import across layers, check the table above. Any upward import creates a coupling cycle and will fail `src/lib/__tests__/architecture.spec.ts`.
+> **Rule for agents:** `architecture.spec.ts` computes the full `7×7` adjacency matrix across every file in `src/**` and asserts `∀ i < j, M[i][j] === 0` plus zero file-level cycles (DAG). Any unclassified module under `src/lib/` or `src/db/`, or any upward import, immediately fails `pnpm test`.
 
 ---
 
