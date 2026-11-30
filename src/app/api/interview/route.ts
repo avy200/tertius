@@ -91,23 +91,10 @@ export const POST = withUserAuth(async (req, personId) => {
       content: turnResult.reply,
     });
 
-    if (turnResult.done) {
-      const updatedTurns = [
-        ...turns,
-        { role: "assistant" as const, content: turnResult.reply },
-      ];
-      const draft = await draftProfileFromTranscript(person, updatedTurns);
-      return NextResponse.json({
-        reply: turnResult.reply,
-        done: true,
-        hooksCovered: turnResult.hooksCovered,
-        draft,
-      });
-    }
-
     return NextResponse.json({
       reply: turnResult.reply,
-      done: false,
+      done: turnResult.done,
+      readyToDraft: turnResult.done,
       hooksCovered: turnResult.hooksCovered,
     });
   } catch (err) {

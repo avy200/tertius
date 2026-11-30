@@ -46,11 +46,11 @@ export async function draftProfileFromTranscript(
         messages: [
           {
             role: "user",
-            content: `Execute method M1-interview-and-draft (Dual-Bio Draft Step) in the Interviewer register.
-Draft TWO optimum-length bios from ONLY what ${person.name || "the participant"} actually said below (zero fabricated facts, zero assumed pronouns!):
-1. "bio": 40-70 words (2-3 crisp sentences) in their own voice — user-facing, editable, safe for peer intros.
-2. "matching_brief" field (ALWAYS visibility: "matching_only"): 60-100 words written for Tertius's Matching Modality — distills what energizes them, what kind of counterpart gap/discipline would create spark, and any private context that must NEVER appear in intros.
-3. Structured hook fields ("obsession", "teachable", "ask", "past_lives", "wish_asked"): mark conversational hooks "shareable" and any sensitive/career-transition notes "matching_only".
+            content: `Draft a warm, observant, clever human bio and private matching brief from ONLY what ${person.name || "the participant"} actually said below (zero fabricated facts, zero assumed pronouns!).
+
+1. "bio": 2–3 short paragraphs separated by \\n\\n (~100–160 words). Insightful, smart, and human—never stiff résumé-speak. Mention their work and where their real expertise shows up, AND weave in who they are outside of work (unexpected curiosities, tastes, obsessions). Frame surprises naturally (e.g. "You might be surprised to find out...")—NEVER write clunky meta-phrases like "what people don't know about them". Keep it strictly free of anything they asked to keep private.
+2. "matching_brief" field (ALWAYS visibility: "matching_only"): 60–100 words written for Tertius's Matching Modality — distills what energizes them, what kind of counterpart gap/discipline would create spark, and any private context that must NEVER appear in intros.
+3. Quiet structured hook fields ("obsession", "teachable", "ask", "past_lives", "wish_asked"): concise strings grounded strictly in the transcript; mark conversational hooks "shareable" and sensitive notes "matching_only".
 
 Participant: ${person.name} (${person.role}, ${person.team})
 Transcript:
@@ -58,7 +58,7 @@ ${transcriptText}
 
 Return ONLY valid JSON:
 {
-  "bio": "40-70 words (2-3 sentences) in their own voice",
+  "bio": "2-3 insightful, human paragraphs separated by \\n\\n",
   "tags": ["3-6 lowercase tags"],
   "fields": [
     { "key": "obsession", "value": "...", "visibility": "shareable" },
