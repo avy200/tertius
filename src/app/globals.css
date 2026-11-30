@@ -24,7 +24,6 @@
   --hairline: rgba(122, 162, 247, 0.18);
 
   --font-pixel: "Press Start 2P", "VT323", ui-monospace, monospace;
-  --font-pixel-jp: "DotGothic16", "Hiragino Kaku Gothic ProN", sans-serif;
   --font-dos: "VT323", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-dos-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -44,10 +43,6 @@
   -webkit-font-smoothing: none;
 }
 
-.font-pixel-jp {
-  font-family: var(--font-pixel-jp);
-  -webkit-font-smoothing: none;
-}
 
 /* Subdued 8-bit chrome: smooth terminal periwinkle -> muted dusk-rose -> warm sand */
 .chrome-title {

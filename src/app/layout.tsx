@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource/press-start-2p/400.css";
-import "@fontsource/dotgothic16/400.css";
 import "@fontsource/vt323/400.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";

@@ -19,7 +19,7 @@ THREE.ColorManagement.enabled = false;
  *   Tokyo Tower (z -51) orange neon lattice standing in Manhattan's Lower East Side dip
  *   Manhattan (z -48)  real skyline seen from Brooklyn: One WTC → FiDi → LES dip → ESB, Vanderbilt,
  *                      Chrysler, 432 Park, Citigroup, with lit crowns
- *   waterfront (z -40) low-rise row carrying vertical neon signs (喫茶 = coffee house, 第三 = "the third")
+ *   waterfront (z -40) low-rise row with rooftop water tanks
  *   water (y -3)       dark wet grid with perspective-correct neon reflections
  *   rain               1px streaks
  *
@@ -38,21 +38,6 @@ const TOWER = { x: -2.8, z: -51, h: 11.5, base: 2.0 };
 const SKYTREE = { x: 14, h: 24 };
 const WATERFRONT_Z = -40;
 
-type Sign = {
-  text: string;
-  x: number;
-  bottom: number;
-  color: string;
-  hum?: boolean;
-};
-const SIGNS: Sign[] = [
-  { text: "喫茶", x: -11.8, bottom: -2.7, color: "#b8749e" },
-  { text: "東京", x: 12.4, bottom: -2.7, color: "#73daca" },
-  { text: "第三", x: -24, bottom: -2.8, color: "#d49a62", hum: true },
-  { text: "珈琲", x: 25, bottom: -2.6, color: "#c97a82" },
-];
-
-const PIXEL_JP_FONT = '"DotGothic16", "Hiragino Kaku Gothic ProN", sans-serif';
 
 // ---------------------------------------------------------------------------------------------
 // Shared GLSL
@@ -205,16 +190,6 @@ function reflectionGlsl(): string {
     [0, -95, 11.5, 0.5, "vec3(1.0, 0.32, 0.42)"], // sun
     [TOWER.x, TOWER.z, 0.9, 0.55, "vec3(1.0, 0.42, 0.16)"], // Tokyo Tower
     [SKYTREE.x, TOKYO_Z, 0.45, 0.35, "vec3(0.25, 0.85, 1.0)"], // Skytree
-    ...SIGNS.map((s): [number, number, number, number, string] => {
-      const c = new THREE.Color(s.color);
-      return [
-        s.x,
-        WATERFRONT_Z,
-        0.9,
-        0.55,
-        `vec3(${c.r.toFixed(3)}, ${c.g.toFixed(3)}, ${c.b.toFixed(3)})`,
-      ];
-    }),
   ];
   return sources
     .map(
@@ -693,7 +668,7 @@ function CameraRig() {
     const portrait = aspect < 1;
     camera.fov = fovFor(aspect);
     camera.aspect = aspect;
-    // Lens-shift so the skyline, neon signs and waterline sit cleanly above the compact mobile card
+    // Lens-shift so the skyline and waterline sit cleanly above the compact mobile card
     const target = portrait ? 0.44 : 0.42;
     const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const ndcY = (WATER_Y - CAM_Y) / (CAM_Z - MANHATTAN_Z) / t;
@@ -1100,136 +1075,6 @@ function Mist({
   );
 }
 
-const SIGN_CELL = 16; // DotGothic16 is drawn on a 16px grid
-const SIGN_PAD = 3;
-
-function signTexels(text: string): [number, number] {
-  const n = Array.from(text).length;
-  return [SIGN_CELL + SIGN_PAD * 2, n * (SIGN_CELL + 1) - 1 + SIGN_PAD * 2];
-}
-
-/** A real pixel-art sign: 1-bit glyphs from a 16px bitmap font, a coloured outline and a lit core. */
-function makeSignTexture(text: string, color: string): THREE.CanvasTexture {
-  const chars = Array.from(text);
-  const [W, H] = signTexels(text);
-
-  const maskCanvas = document.createElement("canvas");
-  maskCanvas.width = W;
-  maskCanvas.height = H;
-  const m = maskCanvas.getContext("2d", { willReadFrequently: true })!;
-  m.font = `${SIGN_CELL}px ${PIXEL_JP_FONT}`;
-  m.textAlign = "center";
-  m.textBaseline = "top";
-  m.fillStyle = "#fff";
-  chars.forEach((ch, i) =>
-    m.fillText(ch, Math.round(W / 2), SIGN_PAD + i * (SIGN_CELL + 1)),
-  );
-  const glyph = m.getImageData(0, 0, W, H).data;
-  const on = (x: number, y: number) =>
-    x >= 0 && y >= 0 && x < W && y < H && glyph[(y * W + x) * 4 + 3] > 110;
-
-  const c = new THREE.Color(color);
-  const tint = c.clone().lerp(new THREE.Color("#ffffff"), 0.72);
-  const plate = [12, 8, 26];
-  const out = new ImageData(W, H);
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      let rgb = plate;
-      const border = x === 1 || y === 1 || x === W - 2 || y === H - 2;
-      const edge = x === 0 || y === 0 || x === W - 1 || y === H - 1;
-      if (on(x, y)) rgb = [tint.r * 255, tint.g * 255, tint.b * 255];
-      else if (
-        on(x - 1, y) ||
-        on(x + 1, y) ||
-        on(x, y - 1) ||
-        on(x, y + 1) ||
-        border
-      )
-        rgb = [c.r * 255, c.g * 255, c.b * 255];
-      const o = (y * W + x) * 4;
-      out.data[o] = rgb[0];
-      out.data[o + 1] = rgb[1];
-      out.data[o + 2] = rgb[2];
-      out.data[o + 3] = edge ? 0 : 255;
-    }
-  }
-  m.putImageData(out, 0, 0);
-
-  const tex = new THREE.CanvasTexture(maskCanvas);
-  tex.colorSpace = THREE.NoColorSpace;
-  tex.magFilter = THREE.NearestFilter;
-  tex.minFilter = THREE.NearestFilter;
-  tex.generateMipmaps = false;
-  return tex;
-}
-
-function makeGlowTexture(): THREE.CanvasTexture {
-  const c = document.createElement("canvas");
-  c.width = c.height = 64;
-  const ctx = c.getContext("2d")!;
-  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, "rgba(255,255,255,1)");
-  g.addColorStop(0.4, "rgba(255,255,255,0.35)");
-  g.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 64, 64);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.NoColorSpace;
-  return tex;
-}
-
-function NeonSign({ sign, glowTex }: { sign: Sign; glowTex: THREE.Texture }) {
-  const tex = useMemo(() => makeSignTexture(sign.text, sign.color), [sign]);
-  useEffect(() => () => tex.dispose(), [tex]);
-  const signMat = useRef<THREE.MeshBasicMaterial>(null);
-  const glowMat = useRef<THREE.MeshBasicMaterial>(null);
-  const t = useClock();
-
-  // One texel per art pixel at the waterfront's depth
-  const unit = useWorldPerPixel(WATERFRONT_Z);
-  const [tw, th] = signTexels(sign.text);
-  const width = tw * unit;
-  const height = th * unit;
-  const y = sign.bottom + height / 2;
-
-  useFrame(() => {
-    if (!sign.hum) return;
-    const time = t.current;
-    // Mains hum with a rare tube stutter
-    const cyc = (time * 0.11) % 1;
-    const stutter = cyc < 0.025 ? (Math.sin(time * 90) > 0 ? 0.2 : 0.9) : 1;
-    const v = (0.9 + 0.1 * Math.sin(time * 50)) * stutter;
-    if (signMat.current) signMat.current.opacity = v;
-    if (glowMat.current) glowMat.current.opacity = 0.5 * v;
-  });
-
-  return (
-    <group position={[sign.x, y, WATERFRONT_Z + 0.2]}>
-      <mesh position={[0, 0, -0.05]} scale={[width * 3.2, height * 1.4, 1]}>
-        <planeGeometry />
-        <meshBasicMaterial
-          ref={glowMat}
-          map={glowTex}
-          color={sign.color}
-          transparent
-          opacity={0.5}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-        />
-      </mesh>
-      <mesh>
-        <planeGeometry args={[width, height]} />
-        <meshBasicMaterial ref={signMat} map={tex} transparent />
-      </mesh>
-      {/* bracket to the building */}
-      <mesh position={[0, -height / 2 - 0.25, -0.02]}>
-        <planeGeometry args={[unit * 2, 0.5]} />
-        <meshBasicMaterial color="#05060c" />
-      </mesh>
-    </group>
-  );
-}
-
 function Waterfront() {
   const material = useBuildingMaterial(WATERFRONT_LOOK);
   const geometry = useMemo(() => {
@@ -1239,9 +1084,8 @@ function Waterfront() {
     while (x < 110) {
       const w = 1.4 + rand() * 2.8;
       const mid = x + w / 2;
-      const nearSign = SIGNS.some((s) => Math.abs(s.x - mid) < w / 2 + 0.6);
       const centre = Math.abs(mid + 1) < 7;
-      const maxH = centre ? 1.1 : nearSign ? 2.4 : 3.4;
+      const maxH = centre ? 1.1 : 3.4;
       const h = 0.5 + rand() * maxH;
       const pts: P[] = [
         [x, 0],
@@ -1267,36 +1111,8 @@ function Waterfront() {
     return new THREE.ShapeGeometry(shapes);
   }, []);
   useEffect(() => () => geometry.dispose(), [geometry]);
-  const glowTex = useMemo(() => makeGlowTexture(), []);
-  useEffect(() => () => glowTex.dispose(), [glowTex]);
 
-  // Signs are rasterised from the bitmap font, so wait for its glyphs (bounded, never blocks the scene)
-  const [fontReady, setFontReady] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    const glyphs = SIGNS.map((x) => x.text).join("");
-    Promise.race([
-      document.fonts.load(`${SIGN_CELL}px "DotGothic16"`, glyphs),
-      new Promise((r) => window.setTimeout(r, 2500)),
-    ])
-      .catch(() => undefined)
-      .finally(() => alive && setFontReady(true));
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  return (
-    <group>
-      <mesh
-        geometry={geometry}
-        material={material}
-        position={[0, WATER_Y, WATERFRONT_Z]}
-      />
-      {fontReady &&
-        SIGNS.map((s) => <NeonSign key={s.text} sign={s} glowTex={glowTex} />)}
-    </group>
-  );
+  return <mesh geometry={geometry} material={material} position={[0, WATER_Y, WATERFRONT_Z]} />;
 }
 
 function Water() {

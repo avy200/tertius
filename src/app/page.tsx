@@ -89,14 +89,12 @@ export default function LandingPage() {
         aria-label="Sign in or join Tertius"
         className="pixel-panel mx-auto w-full max-w-[400px] px-4 pb-4 pt-5 sm:px-6 sm:pb-5 sm:pt-6"
       >
-        <h1 className="phosphor font-dos text-[29px] leading-[1.04] text-[#e2eaf6] sm:text-[33px]">
-          Curated 45-minute
-          <br />
-          coffee chats out of office.
+        <h1 className="phosphor font-dos text-balance text-[29px] leading-[1.04] text-[#e2eaf6] sm:text-[33px]">
+          Curated 45-minute coffee&nbsp;chats out&nbsp;of&nbsp;office.
         </h1>
         <p className="mt-2.5 text-pretty text-[12.5px] leading-[1.5] text-[#8c9bb8]">
-          Tertius is an AI that matches coworkers for great conversations. It learns how you think
-          and books the right&nbsp;cafe.
+          Tertius is an AI that matches coworkers for great conversations. It gets to know you,
+          then finds someone worth meeting and a time that suits you&nbsp;both.
         </p>
 
         {step === "phone" ? (
