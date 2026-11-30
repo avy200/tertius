@@ -113,7 +113,7 @@ Return ONLY valid JSON matching ShortlistOutput:
 }`,
       },
     ],
-    maxTokens: 2500,
+    maxTokens: 16000,
   });
 
   const shortlist = ShortlistOutputSchema.parse(extractJsonFromModelText(pass1.text));
@@ -199,7 +199,7 @@ Return ONLY valid JSON matching DecideOutput:
 }`,
       },
     ],
-    maxTokens: 2500,
+    maxTokens: 16000,
   });
 
   const decide = DecideOutputSchema.parse(extractJsonFromModelText(pass2.text));

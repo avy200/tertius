@@ -79,7 +79,7 @@ Return ONLY valid JSON matching:
 }`,
         },
       ],
-      maxTokens: 1200,
+      maxTokens: 8000,
     });
     brief = MatchBriefOutputSchema.parse(extractJsonFromModelText(briefRes.text));
   } catch {
@@ -130,7 +130,7 @@ Match Brief:
 ${JSON.stringify(brief, null, 2)}`,
           },
         ],
-        maxTokens: 800,
+        maxTokens: 6000,
       });
       body = noteRes.text.trim();
     } catch {

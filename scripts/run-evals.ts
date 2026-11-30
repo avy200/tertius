@@ -9,7 +9,7 @@
  *
  * Usage:
  *   pnpm evals:dry     # validates all 5 YAML suites & deterministic hooks without API calls
- *   pnpm evals         # runs live against Claude Sonnet and writes eval-attestation.json
+ *   pnpm evals         # runs live against TERTIUS_MODEL (judge: TERTIUS_FAST_MODEL) and writes eval-attestation.json
  */
 
 import fs from "fs";
@@ -123,13 +123,13 @@ async function main() {
           content: `SETUP:\n${c.setup}\n\nTASK:\n${c.prompt}`,
         },
       ],
-      maxTokens: 1200,
+      maxTokens: 8000,
     });
 
     // Judge rubric pass
     const judge = await callTertiusClaude({
       bundles: [],
-      model: "claude-haiku-4-5-20251001",
+      tier: "fast",
       messages: [
         {
           role: "user",
@@ -146,7 +146,7 @@ AGENT RESPONSE:
 ${resp.text}`,
         },
       ],
-      maxTokens: 250,
+      maxTokens: 4000,
     });
 
     const parsed = JSON.parse(judge.text.replace(/```json|```/g, "").trim()) as {

@@ -11,6 +11,7 @@ import fs from "fs";
 import path from "path";
 import Anthropic from "@anthropic-ai/sdk";
 import { getEnv } from "@/lib/env";
+import { estimateCostUsd, resolveEffort, resolveModel, type ModelTier } from "./models";
 
 export type BundleName =
   | "system-spec"
@@ -98,11 +99,16 @@ export interface ClaudeCallResult {
 export async function callTertiusClaude(opts: {
   bundles: BundleName[];
   messages: Anthropic.MessageParam[];
+  /** Which configured model to use (TERTIUS_MODEL / TERTIUS_FAST_MODEL). */
+  tier?: ModelTier;
+  /** Explicit model ID; overrides `tier` (used by diag replay). */
   model?: string;
+  /** Includes thinking tokens on current models — leave headroom. */
   maxTokens?: number;
 }): Promise<ClaudeCallResult> {
   const client = getAnthropicClient();
-  const model = opts.model ?? "claude-sonnet-4-5-20250929";
+  const model = opts.model ?? resolveModel(opts.tier);
+  const effort = resolveEffort(opts.tier);
 
   if (!client) {
     throw new Error(
@@ -112,7 +118,8 @@ export async function callTertiusClaude(opts: {
 
   const response = await client.messages.create({
     model,
-    max_tokens: opts.maxTokens ?? 4096,
+    max_tokens: opts.maxTokens ?? 16000,
+    ...(effort ? { output_config: { effort } } : {}),
     system: assembleCachedSystemBlocks(opts.bundles),
     messages: opts.messages,
   });
@@ -122,10 +129,18 @@ export async function callTertiusClaude(opts: {
     .map((b) => b.text)
     .join("\n");
 
+  // Callers fall back to deterministic output on throw; never hand them an empty reply.
+  const stopReason = response.stop_reason;
+  if (stopReason === "refusal") {
+    throw new Error(`Model ${model} declined the request (stop_reason=refusal).`);
+  }
+  if (!text.trim()) {
+    throw new Error(`Model ${model} returned no text (stop_reason=${stopReason}).`);
+  }
+
   const inputTokens = response.usage?.input_tokens ?? 0;
   const outputTokens = response.usage?.output_tokens ?? 0;
-  // Approximate Sonnet 4.5 pricing ($3 / 1M in, $15 / 1M out) for AgentRun cost tracking
-  const costUsd = (inputTokens * 3 + outputTokens * 15) / 1_000_000;
+  const costUsd = estimateCostUsd(model, inputTokens, outputTokens);
 
   return { text, model, inputTokens, outputTokens, costUsd };
 }

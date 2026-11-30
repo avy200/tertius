@@ -14,6 +14,13 @@ export interface EnvConfig {
   anthropicApiKey: string | undefined;
   aiGatewayBaseUrl: string | undefined;
   aiGatewayApiKey: string | undefined;
+  /** Model for judgment work (matching, intros, profile drafts, evals). */
+  tertiusModel: string;
+  /** Model for light, latency-sensitive work (interview turns, eval judge). */
+  tertiusFastModel: string;
+  /** Optional effort (low|medium|high|xhigh|max) per tier; unset = model default. */
+  tertiusEffort: string | undefined;
+  tertiusFastEffort: string | undefined;
   telnyxApiKey: string | undefined;
   telnyxVerifyProfileId: string | undefined;
   telnyxFromNumber: string | undefined;
@@ -36,6 +43,10 @@ export function getEnv(): EnvConfig {
     anthropicApiKey: process.env.ANTHROPIC_API_KEY || undefined,
     aiGatewayBaseUrl: process.env.AI_GATEWAY_BASE_URL || undefined,
     aiGatewayApiKey: process.env.AI_GATEWAY_API_KEY || undefined,
+    tertiusModel: process.env.TERTIUS_MODEL || "claude-sonnet-5-5",
+    tertiusFastModel: process.env.TERTIUS_FAST_MODEL || "claude-haiku-5-5",
+    tertiusEffort: process.env.TERTIUS_EFFORT || undefined,
+    tertiusFastEffort: process.env.TERTIUS_FAST_EFFORT || undefined,
     telnyxApiKey: process.env.TELNYX_API_KEY || undefined,
     telnyxVerifyProfileId: process.env.TELNYX_VERIFY_PROFILE_ID || undefined,
     telnyxFromNumber: process.env.TELNYX_FROM_NUMBER || undefined,
