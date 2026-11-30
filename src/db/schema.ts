@@ -122,10 +122,6 @@ export const matches = pgTable("matches", {
   cafeId: text("cafe_id").references(() => cafes.id),
   menuOrder: jsonb("menu_order").$type<string[]>().notNull().default([]),
   cafeSetBy: text("cafe_set_by"),
-  googleEventId: text("google_event_id"),
-  googleEventOwnerId: text("google_event_owner_id").references(() => persons.id, {
-    onDelete: "set null",
-  }),
   createdByRun: text("created_by_run"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),

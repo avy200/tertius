@@ -39,7 +39,7 @@ export default function AvailabilityPage() {
     const params = new URLSearchParams(window.location.search);
     const calParam = params.get("calendar");
     if (calParam === "connected") {
-      setBanner("Google Calendar connected. Tertius will read busy blocks only and send invites on confirmation.");
+      setBanner("Google Calendar connected. Tertius reads busy timestamps only and never edits your calendar.");
     } else if (calParam === "denied") {
       setBanner("Google Calendar connection was cancelled. You can connect anytime or set preferred hours below.");
     } else if (calParam === "error" || calParam === "invalid_state") {
@@ -134,7 +134,7 @@ export default function AvailabilityPage() {
             <div>
               <h2 className="text-sm font-semibold text-white">Google Calendar</h2>
               <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                Reads <span className="text-slate-200">busy timestamps only</span> (never event titles or attendees). Sends a calendar invite only after everyone confirms, and updates the location once a cafe is picked.
+                Reads <span className="text-slate-200">busy timestamps only</span> (never event titles, attendees, or edits to your calendar). Confirmed matches include one-click Add-to-Calendar and `.ics` links.
               </p>
             </div>
             {calendar?.connected ? (

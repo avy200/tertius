@@ -8,7 +8,6 @@
 import { getDb, schema } from "@/db";
 import { eq, inArray } from "drizzle-orm";
 import { formatSlot } from "@/lib/time";
-import { getCalendarProvider } from "@/lib/google-calendar";
 import { getNotifier } from "@/lib/notifier";
 import { buildSignedLink } from "@/lib/auth";
 
@@ -69,17 +68,6 @@ export async function sweepDefaultCafes(now: Date = new Date()): Promise<number>
         .limit(1);
       const cafe = cafeRows[0];
       if (cafe) {
-        if (m.googleEventId && m.googleEventOwnerId) {
-          try {
-            await getCalendarProvider().updateMatchEventLocation({
-              ownerPersonId: m.googleEventOwnerId,
-              eventId: m.googleEventId,
-              location: `${cafe.name}, ${cafe.address}`,
-            });
-          } catch {
-            // Non-fatal: SMS and ICS fallback still deliver the meeting point
-          }
-        }
         const memberRows = await db
           .select()
           .from(schema.persons)

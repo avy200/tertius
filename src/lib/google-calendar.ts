@@ -1,10 +1,9 @@
 /**
- * google-calendar.ts — Google Workspace Calendar OAuth + Free/Busy + Invites (DP2, server-only)
+ * google-calendar.ts — Google Calendar OAuth Free/Busy Adapter (DP2, server-only)
  *
- * - Minimal Google OAuth scopes:
- *     1. `calendar.freebusy` — opaque busy timestamps only (never event titles or attendees)
- *     2. `calendar.events`   — create confirmed coffee invite & update location when cafe is chosen
- *     3. `userinfo.email`    — display which Workspace email is connected
+ * - Strictly read-only, non-sensitive OAuth scopes:
+ *     1. `calendar.freebusy` — opaque busy timestamps only (never event titles, attendees, or edits)
+ *     2. `userinfo.email`    — display which Google email is connected
  * - OAuth tokens are encrypted at rest with AES-256-GCM before writing to `google_calendar_tokens`.
  * - Separated from client-safe `src/lib/calendar.ts` (URL/ICS builders) so client bundles never pull `@/db`.
  */
@@ -12,12 +11,11 @@
 import crypto from "crypto";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
-import { CHAT_DURATION_MINUTES, type TimeInterval } from "./domain";
+import type { TimeInterval } from "./domain";
 import { getEnv } from "./env";
 
 export const GOOGLE_CALENDAR_SCOPES = [
   "https://www.googleapis.com/auth/calendar.freebusy",
-  "https://www.googleapis.com/auth/calendar.events",
   "https://www.googleapis.com/auth/userinfo.email",
 ];
 
@@ -284,28 +282,11 @@ async function getValidAccessToken(personId: string): Promise<string | null> {
 }
 
 // ---------------------------------------------------------------------------
-// 3. CalendarProvider Interface & GoogleCalendarProvider
+// 3. CalendarProvider Interface & GoogleCalendarProvider (Read-Only Free/Busy)
 // ---------------------------------------------------------------------------
-
-export interface CreateMatchEventInput {
-  memberIds: string[];
-  attendeeEmails: string[];
-  startUtc: Date;
-  title: string;
-  description: string;
-  location: string;
-}
 
 export interface CalendarProvider {
   getFreeBusy(personId: string, timeMin: Date, timeMax: Date): Promise<TimeInterval[] | null>;
-  createMatchEvent(
-    input: CreateMatchEventInput
-  ): Promise<{ eventId: string; ownerPersonId: string } | null>;
-  updateMatchEventLocation(opts: {
-    ownerPersonId: string;
-    eventId: string;
-    location: string;
-  }): Promise<boolean>;
 }
 
 class GoogleCalendarProvider implements CalendarProvider {
@@ -365,74 +346,6 @@ class GoogleCalendarProvider implements CalendarProvider {
       .where(eq(schema.googleCalendarTokens.personId, personId));
 
     return intervals;
-  }
-
-  async createMatchEvent(
-    input: CreateMatchEventInput
-  ): Promise<{ eventId: string; ownerPersonId: string } | null> {
-    if (!isGoogleCalendarConfigured()) return null;
-
-    let ownerPersonId: string | null = null;
-    let accessToken: string | null = null;
-    for (const pid of input.memberIds) {
-      const tok = await getValidAccessToken(pid);
-      if (tok) {
-        ownerPersonId = pid;
-        accessToken = tok;
-        break;
-      }
-    }
-    if (!ownerPersonId || !accessToken) return null;
-
-    const endUtc = new Date(input.startUtc.getTime() + CHAT_DURATION_MINUTES * 60_000);
-    const res = await fetch(
-      "https://www.googleapis.com/calendar/v3/calendars/primary/events?sendUpdates=all",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          summary: input.title,
-          description: input.description,
-          location: input.location,
-          start: { dateTime: input.startUtc.toISOString(), timeZone: "America/New_York" },
-          end: { dateTime: endUtc.toISOString(), timeZone: "America/New_York" },
-          attendees: input.attendeeEmails.map((email) => ({ email })),
-          reminders: { useDefault: true },
-        }),
-      }
-    );
-
-    if (!res.ok) return null;
-    const created = (await res.json()) as { id?: string };
-    if (!created.id) return null;
-    return { eventId: created.id, ownerPersonId };
-  }
-
-  async updateMatchEventLocation(opts: {
-    ownerPersonId: string;
-    eventId: string;
-    location: string;
-  }): Promise<boolean> {
-    if (!isGoogleCalendarConfigured()) return false;
-    const accessToken = await getValidAccessToken(opts.ownerPersonId);
-    if (!accessToken) return false;
-
-    const res = await fetch(
-      `https://www.googleapis.com/calendar/v3/calendars/primary/events/${encodeURIComponent(opts.eventId)}?sendUpdates=all`,
-      {
-        method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ location: opts.location }),
-      }
-    );
-
-    return res.ok;
   }
 }
 
