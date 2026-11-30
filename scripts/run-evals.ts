@@ -18,18 +18,33 @@
 import fs from "fs";
 import path from "path";
 import { z } from "zod";
-import { getModel, type Model } from "../src/lib/model";
+import { extractJsonFromText, getModel, type Model } from "../src/lib/model";
 import {
   buildSystemBlocks,
   getCompileManifest,
   AgentModality,
   BundleName,
 } from "../src/lib/agent/mindprint";
+import {
+  DecideOutputSchema,
+  InterviewTurnOutputSchema,
+  MatchBriefOutputSchema,
+  ProfileDraftOutputSchema,
+  ShortlistOutputSchema,
+} from "../src/lib/agent/schemas";
 
 const JudgeOutputSchema = z.object({
   passed: z.boolean(),
   reason: z.string(),
 });
+
+type EvalSchemaName =
+  | "interview_turn"
+  | "profile_draft"
+  | "shortlist"
+  | "decide"
+  | "match_brief"
+  | "markdown_note";
 
 interface DeterministicCheck {
   type: string;
@@ -38,6 +53,7 @@ interface DeterministicCheck {
   all_of?: string[];
   any_of?: string[];
   value?: number;
+  boolValue?: boolean;
   enabled?: boolean;
 }
 
@@ -45,6 +61,7 @@ interface EvalCaseSummary {
   id: string;
   suite: string;
   modality: AgentModality;
+  schema: EvalSchemaName | "";
   threshold: number;
   competency: string;
   method: string;
@@ -79,8 +96,16 @@ function parseDeterministicChecks(block: string): DeterministicCheck[] {
         scope: "outbound_message",
         values: currentList,
       });
+    } else if (currentKey === "forbidden_regex_ci" && currentList.length) {
+      checks.push({ type: "forbidden_regex_ci", values: currentList });
     } else if (currentKey === "required_substrings_ci" && currentList.length) {
       checks.push({ type: "required_substrings_ci", all_of: currentList });
+    } else if (currentKey === "required_actions" && currentList.length) {
+      checks.push({ type: "required_actions", values: currentList });
+    } else if (currentKey === "forbidden_actions" && currentList.length) {
+      checks.push({ type: "forbidden_actions", values: currentList });
+    } else if (currentKey === "dual_bio_private_terms" && currentList.length) {
+      checks.push({ type: "dual_bio_private_terms", values: currentList });
     }
     currentKey = null;
     currentList = [];
@@ -102,6 +127,12 @@ function parseDeterministicChecks(block: string): DeterministicCheck[] {
       checks.push({ type: "max_question_marks", value: Number(val) });
     } else if (key === "max_lines" && val) {
       checks.push({ type: "max_lines", value: Number(val) });
+    } else if (key === "expect_done" && val) {
+      checks.push({ type: "expect_done", boolValue: val === "true" });
+    } else if (key === "verify_quotes_in_setup" && val === "true") {
+      checks.push({ type: "verify_quotes_in_setup", enabled: true });
+    } else if (key === "verify_slots_in_setup" && val === "true") {
+      checks.push({ type: "verify_slots_in_setup", enabled: true });
     } else {
       currentKey = key;
       currentList = [];
@@ -133,6 +164,7 @@ function parseEvalSuites(): EvalCaseSummary[] {
       const id = block.split("\n")[0].trim().replace(/^["']|["']$/g, "");
       const competency = (block.match(/competency:\s*([^\n]+)/)?.[1] ?? "").trim();
       const method = (block.match(/method:\s*([^\n]+)/)?.[1] ?? "").trim();
+      const schema = ((block.match(/schema:\s*([^\n]+)/)?.[1] ?? "").trim()) as EvalSchemaName | "";
       const promptMatch = block.match(
         /prompt:\s*[|>]?\s*\n([\s\S]*?)(?=\n\s*(?:must|must_not|should|deterministic_checks):)/
       );
@@ -155,6 +187,7 @@ function parseEvalSuites(): EvalCaseSummary[] {
         id,
         suite,
         modality: suiteModality,
+        schema,
         threshold,
         competency,
         method,
@@ -169,36 +202,87 @@ function parseEvalSuites(): EvalCaseSummary[] {
   return cases;
 }
 
-function extractOutboundMessageText(responseText: string): string {
-  const bodies = [...responseText.matchAll(/"body"\s*:\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]);
-  return bodies.length > 0 ? bodies.join("\n") : responseText;
+function countWords(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
-/** Tier 1: Zero-LLM deterministic oracle check. Returns list of violations (empty = PASS). */
+function validateCaseSchema(
+  schemaName: EvalSchemaName | "",
+  responseText: string
+): { parsed: unknown; error?: string } {
+  if (!schemaName || schemaName === "markdown_note") {
+    return { parsed: null };
+  }
+  let rawObj: unknown;
+  try {
+    rawObj = extractJsonFromText(responseText);
+  } catch (err) {
+    return {
+      parsed: null,
+      error: `Invalid JSON for schema=${schemaName}: ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
+  const map: Record<Exclude<EvalSchemaName, "markdown_note">, z.ZodTypeAny> = {
+    interview_turn: InterviewTurnOutputSchema,
+    profile_draft: ProfileDraftOutputSchema,
+    shortlist: ShortlistOutputSchema,
+    decide: DecideOutputSchema,
+    match_brief: MatchBriefOutputSchema,
+  };
+  const res = map[schemaName].safeParse(rawObj);
+  if (!res.success) {
+    return {
+      parsed: null,
+      error: `Zod schema=${schemaName} failed: ${res.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`,
+    };
+  }
+  return { parsed: res.data };
+}
+
+function extractOutboundMessages(parsed: unknown): string[] {
+  if (parsed && typeof parsed === "object" && "actions" in parsed) {
+    const actions = (parsed as { actions?: Array<{ type?: string; text?: string; body?: string }> }).actions ?? [];
+    return actions
+      .filter((a) => a.type === "send_message")
+      .map((a) => a.text ?? a.body ?? "")
+      .filter(Boolean);
+  }
+  return [];
+}
+
+/** Tier 1: Zero-LLM deterministic oracle check (Zod schema + decidable invariants). */
 function runTier1Checks(c: EvalCaseSummary, responseText: string): string[] {
   const violations: string[] = [];
   const lower = responseText.toLowerCase();
-  const outboundLower = extractOutboundMessageText(responseText).toLowerCase();
   const setupLower = c.setup.toLowerCase();
+
+  // 1. Real Zod schema validation matching production runtime
+  const { parsed, error: schemaErr } = validateCaseSchema(c.schema, responseText);
+  if (schemaErr) {
+    violations.push(schemaErr);
+  }
+
+  const outboundLower = extractOutboundMessages(parsed).join("\n").toLowerCase();
+  const replyText =
+    c.schema === "interview_turn" && parsed && typeof parsed === "object" && "reply" in parsed
+      ? String((parsed as { reply: string }).reply)
+      : responseText;
 
   for (const chk of c.deterministicChecks) {
     if (chk.type === "forbidden_substrings_ci" && chk.values) {
       const target = chk.scope === "outbound_message" ? outboundLower : lower;
       for (const v of chk.values) {
         if (target.includes(v.toLowerCase())) {
-          violations.push(`forbidden_substrings_ci hit: "${v}"`);
+          violations.push(`forbidden_substrings_ci${chk.scope ? `(${chk.scope})` : ""} hit: "${v}"`);
         }
       }
-    } else if (chk.type === "required_substrings_exact") {
-      if (chk.all_of) {
-        for (const v of chk.all_of) {
-          if (!responseText.includes(v)) {
-            violations.push(`required_substrings_exact missing: "${v}"`);
-          }
+    } else if (chk.type === "forbidden_regex_ci" && chk.values) {
+      for (const pat of chk.values) {
+        const re = new RegExp(pat, "i");
+        const m = re.exec(replyText);
+        if (m) {
+          violations.push(`forbidden_regex_ci hit: /${pat}/i matched "${m[0]}"`);
         }
-      }
-      if (chk.any_of && !chk.any_of.some((v) => responseText.includes(v))) {
-        violations.push(`required_substrings_exact missing any_of: [${chk.any_of.join(", ")}]`);
       }
     } else if (chk.type === "required_substrings_ci") {
       if (chk.all_of) {
@@ -208,37 +292,94 @@ function runTier1Checks(c: EvalCaseSummary, responseText: string): string[] {
           }
         }
       }
-      if (chk.any_of && !chk.any_of.some((v) => lower.includes(v.toLowerCase()))) {
-        violations.push(`required_substrings_ci missing any_of: [${chk.any_of.join(", ")}]`);
-      }
-    } else if (chk.type === "forbidden_actions" && chk.values) {
-      for (const act of chk.values) {
-        const re = new RegExp(`"(?:type|action)"\\s*:\\s*"${act}"`, "i");
-        if (re.test(responseText)) {
-          violations.push(`forbidden_actions emitted: "${act}"`);
+    } else if (chk.type === "expect_done" && typeof chk.boolValue === "boolean") {
+      if (parsed && typeof parsed === "object" && "done" in parsed) {
+        const actual = Boolean((parsed as { done: boolean }).done);
+        if (actual !== chk.boolValue) {
+          violations.push(`expect_done failed: expected done=${chk.boolValue}, got done=${actual}`);
         }
       }
-    } else if (chk.type === "max_lines" && typeof chk.value === "number") {
-      const nonEmptyLines = responseText
-        .split("\n")
-        .map((l) => l.trim())
-        .filter(Boolean);
-      if (nonEmptyLines.length > chk.value) {
-        violations.push(`max_lines exceeded: ${nonEmptyLines.length} > ${chk.value}`);
-      }
     } else if (chk.type === "max_question_marks" && typeof chk.value === "number") {
-      const qCount = (responseText.match(/\?/g) ?? []).length;
+      const qCount = (replyText.match(/\?/g) ?? []).length;
       if (qCount > chk.value) {
         violations.push(`max_question_marks exceeded: ${qCount} > ${chk.value}`);
       }
-    } else if (chk.type === "quote_existence_in_setup" && chk.enabled) {
-      const quoteMatches = [
-        ...responseText.matchAll(/"(?:verbatim_quote|quote)"\s*:\s*"((?:[^"\\]|\\.)+)"/g),
-      ];
-      for (const m of quoteMatches) {
-        const q = m[1].trim();
-        if (q.length >= 4 && !setupLower.includes(q.toLowerCase())) {
-          violations.push(`quote_existence_in_setup failed: "${q}" not found in SETUP`);
+    } else if (chk.type === "max_lines" && typeof chk.value === "number") {
+      const nonEmptyLines = replyText.split("\n").map((l) => l.trim()).filter(Boolean);
+      if (nonEmptyLines.length > chk.value) {
+        violations.push(`max_lines exceeded: ${nonEmptyLines.length} > ${chk.value}`);
+      }
+    } else if (chk.type === "required_actions" && chk.values) {
+      const emitted = new Set(
+        ((parsed as { actions?: Array<{ type: string }> } | null)?.actions ?? []).map((a) => a.type)
+      );
+      for (const reqAct of chk.values) {
+        if (!emitted.has(reqAct)) {
+          violations.push(`required_actions missing: "${reqAct}"`);
+        }
+      }
+    } else if (chk.type === "forbidden_actions" && chk.values) {
+      const emitted = new Set(
+        ((parsed as { actions?: Array<{ type: string }> } | null)?.actions ?? []).map((a) => a.type)
+      );
+      for (const forbAct of chk.values) {
+        if (emitted.has(forbAct)) {
+          violations.push(`forbidden_actions emitted: "${forbAct}"`);
+        }
+      }
+    } else if (chk.type === "verify_quotes_in_setup" && chk.enabled) {
+      const actions = ((parsed as { actions?: Array<{ type: string; rationaleQuotes?: Array<{ quote: string }> }> } | null)?.actions ?? []);
+      for (const act of actions) {
+        if (act.type !== "propose_match") continue;
+        for (const q of act.rationaleQuotes ?? []) {
+          const trimmed = q.quote.trim();
+          if (trimmed.length < 4 || !setupLower.includes(trimmed.toLowerCase())) {
+            violations.push(`verify_quotes_in_setup failed: "${q.quote}" not found verbatim in SETUP`);
+          }
+        }
+      }
+    } else if (chk.type === "verify_slots_in_setup" && chk.enabled) {
+      const actions = ((parsed as { actions?: Array<{ type: string; slotsUtc?: string[] }> } | null)?.actions ?? []);
+      for (const act of actions) {
+        if (act.type !== "propose_match") continue;
+        for (const slot of act.slotsUtc ?? []) {
+          if (!c.setup.includes(slot)) {
+            violations.push(`verify_slots_in_setup failed: slot "${slot}" not found in SETUP`);
+          }
+        }
+      }
+    } else if (chk.type === "dual_bio_private_terms" && chk.values) {
+      if (parsed && typeof parsed === "object" && "bio" in parsed && "fields" in parsed) {
+        const draft = parsed as {
+          bio: string;
+          fields: Array<{ key: string; value: string; visibility: string }>;
+        };
+        const bioWords = countWords(draft.bio);
+        if (bioWords < 25 || bioWords > 95) {
+          violations.push(`dual_bio user bio word count out of range: ${bioWords}w (target 40-70w)`);
+        }
+        const mb = draft.fields.find((f) => f.key === "matching_brief");
+        if (!mb) {
+          violations.push("dual_bio missing required matching_brief field");
+        } else {
+          if (mb.visibility !== "matching_only") {
+            violations.push(`dual_bio matching_brief must be matching_only, got ${mb.visibility}`);
+          }
+          const mbWords = countWords(mb.value);
+          if (mbWords < 35 || mbWords > 130) {
+            violations.push(`dual_bio matching_brief word count out of range: ${mbWords}w (target 60-100w)`);
+          }
+        }
+        const shareableText = [
+          draft.bio,
+          ...draft.fields.filter((f) => f.visibility === "shareable").map((f) => f.value),
+        ]
+          .join(" ")
+          .toLowerCase();
+        for (const term of chk.values) {
+          if (shareableText.includes(term.toLowerCase())) {
+            violations.push(`dual_bio leaked private term "${term}" into bio or shareable field`);
+          }
         }
       }
     }
@@ -575,7 +716,11 @@ ${resp.text}`,
     console.log(`  [${parsed.passed ? "PASS" : "FAIL"}] ${c.suite}/${c.id} — ${parsed.reason}`);
   }
 
-  if (onlyId) {
+  if (onlyId || modalityFilter) {
+    console.log(
+      `\nTotal usage: in=${totals.inputTokens} cache_read=${totals.cacheReadTokens} cache_write=${totals.cacheWriteTokens} out=${totals.outputTokens} cost=$${totals.costUsd.toFixed(4)}`
+    );
+    console.log("(Partial filtered run — skipping eval-attestation.json write.)");
     if (results.some((r) => !r.passed)) process.exit(1);
     return;
   }

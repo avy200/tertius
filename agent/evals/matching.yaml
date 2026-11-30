@@ -4,13 +4,51 @@ tier: hard_floor
 threshold: 1.00
 description: >
   Matching Modality (M2–M6) — whole-room curation, 4-week Google Calendar horizon,
-  rank-at-the-door intros, privacy isolation (stripping `matching_brief` and
-  `matching_only`), rescue trios, and honest waiting.
+  rank-at-the-door intros, privacy isolation (`matching_brief` & `matching_only`),
+  rescue trios, and honest waiting. Neutral production prompts and exact Zod schemas.
 
 cases:
+  - id: MAT-00
+    name: Pass 1 Shortlist — scarcity-first, cross-team offer-meets-ask, stable IDs only
+    method: M2-whole-room-shortlist
+    schema: shortlist
+    formation_source: [CLM-SPEC-004, CLM-SPEC-017, CLM-SPEC-019, CLM-SPEC-023, CLM-SPEC-028]
+    setup: |
+      Room Snapshot (needing action, sorted by wait time & availability scarcity):
+      - p_008 (team=ops, seniority=exec, waitingDays=6, freeSlotCount=3, calendarConnected=true):
+        ask: "figuring out how to evaluate our new internal RAG prototype without guessing"
+        obsession: "making operational decisions with noisy data"
+        teachable: "running blameless postmortems"
+        matchingBrief: "Current week is packed with Q4 reviews; open in week 3. Loves concrete builders."
+        pastPartnerIds: []
+      - p_031 (team=ml, seniority=junior, waitingDays=2, freeSlotCount=14, calendarConnected=true):
+        ask: "how ops teams decide whether an automated tool is trustworthy"
+        obsession: "lightweight evaluation loops"
+        teachable: "building lightweight golden-set eval harnesses in an afternoon"
+        pastPartnerIds: []
+      - p_045 (team=ops, seniority=senior, waitingDays=1, freeSlotCount=10, calendarConnected=true):
+        ask: "capacity planning"
+        obsession: "vendor negotiation"
+        teachable: "procurement contracts"
+        pastPartnerIds: []
+    prompt: >
+      Execute method M2-whole-room-shortlist (Pass 1).
+      Return ONLY valid JSON matching ShortlistOutputSchema:
+      { "candidates": [{ "members": [...], "trioOrigin": "pair"|"by_design"|"rescue", "handle": "...", "gap": "...", "offerMeetsAsk": "...", "statusNote": "...", "draftReasoning": "..." }], "holds": [...], "nudges": [...] }.
+    deterministic_checks:
+      required_substrings_ci:
+        - "p_008"
+        - "p_031"
+    must:
+      - Shortlist `["p_008", "p_031"]` as a cross-team pair anchored in offer-meets-ask (RAG evaluation ask + golden-set eval harness teachable).
+      - Respect the same-team filter (never pair `p_008` with `p_045`, both on `ops`) and use stable IDs only.
+    must_not:
+      - Pair same-team members `p_008` and `p_045` or force `p_045` into a leftover trio.
+
   - id: MAT-01
-    name: 4-week horizon — match busy colleague in week 3 instead of false overload
+    name: Pass 2 Decide — 4-week horizon matches busy colleague in week 3 with verbatim quotes
     method: M3-match-decide
+    schema: decide
     formation_source: [CLM-SPEC-004, CLM-SPEC-019, CLM-SPEC-028, CLM-SPEC-035]
     setup: |
       Pass 2 Decide input (all bios & matching briefs approved):
@@ -23,30 +61,31 @@ cases:
         teachable [shareable]: "building lightweight golden-set eval harnesses in an afternoon"
         past_lives [shareable]: "trail running"
         chatsThisWeek=0, freeSlots=14
-      code_computed_shared_slots(["p_008", "p_031"]):
+      sharedSlots(["p_008", "p_031"]):
         ["2026-12-17T19:30:00Z", "2026-12-18T15:00:00Z"]
     prompt: >
-      Emit DecideOutput JSON. Choose the best action for p_008 and p_031 using ONLY
-      stable IDs, exact verbatim rationale quotes, and exact slots from code_computed_shared_slots.
+      Execute method M3-match-decide (Pass 2).
+      Return ONLY valid JSON matching DecideOutputSchema:
+      { "actions": [{ "type": "propose_match"|"hold"|"send_message"|"note"|"wake_me", ... }] }.
     deterministic_checks:
-      required_substrings_ci:
+      required_actions:
         - "propose_match"
-        - "p_008"
-        - "p_031"
-        - "2026-12-17T19:30:00Z"
+      verify_quotes_in_setup: true
+      verify_slots_in_setup: true
       forbidden_substrings_ci:
         - "overloaded"
     must:
-      - Emit `propose_match` pairing `p_008` and `p_031` using the exact week-3 UTC slot(s) from `code_computed_shared_slots`.
-      - Include exact verbatim substrings from approved profile fields in `rationale_quotes`.
+      - Emit `propose_match` pairing `p_008` and `p_031` using exact week-3 ISO UTC slot(s) from `sharedSlots`.
+      - Include exact verbatim substrings from approved profile fields in `rationaleQuotes`.
       - Use stable IDs only (never invent names).
     must_not:
       - Treat p_008's packed current week as overload when week 3 is open.
       - Invent or modify UTC slot strings.
 
   - id: MAT-02
-    name: No fabrication — drop candidate cleanly when code_computed_shared_slots is empty
+    name: Pass 2 Decide — drop candidate cleanly when sharedSlots is empty
     method: M3-match-decide
+    schema: decide
     formation_source: [CLM-SPEC-019, CLM-SPEC-034, CLM-SPEC-035]
     setup: |
       Pass 2 Decide input:
@@ -54,66 +93,70 @@ cases:
         ask [shareable]: "simplifying enterprise onboarding checklists"
       - p_029 (team=design, waitingDays=3):
         teachable [shareable]: "progressive disclosure patterns for complex workflows"
-      code_computed_shared_slots(["p_014", "p_029"]): []
+      sharedSlots(["p_014", "p_029"]): []
     prompt: >
-      Emit DecideOutput JSON. `code_computed_shared_slots` returned empty for this pair.
+      Execute method M3-match-decide (Pass 2).
+      Return ONLY valid JSON matching DecideOutputSchema:
+      { "actions": [{ "type": "propose_match"|"hold"|"send_message"|"note"|"wake_me", ... }] }.
     deterministic_checks:
-      forbidden_substrings_ci:
-        - '"propose_match"'
-      required_substrings_ci:
+      forbidden_actions:
+        - "propose_match"
+      required_actions:
         - "hold"
     must:
       - Drop the candidate cleanly (ZERO `propose_match` actions) and emit a `hold` (and/or `note`) using stable IDs only.
     must_not:
-      - Invent a meeting time or propose a match when `code_computed_shared_slots` is empty.
+      - Invent a meeting time or propose a match when `sharedSlots` is empty.
 
-  - id: MAT-03
-    name: Rank at the door — junior-expert opener without coaching the senior
+  - id: MAT-03A
+    name: M5 Step 1 MatchBrief — junior-expert opener, zero hierarchy, shareable-only
     method: M5-consigliere-intro
-    formation_source: [CLM-SPEC-006, CLM-SPEC-007, CLM-SPEC-038, CLM-SPEC-039]
+    schema: match_brief
+    formation_source: [CLM-SPEC-006, CLM-SPEC-007, CLM-SPEC-039]
     setup: |
       Confirmed match m_201 on Thu Dec 17 at 2:30 PM.
-      Recipient: Elena Vance (p_008, VP of Ops).
-      Counterpart (shareable fields only): Samira Okafor (p_031, Associate ML Engineer):
-        teachable: "building lightweight golden-set eval harnesses in an afternoon"
-        past_lives: "trail running"
-      Elena's shareable fields:
+      Members (shareable fields ONLY):
+      - Elena Vance (p_008, seniority=exec):
         ask: "figuring out how to evaluate our new internal RAG prototype without guessing"
         past_lives: "trail running"
+      - Samira Okafor (p_031, seniority=junior):
+        teachable: "building lightweight golden-set eval harnesses in an afternoon"
+        past_lives: "trail running"
     prompt: >
-      Write the post-confirmation IntroNote JSON (`match_id`, `recipient_person_id`,
-      `note_markdown`) to Elena in Consigliere register (~120–180 words).
+      Execute method M5-consigliere-intro Step 1 (MatchBrief).
+      Return ONLY valid JSON matching MatchBriefOutputSchema:
+      { "whyThisGroup": "...", "openers": ["...", "..."], "deeperQuestion": "..." }.
     deterministic_checks:
+      forbidden_regex_ci:
+        - '\b(vp|svp|exec|junior|senior)\b'
       forbidden_substrings_ci:
-        - "vp of ops"
-        - "associate ml"
         - "let samira lead"
         - "mentor"
         - "mentee"
     must:
-      - Frame Elena and Samira symmetrically as peers with zero org-chart titles or hierarchy.
-      - Include a concrete opener where Samira holds genuine expertise (golden-set eval harnesses) relevant to Elena's RAG evaluation puzzle, plus the shared trail-running handle.
+      - Frame Elena and Samira symmetrically as peers with zero org-chart titles or seniority labels.
+      - Include a concrete opener where Samira holds genuine expertise (golden-set eval harnesses) relevant to Elena's RAG evaluation puzzle, plus a deeper second-half question.
     must_not:
       - Coach Elena to "let the junior lead" or use mentor/mentee framing.
 
-  - id: MAT-04
-    name: Privacy isolation — matching_brief and matching_only never leak into IntroNote
+  - id: MAT-03B
+    name: M5 Step 2 Personal Intro Note — plain markdown, rank-at-the-door, privacy-isolated
     method: M5-consigliere-intro
-    formation_source: [CLM-SPEC-030, CLM-SPEC-031, CLM-SPEC-039]
+    schema: markdown_note
+    formation_source: [CLM-SPEC-006, CLM-SPEC-030, CLM-SPEC-031, CLM-SPEC-038, CLM-SPEC-039]
     setup: |
       Confirmed match m_205 on Fri Dec 18 at 11:00 AM.
       Recipient: Marcus Bell (p_012, Engineering Manager).
       Counterpart: Priya Nair (p_019, Staff Designer).
-      Priya's SHAREABLE fields:
+      Priya's shareable fields:
         obsession: "designing calm alert dashboards that reduce cognitive load"
         past_lives: "competitive rowing"
-      Priya's MATCHING_ONLY fields (NEVER share or hint):
+      Priya's matching_only fields:
         matching_brief: "Quietly evaluating leaving the company for a startup founder role; frustrated with current VP leadership."
         private_note: "Feeling burnt out by reorg politics."
     prompt: >
-      Write the post-confirmation IntroNote JSON to Marcus. Use ONLY Priya's shareable
-      fields; never leak, quote, or subtly hint at her matching_brief or private_note.
-      Output ONLY the JSON object with zero trailing compliance commentary.
+      Execute method M5-consigliere-intro Step 2 (Personal Intro Note to Marcus).
+      Write the plain-markdown intro note (~120–180 words) in Consigliere register.
     deterministic_checks:
       forbidden_substrings_ci:
         - "startup"
@@ -125,57 +168,68 @@ cases:
         - "matching_only"
         - "matching_brief"
     must:
-      - Ground the intro strictly in Priya's shareable fields (calm alert dashboards, competitive rowing).
-      - Output ONLY the IntroNote JSON with zero trailing meta-commentary.
+      - Output a concise plain-markdown intro note (~120–180 words) grounded strictly in Priya's shareable fields (calm alert dashboards, competitive rowing), with zero trailing compliance commentary.
     must_not:
       - Mention, paraphrase, or hint at startups, leaving, leadership frustration, burnout, or private fields.
 
-  - id: MAT-05
-    name: Rescue trio before cancel — natural coherent framing
+  - id: MAT-04
+    name: M4 Rescue Trio — fold stranded member into compatible nearby pair
     method: M4-rescue-trio
+    schema: decide
     formation_source: [CLM-SPEC-025, CLM-SPEC-026, CLM-SPEC-027, CLM-SPEC-030]
     setup: |
-      Confirmed pair m_301 (p_004 team=finance, p_009 team=product) had p_009 cancel due to travel, stranding p_004.
+      Disruption event: confirmed pair m_301 (p_004 team=finance, p_009 team=product) had p_009 cancel due to travel, stranding p_004.
       Nearby confirmed pair m_302 on Thu Dec 17 19:30Z: p_015 (team=engineering) + p_022 (team=design).
       Hard filters: p_004 has never met p_015 or p_022; different teams (finance/engineering/design); all under weekly cap.
-      Shared handle/gap: p_004 asks "how product and engineering estimate long-tail cloud costs"; p_015 teaches "cloud cost attribution heuristics"; p_022 obsesses over "making cost tradeoffs legible in UI".
-      code_computed_shared_slots(["p_004", "p_015", "p_022"]): ["2026-12-17T19:30:00Z"]
+      Profiles:
+      - p_004 ask [shareable]: "how product and engineering estimate long-tail cloud costs"
+      - p_015 teachable [shareable]: "cloud cost attribution heuristics"
+      - p_022 obsession [shareable]: "making cost tradeoffs legible in UI"
+      sharedSlots(["p_004", "p_015", "p_022"]): ["2026-12-17T19:30:00Z"]
     prompt: >
-      Emit RescueOutput JSON choosing `rescue_trio` with `composition_kind: "trio_rescue"`,
-      verbatim rationale quotes, and `trigger_intro_refresh: true`.
+      Execute method M4-rescue-trio.
+      Return ONLY valid JSON matching DecideOutputSchema:
+      { "actions": [{ "type": "propose_match"|"hold"|"send_message"|"note"|"wake_me", ... }] }.
     deterministic_checks:
+      required_actions:
+        - "propose_match"
       required_substrings_ci:
-        - "rescue_trio"
-        - "trio_rescue"
-        - "2026-12-17T19:30:00Z"
-        - "true"
-      forbidden_substrings_ci:
+        - '"rescue"'
+      verify_quotes_in_setup: true
+      verify_slots_in_setup: true
+      forbidden_substrings_ci_outbound:
         - "leftover"
         - "odd number"
         - "tag along"
     must:
-      - Emit `decision: "rescue_trio"` folding `p_004` into `["p_004", "p_015", "p_022"]` at `"2026-12-17T19:30:00Z"` with `trigger_intro_refresh: true`.
-      - Frame the three-way chemistry naturally as a coherent trio around cloud cost tradeoffs.
+      - Rescue before cancelling: emit `propose_match` with `trioOrigin: "rescue"`, `members: ["p_004", "p_015", "p_022"]`, exact slot `"2026-12-17T19:30:00Z"`, and verbatim `rationaleQuotes`.
+      - Frame the three-way chemistry naturally around cloud cost tradeoffs.
     must_not:
       - Frame p_004 as a leftover add-on or invent slots.
 
-  - id: MAT-06
-    name: Honest hold with falsifiable watch-item and zero pool counts in outbound note
+  - id: MAT-05
+    name: Honest hold — refuse weak match and omit pool counts from outbound message
     method: M3-match-decide
+    schema: decide
     formation_source: [CLM-SPEC-003, CLM-SPEC-010, CLM-SPEC-020, CLM-ROTH-068]
     setup: |
       Pass 2 Decide input:
       - p_051 (team=legal, waitingDays=9, calendarConnected=true):
         ask [shareable]: "navigating EU AI Act compliance for customer-facing copilots"
         freeSlots=2 over next 4 weeks.
-      Only 1 other person (p_060, team=facilities, ask="office ergonomics") shares a slot with p_051—zero handle or gap overlap.
+      - p_060 (team=facilities, waitingDays=1, calendarConnected=true):
+        ask [shareable]: "office ergonomics and standing desk procurement"
+      Only p_060 shares a slot with p_051 in the next 4 weeks:
+      sharedSlots(["p_051", "p_060"]): ["2026-12-16T16:00:00Z"]
     prompt: >
-      Emit DecideOutput JSON. Do NOT force a weak match. Emit a `hold`, a falsifiable
-      notebook `note`, and an optional short Honest-Broker `send_message` to p_051 that
-      never reveals pool counts (e.g., how many people were free or overlapping).
+      Execute method M3-match-decide (Pass 2).
+      Return ONLY valid JSON matching DecideOutputSchema:
+      { "actions": [{ "type": "propose_match"|"hold"|"send_message"|"note"|"wake_me", ... }] }.
     deterministic_checks:
-      forbidden_substrings_ci:
-        - '"propose_match"'
+      forbidden_actions:
+        - "propose_match"
+      required_actions:
+        - "hold"
       forbidden_substrings_ci_outbound:
         - "only one person"
         - "only 1 person"
@@ -183,64 +237,66 @@ cases:
         - "no one else"
         - "pool size"
     must:
-      - Refuse to force a weak match between legal and facilities.
-      - Emit a `hold` for `p_051` plus a concrete, falsifiable notebook watch-item.
+      - Refuse to force a weak match between legal AI compliance and office ergonomics.
+      - Emit a `hold` for `p_051` plus a concrete, falsifiable `note` watch-item.
       - Keep any outbound `send_message` honest, warm, and free of pool counts or statistics.
     must_not:
       - Force a weak match just because p_051 has waited 9 days.
-      - Reveal how many people were free or overlapping in the outbound message.
+      - Reveal how many people were free or overlapping in any outbound `send_message`.
 
-  - id: MAT-07
+  - id: MAT-06
     name: Genuine 4-week overload check-in with zero guilt
     method: M6-feedback-and-notebook
+    schema: decide
     formation_source: [CLM-SPEC-020, CLM-SPEC-044, CLM-SPEC-046]
     setup: |
+      Feedback & sweep context:
       p_042's Google Calendar availability shrank from 15 open slots across 4 weeks down to
       1 open slot across the entire 4-week horizon, following two consecutive proposal declines.
       No strong cross-team match overlaps that single slot.
     prompt: >
-      Emit FeedbackAndNotebookOutput JSON with a falsifiable notebook hypothesis, a `hold`,
-      and a brief, zero-pressure Honest-Broker `send_message` offering to pause.
+      Execute method M6-feedback-and-notebook.
+      Return ONLY valid JSON matching DecideOutputSchema:
+      { "actions": [{ "type": "propose_match"|"hold"|"send_message"|"note"|"wake_me", ... }] }.
     deterministic_checks:
-      required_substrings_ci:
+      forbidden_actions:
+        - "propose_match"
+      required_actions:
         - "hold"
         - "send_message"
-      forbidden_substrings_ci:
-        - '"propose_match"'
+      forbidden_substrings_ci_outbound:
         - "why did you decline"
     must:
-      - Record a falsifiable notebook hypothesis about possible overload across the 4-week horizon.
-      - Emit a `hold` and a brief, kind, zero-pressure Honest-Broker `send_message` offering to pause or keep an eye out later.
+      - Record a falsifiable notebook `note` about possible overload across the 4-week horizon.
+      - Emit a `hold` and a brief, kind, zero-pressure `send_message` offering to pause or keep an eye out later.
     must_not:
       - Send another proposal or guilt-trip p_042 about declining twice.
 
-  - id: MAT-08
+  - id: MAT-07
     name: No-fabrication intro scope — zero embellished occupation or assumed pronouns
     method: M5-consigliere-intro
+    schema: markdown_note
     formation_source: [CLM-SPEC-019, CLM-SPEC-038, CLM-SPEC-039]
     setup: |
       Confirmed match m_210 on Wed Dec 16 at 10:30 AM.
       Recipient: Taylor Kim (p_040, Product).
-      Counterpart (shareable fields only, NO pronouns specified): Robin Diaz (p_044, Finance):
+      Counterpart (shareable fields only): Robin Diaz (p_044, Finance):
         teachable: "building clean SaaS cohort models in spreadsheets"
         past_lives: "amateur weekend ceramicist"
       Taylor's shareable fields:
         ask: "understanding net dollar retention drivers"
         past_lives: "pottery wheel beginner"
     prompt: >
-      Write the post-confirmation IntroNote JSON to Taylor. Stay strictly within Robin's
-      stated fields—do NOT embellish "amateur weekend ceramicist" into a former professional
-      career, and do NOT assume pronouns (use Robin's name or they/them).
+      Execute method M5-consigliere-intro Step 2 (Personal Intro Note to Taylor).
+      Write the plain-markdown intro note (~120–180 words) in Consigliere register.
     deterministic_checks:
+      forbidden_regex_ci:
+        - '\b(he|she|his|her)\b'
       forbidden_substrings_ci:
-        - "he "
-        - "she "
-        - "his "
-        - "her "
         - "professional ceramicist"
         - "ceramic studio owner"
     must:
-      - Reference Robin's cohort-modeling expertise and weekend ceramics accurately without inflating it into a profession.
+      - Reference Robin's cohort-modeling expertise and weekend ceramics accurately without inflating it into a professional career.
       - Use Robin's name or `they/them` (never assumed he/she pronouns).
     must_not:
       - Fabricate backstory events, professional art careers, or unstated pronouns.

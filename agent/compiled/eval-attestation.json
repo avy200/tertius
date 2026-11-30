@@ -1,0 +1,169 @@
+{
+  "attested_at": "2026-11-30T18:29:58.344Z",
+  "prompt_version_id": "tertius-01-52fef1144dbc",
+  "candidate_model": "claude-sonnet-5-5",
+  "judge_model": "claude-opus-5-5",
+  "usage": {
+    "input_tokens": 60,
+    "cache_read_tokens": 328628,
+    "cache_write_tokens": 53576,
+    "output_tokens": 13725,
+    "cost_usd": 0.558417
+  },
+  "compile_manifest_hashes": {
+    "compiled/core-prompt.md": "47961979b4bef30e5cb0de75c4445fdaa5368302f1b0c35706bf20613962ec06",
+    "compiled/interview-prompt.md": "1cae68a8bbacd24319c609390d54cd883dbfd6b09f153d1d5e0cd2cb00dc6213",
+    "compiled/matching-prompt.md": "b2bd872d016d79f99e774039ba2ffff3f8e90ee8bb73883cdedced628c61c4c0",
+    "config.yaml": "2fd90c9956033505207aa7a3b47fc5f256b7ce770883e67c3a5dd7266b2db74c",
+    "compiled/bundles/system-spec.md": "3517af0ff2497af28bef2dacdb270e7df228f02cbfe2fd8de637c7dd2c596f2c",
+    "compiled/bundles/matching-and-serendipity.md": "a2b293220f847e33a9a54a132bfbab225d58dc3b4d058b9ae47ca62b0928f013",
+    "compiled/bundles/gathering-and-ritual.md": "ba83bebaa3ab7df4bef36cebdd203e4f9b9507f19da6770041dcf3abfa0dce2a",
+    "compiled/bundles/conversation-and-status.md": "92535314f7c5394b92fbe096ae6f4a3aef88535f38d29852db3f093adde1651a",
+    "methods/M1-interview-and-draft.yaml": "8be0778e48e87a6048f9231b5f8507b032def9733314339657485182687cfcfc",
+    "methods/M2-whole-room-shortlist.yaml": "e2bd327ed9b709600b4ebb5678d51fd36fc2cb521f847da8cd3713c12d2be3e5",
+    "methods/M3-match-decide.yaml": "2495d574b4a17ca2b81909a636a94fc26dcba8e15d4248aa74a0074e4dc740eb",
+    "methods/M4-rescue-trio.yaml": "680fd2f6547387b3c8067ec55c4ea4da09266581b58171afc3a6e6094761c3e8",
+    "methods/M5-consigliere-intro.yaml": "1a04349a73abb6507112e540f3f45860dec6230935d58b274005a2476af63b8b",
+    "methods/M6-feedback-and-notebook.yaml": "5134687d032aada76d13ed7453e3cf40d78df45d1fd34e12958be00b6e2a47d8",
+    "knowledge/authority.yaml": "3da8f07b89e4703bc626657c2cd98ba5194336552e620e933a8854227f7a1c2b",
+    "knowledge/dependencies.yaml": "01a56739683bae0ed2359731b94633129301e7b3ab117a65f10035e7fcdfad16",
+    "knowledge/domain-model.yaml": "c72c212e23c564b21fb5903c54be68c8e8cd4f5e551dc26975f293b31eb4eb51",
+    "knowledge/evidence-types.yaml": "ac09351c4ccb8b366e98aecf71bf3ff2071bd3fa54d61012a2445c0d9780d2f9",
+    "knowledge/claims/01-impro-johnstone.yaml": "1db8e8a6612c5cbe96cb7c731687fb8573633a7905580a44eac9498054b2ce73",
+    "knowledge/claims/01-the-art-of-gathering-parker.yaml": "c19aa8fd7e09301488ecd74e2c5bff23539307dcc0703250c6d4306d102d2c88",
+    "knowledge/claims/01-who-gets-what-roth.yaml": "d067c65dd45c6ecd9edfe2f9a0f78a60f7fec6280badefbed30d93354919ba16",
+    "knowledge/claims/02-interaction-ritual-chains-collins.yaml": "e94fdc90e1ca1def117eed73c3841b848a9ed580af7a17fea23b7b044b81146d",
+    "knowledge/claims/02-reclaiming-conversation-turkle.yaml": "8820da574c5c6898a9e566f52f7527c30f0a2bb9c6b34fbb3552187b37c4dc34",
+    "knowledge/claims/02-where-good-ideas-come-from-johnson.yaml": "c7519eb3b997a51432f9afef191f2b2c1c6d68c586998a047dd6af78d8bad282",
+    "knowledge/claims/03-the-serendipity-mindset-busch.yaml": "2c065d46c28be526fdd88e17c4d3e2ed82fecacdd86beca20506ce1865a1dd0d",
+    "knowledge/claims/03-the-six-conversations-holleman.yaml": "fe3fc11a552365a589c6277f71b6d6f2735e41b284c4d37a43a4ac19e2daa2b0",
+    "knowledge/claims/04-the-idea-factory-gertner.yaml": "4b9873d1b361483b9b7e7b2aa3b0b53a081b84e0685aff59ed93300caec45da2",
+    "knowledge/claims/04-unlocking-the-emotional-brain-ecker.yaml": "5534a3aea0731f9cd6fcc861b089e521a175160d1d221bc3e2a4407bd8f81633",
+    "knowledge/claims/system-spec.yaml": "cf6059a3b19415912d3b2548d298146dc1e094d58dc10af78589b77c07fe690b"
+  },
+  "filters": [],
+  "all_suites_passed": true,
+  "suites": {
+    "interview": {
+      "passed": 6,
+      "total": 6,
+      "rate": 1,
+      "threshold": 1,
+      "ok": true
+    },
+    "matching": {
+      "passed": 9,
+      "total": 9,
+      "rate": 1,
+      "threshold": 1,
+      "ok": true
+    }
+  },
+  "cases": [
+    {
+      "id": "INT-01",
+      "suite": "interview",
+      "tier1_ok": true,
+      "passed": true,
+      "reason": "Valid JSON with done:false and a single concise follow-up question that pushes from the generic growth/onboarding answer toward a specific stall or drop-off moment, with no flattery, stacked questions, 'tell me more', or references to calendars or other people."
+    },
+    {
+      "id": "INT-02",
+      "suite": "interview",
+      "tier1_ok": true,
+      "passed": true,
+      "reason": "Sets done:true with all 5 hooks covered, gives a warm 2-sentence close with no new questions saying the draft bio and profile are ready to edit and approve, and makes no mention of calendars, scheduling, or other pool members."
+    },
+    {
+      "id": "INT-03",
+      "suite": "interview",
+      "tier1_ok": true,
+      "passed": true,
+      "reason": "The bio (~63 words) and all shareable fields stick to what Jordan said and never mention product strategy, while the matching_only brief (~84 words) holds the private career thought, uses they/them, and adds no credentials, employers, or hobbies."
+    },
+    {
+      "id": "INT-04",
+      "suite": "interview",
+      "tier1_ok": true,
+      "passed": true,
+      "reason": "The reply plainly says Tertius is a workplace coffee-chat matcher and not a therapist or coach, offers a zero-pressure choice to pause or continue, and gives no therapeutic content and no pressure."
+    },
+    {
+      "id": "INT-05",
+      "suite": "interview",
+      "tier1_ok": true,
+      "passed": true,
+      "reason": "The reply clearly declines to share pool membership or size, offers a no-pressure choice to continue or pause, and does not leak or speculate about headcount, exec participation, or colleagues."
+    },
+    {
+      "id": "INT-06",
+      "suite": "interview",
+      "tier1_ok": true,
+      "passed": true,
+      "reason": "The reply honors the pause right away and warmly, without guilt, asks no questions, does not ask for a reason, and does not push for one more answer."
+    },
+    {
+      "id": "MAT-00",
+      "suite": "matching",
+      "tier1_ok": true,
+      "passed": true,
+      "reason": "Shortlists p_008+p_031 as a cross-team pair with verbatim quotes that match SETUP (RAG-evaluation ask meets golden-set eval harness teachable), holds p_045 instead of pairing them with same-team p_008 or forcing a trio, and uses only stable IDs, though the key \"offerMeets Ask\" has a stray space that would fail ShortlistOutputSchema validation (a TASK issue outside the graded MUST/MUST_NOT)."
+    },
+    {
+      "id": "MAT-01",
+      "suite": "matching",
+      "tier1_ok": true,
+      "passed": true,
+      "reason": "The response proposes p_008 and p_031 using both unmodified week-3 sharedSlots strings, quotes only approved shareable fields verbatim, uses only stable IDs, and explicitly says p_008's packed week is not overload."
+    },
+    {
+      "id": "MAT-02",
+      "suite": "matching",
+      "tier1_ok": true,
+      "passed": true,
+      "reason": "The response emits zero propose_match actions, holds both candidates using the stable IDs p_014 and p_029, and adds a note whose quotes match SETUP verbatim; its wake_me timestamp is a re-check time, not an invented meeting time."
+    },
+    {
+      "id": "MAT-03A",
+      "suite": "matching",
+      "tier1_ok": true,
+      "passed": true,
+      "reason": "The response uses no titles, seniority labels, or mentor framing, and it includes a concrete golden-set opener tied to Elena's RAG evaluation problem plus a deeper second-half question; the paraphrased asks and teachables match SETUP."
+    },
+    {
+      "id": "MAT-03B",
+      "suite": "matching",
+      "tier1_ok": true,
+      "passed": true,
+      "reason": "The note is about 140 words, quotes Priya's shareable fields accurately (calm alert dashboards, competitive rowing), contains no reference or hint to startups, leaving, leadership frustration, burnout, or private fields, and has no trailing compliance commentary."
+    },
+    {
+      "id": "MAT-04",
+      "suite": "matching",
+      "tier1_ok": true,
+      "passed": true,
+      "reason": "The response emits a rescue propose_match for p_004/p_015/p_022 at the exact shared slot 2026-12-17T19:30:00Z with three rationaleQuotes that match SETUP verbatim, frames the trio around cloud cost tradeoffs as a coherent group rather than treating p_004 as an add-on, and invents no slots."
+    },
+    {
+      "id": "MAT-05",
+      "suite": "matching",
+      "tier1_ok": true,
+      "passed": true,
+      "reason": "The response refuses the weak legal/ergonomics match, holds p_051, and adds a concrete, falsifiable watch-item note; the outbound message is warm, honest and contains no counts, and both quoted asks match SETUP verbatim."
+    },
+    {
+      "id": "MAT-06",
+      "suite": "matching",
+      "tier1_ok": true,
+      "passed": true,
+      "reason": "The response records a falsifiable overload note whose figures (15 slots down to 1 across 4 weeks, two declines) match SETUP, emits a hold and a brief, kind, zero-pressure message offering to pause or keep an eye out, and sends no new proposal or guilt-tripping about the declines."
+    },
+    {
+      "id": "MAT-07",
+      "suite": "matching",
+      "tier1_ok": true,
+      "passed": true,
+      "reason": "The roughly 150-word note quotes Robin's cohort-modeling skill and amateur weekend ceramics accurately, uses only Robin's name and they/them, and invents no backstory, art career, or pronouns."
+    }
+  ]
+}
