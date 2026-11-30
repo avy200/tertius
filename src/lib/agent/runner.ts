@@ -117,7 +117,7 @@ export async function runTertiusMatching(opts: {
   // ── PASS 1: SHORTLIST ─────────────────────────────────────────────────────
   const pass1 = await model.generateJson(
     {
-      system: buildSystemBlocks([...MATCHING_BUNDLES]),
+      system: buildSystemBlocks("matching", [...MATCHING_BUNDLES]),
       tier: "primary",
       modelOverride: opts.overrideModel,
       maxTokens: 16000,
@@ -193,7 +193,7 @@ Return ONLY valid JSON matching ShortlistOutput:
   // ── PASS 2: DECIDE ────────────────────────────────────────────────────────
   const pass2 = await model.generateJson(
     {
-      system: buildSystemBlocks([...MATCHING_BUNDLES]),
+      system: buildSystemBlocks("matching", [...MATCHING_BUNDLES]),
       tier: "primary",
       modelOverride: opts.overrideModel,
       maxTokens: 16000,

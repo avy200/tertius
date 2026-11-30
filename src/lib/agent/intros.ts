@@ -69,7 +69,7 @@ export async function generateMatchIntros(
   try {
     const briefRes = await model.generateJson(
       {
-        system: buildSystemBlocks([...INTRO_BUNDLES]),
+        system: buildSystemBlocks("matching", [...INTRO_BUNDLES]),
         tier: "primary",
         maxTokens: 8000,
         messages: [
@@ -118,7 +118,7 @@ Return ONLY valid JSON matching:
 
     try {
       const noteRes = await model.generate({
-        system: buildSystemBlocks([...INTRO_BUNDLES]),
+        system: buildSystemBlocks("matching", [...INTRO_BUNDLES]),
         tier: "primary",
         maxTokens: 6000,
         messages: [

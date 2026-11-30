@@ -118,7 +118,15 @@ export const ProfileDraftOutputSchema = z.object({
   fields: z
     .array(
       z.object({
-        key: z.enum(["obsession", "teachable", "ask", "past_lives", "wish_asked", "private_note"]),
+        key: z.enum([
+          "obsession",
+          "teachable",
+          "ask",
+          "past_lives",
+          "wish_asked",
+          "matching_brief",
+          "private_note",
+        ]),
         value: z.string().min(3),
         visibility: z.enum(["shareable", "matching_only"]),
       })

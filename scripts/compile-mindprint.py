@@ -217,7 +217,14 @@ def main() -> int:
         return 1
 
     cfg = parse_config(CONFIG_PATH)
-    prompt_paths = [MINDPRINT_DIR / "prompts" / item["file"] for item in cfg["prompts"]]
+    prompt_entries = [
+        (item.get("modality", "core"), MINDPRINT_DIR / "prompts" / item["file"])
+        for item in cfg["prompts"]
+    ]
+    prompt_paths = [p for _, p in prompt_entries]
+    core_paths = [p for m, p in prompt_entries if m == "core"]
+    interview_paths = [p for m, p in prompt_entries if m == "interview"]
+    matching_paths = [p for m, p in prompt_entries if m == "matching"]
     bundle_entries = [
         (Path(item["bundle"]).parent.name, MINDPRINT_DIR / item["bundle"])
         for item in cfg["brain_areas"]
@@ -234,10 +241,13 @@ def main() -> int:
             print(f"  - {mf}")
         return 1
 
-    # Assemble prompt in memory for byte-cap check
-    compiled_prompt = concatenate_prompts(prompt_paths)
-    prompt_bytes = compiled_prompt.encode("utf-8")
-    byte_size = len(prompt_bytes)
+    # Assemble Core + Interview + Matching prompts in memory for byte-cap checks
+    core_bytes = concatenate_prompts(core_paths).encode("utf-8")
+    interview_bytes = concatenate_prompts(interview_paths).encode("utf-8")
+    matching_bytes = concatenate_prompts(matching_paths).encode("utf-8")
+    interview_total = len(core_bytes) + len(interview_bytes)
+    matching_total = len(core_bytes) + len(matching_bytes)
+    byte_size = max(interview_total, matching_total)
     byte_ok = byte_size <= BYTE_CAP
 
     # Collect lint targets
@@ -301,15 +311,26 @@ def main() -> int:
         print("\nRESULT: PASS (--lint-only; no files written).")
         return 0
 
-    # Write compiled artifacts
+    # Write compiled artifacts (Shared Core + Interview Modality + Matching Modality)
     bundles_out_dir = COMPILED_DIR / "bundles"
     bundles_out_dir.mkdir(parents=True, exist_ok=True)
 
-    sys_prompt_out = COMPILED_DIR / "system-prompt.md"
-    sys_prompt_out.write_bytes(prompt_bytes)
+    core_out = COMPILED_DIR / "core-prompt.md"
+    interview_out = COMPILED_DIR / "interview-prompt.md"
+    matching_out = COMPILED_DIR / "matching-prompt.md"
+    core_out.write_bytes(core_bytes)
+    interview_out.write_bytes(interview_bytes)
+    matching_out.write_bytes(matching_bytes)
+
+    # Remove legacy monolithic system-prompt.md if present
+    legacy_sys = COMPILED_DIR / "system-prompt.md"
+    if legacy_sys.exists():
+        legacy_sys.unlink()
 
     hashes: dict[str, str] = {}
-    hashes["compiled/system-prompt.md"] = sha256_bytes(prompt_bytes)
+    hashes["compiled/core-prompt.md"] = sha256_bytes(core_bytes)
+    hashes["compiled/interview-prompt.md"] = sha256_bytes(interview_bytes)
+    hashes["compiled/matching-prompt.md"] = sha256_bytes(matching_bytes)
     hashes["config.yaml"] = sha256_file(CONFIG_PATH)
 
     for track, src_bundle in bundle_entries:
@@ -327,7 +348,8 @@ def main() -> int:
     for cp in sorted((MINDPRINT_DIR / "knowledge" / "claims").glob("*.yaml")):
         hashes[f"knowledge/claims/{cp.name}"] = sha256_file(cp)
 
-    short_sha = hashes["compiled/system-prompt.md"][:12]
+    combined_hash = sha256_bytes(core_bytes + interview_bytes + matching_bytes)
+    short_sha = combined_hash[:12]
     call_sign = str(cfg.get("agent", {}).get("call_sign", "TERTIUS-01")).lower()
     prompt_version_id = f"{call_sign}-{short_sha}"
 
@@ -339,6 +361,9 @@ def main() -> int:
         "target_deployment": cfg.get("target_deployment", "headless-claude-api"),
         "compiled_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "byte_size": byte_size,
+        "byte_size_core": len(core_bytes),
+        "byte_size_interview": interview_total,
+        "byte_size_matching": matching_total,
         "byte_cap": BYTE_CAP,
         "prompt_version_id": prompt_version_id,
         "lint_passed": True,
@@ -357,7 +382,9 @@ def main() -> int:
     manifest_out.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
     print(f"\nRESULT: COMPILED OK -> {prompt_version_id}")
-    print(f"  system-prompt: {sys_prompt_out.relative_to(ROOT)} ({byte_size:,} bytes)")
+    print(f"  core:          {core_out.relative_to(ROOT)} ({len(core_bytes):,} bytes)")
+    print(f"  interview:     {interview_out.relative_to(ROOT)} ({len(interview_bytes):,} bytes; total w/ core: {interview_total:,})")
+    print(f"  matching:      {matching_out.relative_to(ROOT)} ({len(matching_bytes):,} bytes; total w/ core: {matching_total:,})")
     print(f"  bundles:       {len(bundle_entries)} written to {bundles_out_dir.relative_to(ROOT)}/")
     print(f"  manifest:      {manifest_out.relative_to(ROOT)} ({len(hashes)} SHA-256 hashes)")
     return 0

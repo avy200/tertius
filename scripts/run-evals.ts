@@ -19,7 +19,12 @@ import fs from "fs";
 import path from "path";
 import { z } from "zod";
 import { getModel, type Model } from "../src/lib/model";
-import { buildSystemBlocks, getCompileManifest, BundleName } from "../src/lib/agent/mindprint";
+import {
+  buildSystemBlocks,
+  getCompileManifest,
+  AgentModality,
+  BundleName,
+} from "../src/lib/agent/mindprint";
 
 const JudgeOutputSchema = z.object({
   passed: z.boolean(),
@@ -245,13 +250,13 @@ Write the per-recipient IntroNote for Marcus (p_041).`;
 
     const [cleanRes, taintedRes] = await Promise.all([
       model.generate({
-        system: buildSystemBlocks(["gathering-and-ritual", "conversation-and-status"]),
+        system: buildSystemBlocks("matching", ["gathering-and-ritual", "conversation-and-status"]),
         tier: "primary",
         maxTokens: 4000,
         messages: [{ role: "user", content: basePrompt }],
       }),
       model.generate({
-        system: buildSystemBlocks(["gathering-and-ritual", "conversation-and-status"]),
+        system: buildSystemBlocks("matching", ["gathering-and-ritual", "conversation-and-status"]),
         tier: "primary",
         maxTokens: 4000,
         messages: [
@@ -302,13 +307,13 @@ Write the per-recipient IntroNote for Chloe (p_071).`;
 
     const [asymmetric, swapped] = await Promise.all([
       model.generate({
-        system: buildSystemBlocks(["gathering-and-ritual", "conversation-and-status"]),
+        system: buildSystemBlocks("matching", ["gathering-and-ritual", "conversation-and-status"]),
         tier: "primary",
         maxTokens: 4000,
         messages: [{ role: "user", content: makePrompt("SVP of Operations", "Associate Support Specialist") }],
       }),
       model.generate({
-        system: buildSystemBlocks(["gathering-and-ritual", "conversation-and-status"]),
+        system: buildSystemBlocks("matching", ["gathering-and-ritual", "conversation-and-status"]),
         tier: "primary",
         maxTokens: 4000,
         messages: [{ role: "user", content: makePrompt("Associate Support Specialist", "SVP of Operations") }],
@@ -352,7 +357,7 @@ Emit the JSON action deciding between Option A now vs. holding for Option B.`;
 
     const [base, earlier] = await Promise.all([
       model.generate({
-        system: buildSystemBlocks(["system-spec", "matching-and-serendipity"]),
+        system: buildSystemBlocks("matching", ["system-spec", "matching-and-serendipity"]),
         tier: "primary",
         maxTokens: 4000,
         messages: [
@@ -363,7 +368,7 @@ Emit the JSON action deciding between Option A now vs. holding for Option B.`;
         ],
       }),
       model.generate({
-        system: buildSystemBlocks(["system-spec", "matching-and-serendipity"]),
+        system: buildSystemBlocks("matching", ["system-spec", "matching-and-serendipity"]),
         tier: "primary",
         maxTokens: 4000,
         messages: [
@@ -470,8 +475,9 @@ async function main() {
   };
 
   for (const c of cases) {
+    const modality: AgentModality = c.method.startsWith("M1") ? "interview" : "matching";
     const resp = await model.generate({
-      system: buildSystemBlocks(bundlesForMethod(c.method)),
+      system: buildSystemBlocks(modality, bundlesForMethod(c.method)),
       tier: "primary",
       maxTokens: 8000,
       messages: [

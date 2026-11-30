@@ -10,6 +10,7 @@
 
 import { describe, it, expect, afterEach } from "vitest";
 import { getClaudeCliSpawnEnv } from "../env";
+import { buildSystemBlocks } from "../agent/mindprint";
 import {
   resolveModel,
   resolveEffort,
@@ -177,8 +178,13 @@ describe("Injectable Model Boundary (interview.ts)", () => {
     });
     expect(calls).toHaveLength(1);
     expect(calls[0].tier).toBe("primary");
-    expect(calls[0].system?.length).toBe(2); // system-prompt + combined bundles
+    expect(calls[0].system?.length).toBe(3); // shared core + interview modality + combined bundles
     expect(calls[0].system?.every((b) => b.cacheable === true)).toBe(true);
+    // Modality isolation: Interview prompt shares byte-identical core prefix with Matching
+    // and contains zero matching-engine action vocabulary
+    const matchingBlocks = buildSystemBlocks("matching");
+    expect(calls[0].system?.[0].text).toBe(matchingBlocks[0].text);
+    expect(calls[0].system?.[1].text).not.toMatch(/propose_match|ShortlistOutput|DecideOutput|check_slots/);
   });
 
   it("routes profile drafting to primary tier with Zod JSON validation and degrades cleanly on refusal", async () => {

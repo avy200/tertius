@@ -12,6 +12,7 @@ const FIELD_LABELS: Record<string, string> = {
   ask: "Quarterly Ask",
   past_lives: "Past Lives & Side Interests",
   wish_asked: "Question I Wish People Asked",
+  matching_brief: "Tertius Matching Brief (Private — Never Shared)",
   private_note: "Private Matching Context",
 };
 

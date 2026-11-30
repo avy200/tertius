@@ -40,14 +40,17 @@ export async function draftProfileFromTranscript(
   try {
     const res = await model.generateJson(
       {
-        system: buildSystemBlocks([...INTERVIEW_BUNDLES]),
+        system: buildSystemBlocks("interview", [...INTERVIEW_BUNDLES]),
         tier: "primary",
         maxTokens: 8000,
         messages: [
           {
             role: "user",
-            content: `Execute method M1-interview-and-draft (Draft Profile step) in the Interviewer register.
-Draft a structured profile and short bio in ${person.name}'s own voice from ONLY what they actually said below (zero fabricated facts!). Mark sensitive or career-transition notes as "matching_only", and conversational hooks as "shareable".
+            content: `Execute method M1-interview-and-draft (Dual-Bio Draft Step) in the Interviewer register.
+Draft TWO optimum-length bios from ONLY what ${person.name || "the participant"} actually said below (zero fabricated facts, zero assumed pronouns!):
+1. "bio": 40-70 words (2-3 crisp sentences) in their own voice — user-facing, editable, safe for peer intros.
+2. "matching_brief" field (ALWAYS visibility: "matching_only"): 60-100 words written for Tertius's Matching Modality — distills what energizes them, what kind of counterpart gap/discipline would create spark, and any private context that must NEVER appear in intros.
+3. Structured hook fields ("obsession", "teachable", "ask", "past_lives", "wish_asked"): mark conversational hooks "shareable" and any sensitive/career-transition notes "matching_only".
 
 Participant: ${person.name} (${person.role}, ${person.team})
 Transcript:
@@ -55,14 +58,15 @@ ${transcriptText}
 
 Return ONLY valid JSON:
 {
-  "bio": "2-3 sentences in their voice",
+  "bio": "40-70 words (2-3 sentences) in their own voice",
   "tags": ["3-6 lowercase tags"],
   "fields": [
     { "key": "obsession", "value": "...", "visibility": "shareable" },
     { "key": "teachable", "value": "...", "visibility": "shareable" },
     { "key": "ask", "value": "...", "visibility": "shareable" },
     { "key": "past_lives", "value": "...", "visibility": "shareable" },
-    { "key": "wish_asked", "value": "...", "visibility": "shareable" }
+    { "key": "wish_asked", "value": "...", "visibility": "shareable" },
+    { "key": "matching_brief", "value": "60-100 words of matching signal for Tertius...", "visibility": "matching_only" }
   ]
 }`,
           },
@@ -70,7 +74,13 @@ Return ONLY valid JSON:
       },
       ProfileDraftOutputSchema
     );
-    return res.data;
+    // Hard safety net: matching_brief is ALWAYS matching_only
+    return {
+      ...res.data,
+      fields: res.data.fields.map((f) =>
+        f.key === "matching_brief" ? { ...f, visibility: "matching_only" as const } : f
+      ),
+    };
   } catch {
     // Safe fallback: never auto-expose raw interview turns as shareable before user edits
     return {
@@ -106,7 +116,7 @@ export async function generateInterviewReply(
   try {
     const res = await model.generateJson(
       {
-        system: buildSystemBlocks([...INTERVIEW_BUNDLES]),
+        system: buildSystemBlocks("interview", [...INTERVIEW_BUNDLES]),
         tier: "primary",
         maxTokens: 4000,
         messages: [

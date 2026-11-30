@@ -33,6 +33,7 @@ export interface CompactRoomCard {
   ask: string;
   obsession: string;
   teachable: string;
+  matchingBrief?: string;
   tags: string[];
   calendarConnected: boolean;
   freeWindowsSummary: string;
@@ -271,6 +272,9 @@ export async function buildRoomSnapshot(now: Date = new Date()): Promise<FullSna
       ask: getField(prof.fields, "ask"),
       obsession: getField(prof.fields, "obsession"),
       teachable: getField(prof.fields, "teachable"),
+      ...(getField(prof.fields, "matching_brief")
+        ? { matchingBrief: getField(prof.fields, "matching_brief") }
+        : {}),
       tags: prof.tags ?? [],
       calendarConnected,
       freeWindowsSummary: summarizeFreeWindows(freeSlots),

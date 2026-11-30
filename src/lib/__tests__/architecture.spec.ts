@@ -286,6 +286,19 @@ describe("Enforceable Architecture", () => {
     );
     expect(interviewMod).not.toMatch(/from\s+["']@\/db/);
     expect(interviewMod).not.toMatch(/from\s+["'][^"']*(?:snapshot|proposals|runner|intros|cafes|redis|notifier)["']/);
+    expect(interviewMod).toMatch(/buildSystemBlocks\(\s*["']interview["']/);
+    expect(interviewMod).not.toMatch(/buildSystemBlocks\(\s*["']matching["']/);
+
+    const runnerMod = stripComments(
+      fs.readFileSync(path.join(SRC_ROOT, "lib", "agent", "runner.ts"), "utf8")
+    );
+    const introsMod = stripComments(
+      fs.readFileSync(path.join(SRC_ROOT, "lib", "agent", "intros.ts"), "utf8")
+    );
+    expect(runnerMod).toMatch(/buildSystemBlocks\(\s*["']matching["']/);
+    expect(runnerMod).not.toMatch(/buildSystemBlocks\(\s*["']interview["']/);
+    expect(introsMod).toMatch(/buildSystemBlocks\(\s*["']matching["']/);
+    expect(introsMod).not.toMatch(/buildSystemBlocks\(\s*["']interview["']/);
 
     const interviewRoute = stripComments(
       fs.readFileSync(path.join(SRC_ROOT, "app", "api", "interview", "route.ts"), "utf8")

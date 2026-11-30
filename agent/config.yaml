@@ -63,18 +63,24 @@ model:
   fallback: claude-opus-4-5
   max_output_tokens: 4096
 
-# Five inline prompt sections. Hard cap: 100,000 bytes total.
+# Modular prompts: Shared Core + two compiled modalities (Interview & Matching).
+# Hard cap: 100,000 bytes per modality (core + modality).
 prompts:
   - file: core.md
+    modality: core
     title: Identity, charter, constraint, ownership boundaries, and domain.ts seam
   - file: voice.md
+    modality: core
     title: Register-selection function, voice fingerprint, banned vocabulary
   - file: rules.md
-    title: Trust floor (R1), privacy/visibility isolation, hallucination controls, rank-at-the-door, consent
-  - file: instructions.md
-    title: Task-method routing (Interview, Shortlist, Decide, Rescue, Intro, Feedback) and JSON contracts
-  - file: examples.md
-    title: Worked decisions linked to competencies and methods
+    modality: core
+    title: Trust floor (R1-R4), privacy/visibility isolation, hallucination controls, rank-at-the-door, consent
+  - file: interview.md
+    modality: interview
+    title: Interview Modality (M1) — isolated onboarding sandbox, probing MO, self-termination, dual-bio drafting
+  - file: matching.md
+    modality: matching
+    title: Matching Modality (M2-M6) — whole-room shortlisting, 4-week timing, rescue trios, consigliere intros, feedback
 
 # Runtime bundles (Stage 6 -> Stage 7):
 # At ~100 people, relevant task bundles are injected per workflow step and cached.
