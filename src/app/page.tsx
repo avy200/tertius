@@ -72,86 +72,112 @@ export default function LandingPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center px-5 py-12">
+    <main className="font-dos-mono relative flex min-h-[100svh] w-full flex-col justify-between px-4 pb-5 pt-4 sm:px-5 sm:pb-7 sm:pt-6">
       <VaporwaveBackdrop />
 
-      <div className="vapor-card w-full max-w-md rounded-2xl p-7">
-        <p className="text-xs uppercase tracking-[0.25em] text-cyan-300">
-          Tertius Iungens · Herald Square
+      <header className="mx-auto flex w-full max-w-[400px] items-baseline justify-between gap-3">
+        <p className="chrome-title text-[20px] leading-none sm:text-[24px]">TERTIUS</p>
+        <p className="font-dos text-[17px] leading-none tracking-[0.14em] text-[#8c9bb8]">
+          NYC / TOKYO
         </p>
-        <h1 className="chrome-title mt-2 text-4xl font-black uppercase">TERTIUS</h1>
-        <p className="mt-3 text-sm leading-relaxed text-slate-300">
-          Curated 45-minute coffee chats across disciplines. One real handle in common,
-          one meaningful gap to bridge. Rank stays at the door.
+      </header>
+
+      {/* Open mobile stage so the pixel skyline & sunset breathe above the card */}
+      <div className="min-h-[100px] flex-1" aria-hidden="true" />
+
+      <section
+        aria-label="Sign in or join Tertius"
+        className="pixel-panel mx-auto w-full max-w-[400px] px-4 pb-4 pt-5 sm:px-6 sm:pb-5 sm:pt-6"
+      >
+        <h1 className="phosphor font-dos text-[29px] leading-[1.04] text-[#e2eaf6] sm:text-[33px]">
+          Curated 45-minute
+          <br />
+          coffee chats out of office.
+        </h1>
+        <p className="mt-2.5 text-pretty text-[12.5px] leading-[1.5] text-[#8c9bb8]">
+          Tertius is an AI that matches coworkers for great conversations. It learns how you think
+          and books the right&nbsp;cafe.
         </p>
 
         {step === "phone" ? (
-          <form onSubmit={requestCode} className="mt-6 space-y-4">
+          <form onSubmit={requestCode} className="mt-4 space-y-3.5">
             <div>
-              <label className="block text-xs font-medium uppercase tracking-wider text-fuchsia-300">
-                Mobile Phone (Sign in or join)
+              <label htmlFor="phone-input" className="sr-only">
+                Mobile number
               </label>
               <input
+                id="phone-input"
                 type="tel"
+                autoComplete="tel"
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="(646) 555-0101"
-                className="mt-1.5 w-full rounded-lg border border-fuchsia-500/30 bg-black/50 px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-400"
+                placeholder="Mobile number"
+                className="pixel-input font-dos px-3.5 text-[22px] tracking-wide"
               />
+              {error && (
+                <p role="alert" className="font-dos mt-2 text-[17px] text-[#e0939b]">
+                  {error}
+                </p>
+              )}
             </div>
-            {error && <p className="text-xs text-rose-400">{error}</p>}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-lg bg-gradient-to-r from-fuchsia-600 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-95 disabled:opacity-50"
-            >
-              {loading ? "Sending SMS code..." : "Continue with SMS Code"}
+
+            <button type="submit" disabled={loading} className="pixel-btn px-4">
+              {loading ? "Sending..." : "Send SMS code"}
             </button>
           </form>
         ) : (
-          <form onSubmit={verifyCode} className="mt-6 space-y-4">
+          <form onSubmit={verifyCode} className="mt-4 space-y-3.5">
             <div>
-              <label className="block text-xs font-medium uppercase tracking-wider text-cyan-300">
-                Enter 6-Digit SMS Code
+              <label
+                htmlFor="code-input"
+                className="font-dos block text-[16px] leading-none text-[#8c9bb8]"
+              >
+                Code sent to {phone}
               </label>
               <input
+                id="code-input"
                 type="text"
                 inputMode="numeric"
+                autoComplete="one-time-code"
                 required
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                placeholder="123456"
-                className="mt-1.5 w-full rounded-lg border border-cyan-500/40 bg-black/50 px-3.5 py-2.5 text-center font-mono text-lg tracking-widest text-white outline-none focus:border-fuchsia-400"
+                placeholder="6 digits"
+                className="pixel-input font-dos mt-2 px-3.5 text-center text-[32px] tracking-[0.28em] placeholder:text-[20px] placeholder:tracking-[0.1em]"
               />
+              {devHint && (
+                <p className="font-dos mt-2 text-[17px] text-[#e0b878]">{devHint}</p>
+              )}
+              {error && (
+                <p role="alert" className="font-dos mt-2 text-[17px] text-[#e0939b]">
+                  {error}
+                </p>
+              )}
             </div>
-            {devHint && (
-              <p className="rounded-md bg-cyan-950/60 px-3 py-1.5 font-mono text-xs text-cyan-300">
-                {devHint}
-              </p>
-            )}
-            {error && <p className="text-xs text-rose-400">{error}</p>}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-lg bg-gradient-to-r from-cyan-500 to-fuchsia-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-95 disabled:opacity-50"
-            >
-              {loading ? "Verifying..." : "Enter the Salon"}
+
+            <button type="submit" disabled={loading} className="pixel-btn px-4">
+              {loading ? "Checking..." : "Verify code"}
             </button>
+
             <button
               type="button"
-              onClick={() => setStep("phone")}
-              className="w-full text-xs text-slate-400 hover:text-white"
+              onClick={() => {
+                setError(null);
+                setCode("");
+                setStep("phone");
+              }}
+              className="pixel-link min-h-[44px] w-full"
             >
-              Use a different number
+              Use another number
             </button>
           </form>
         )}
 
-        <p className="mt-6 border-t border-white/10 pt-4 text-[11px] text-slate-400">
-          Send-only SMS. Optional read-only calendar free/busy. Leave or pause anytime.
+        <p className="font-dos mt-3.5 text-[14.5px] leading-snug text-[#6a7c9e]">
+          One-way SMS · Calendar optional · Pause anytime.
         </p>
-      </div>
+      </section>
     </main>
   );
 }

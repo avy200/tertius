@@ -1,21 +1,27 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource/press-start-2p/400.css";
+import "@fontsource/dotgothic16/400.css";
+import "@fontsource/vt323/400.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "TERTIUS — The Third Who Joins",
-  description: "Curated cross-disciplinary coffee chats, one handle and one gap.",
+  description: "An AI that gets to know you, then introduces you to the colleague you should meet.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0c0618",
+  themeColor: "#04050c",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-[#0c0618] text-slate-100 antialiased selection:bg-fuchsia-500/40 selection:text-white">
+      <body className="min-h-screen bg-[#04050c] text-[#eaf4ff] antialiased selection:bg-white/20 selection:text-white">
         {children}
       </body>
     </html>
