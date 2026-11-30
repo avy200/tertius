@@ -14,8 +14,8 @@ const LINKS = [
 export function NavBar() {
   const pathname = usePathname();
   return (
-    <header className="sticky top-0 z-20 border-b-2 border-[#243154] bg-[#06080f]/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 px-4 py-2.5">
+    <header className="shrink-0 z-20 border-b-2 border-[#243154] bg-[#06080f]/95 backdrop-blur-md">
+      <div className="mx-auto flex max-w-[540px] items-center justify-between gap-2 px-4 py-2.5 sm:px-5">
         <Link href="/home" className="chrome-title shrink-0 text-[13px] leading-none uppercase">
           TERTIUS
         </Link>

@@ -72,7 +72,7 @@ export default function LandingPage() {
   }
 
   return (
-    <main className="font-dos-mono relative flex min-h-[100svh] w-full flex-col justify-between px-4 pb-5 pt-4 sm:px-5 sm:pb-7 sm:pt-6">
+    <main className="font-dos-mono relative flex h-[100dvh] w-full flex-col justify-between overflow-hidden px-4 pb-5 pt-4 sm:px-5 sm:pb-7 sm:pt-6">
       <VaporwaveBackdrop />
 
       <header className="mx-auto flex w-full max-w-[400px] items-baseline justify-between gap-3">

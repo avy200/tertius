@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { NavBar } from "@/components/NavBar";
+import { AppShell } from "@/components/AppShell";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -53,9 +53,8 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="font-dos-mono min-h-screen bg-[#06080f]">
-      <NavBar />
-      <main className="mx-auto max-w-[420px] px-4 py-8 sm:px-5">
+    <AppShell size="sm">
+      <div className="flex min-h-full flex-col justify-center py-2">
         <section className="pixel-panel space-y-5 px-5 pb-5 pt-6 sm:px-6">
           <div>
             <div className="flex items-center justify-between gap-2">
@@ -99,7 +98,7 @@ export default function SettingsPage() {
             </button>
           </div>
         </section>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

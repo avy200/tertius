@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { NavBar } from "@/components/NavBar";
+import { AppShell } from "@/components/AppShell";
 
 export default function FeedbackPage() {
   const { matchId } = useParams<{ matchId: string }>();
@@ -33,9 +33,8 @@ export default function FeedbackPage() {
   }
 
   return (
-    <div className="font-dos-mono min-h-screen bg-[#06080f]">
-      <NavBar />
-      <main className="mx-auto max-w-[420px] px-4 py-8 sm:px-5">
+    <AppShell size="sm">
+      <div className="flex min-h-full flex-col justify-center py-2">
         <form onSubmit={submit} className="pixel-panel space-y-5 px-5 pb-5 pt-6 sm:px-6">
           <div>
             <h1 className="phosphor font-dos text-[30px] leading-none text-[#e2eaf6]">
@@ -100,7 +99,7 @@ export default function FeedbackPage() {
             {saving ? "Sending..." : "Submit feedback"}
           </button>
         </form>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

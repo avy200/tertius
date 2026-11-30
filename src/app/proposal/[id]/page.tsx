@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { NavBar } from "@/components/NavBar";
+import { AppShell } from "@/components/AppShell";
 
 export default function ProposalPage() {
   const { id } = useParams<{ id: string }>();
@@ -74,9 +74,8 @@ export default function ProposalPage() {
   }
 
   return (
-    <div className="font-dos-mono min-h-screen bg-[#06080f]">
-      <NavBar />
-      <main className="mx-auto max-w-[420px] px-4 py-8 sm:px-5">
+    <AppShell size="sm">
+      <div className="flex min-h-full flex-col justify-center py-2">
         <section className="pixel-panel px-5 pb-5 pt-6 sm:px-6">
           <span className="pixel-chip pixel-chip-blue">Coffee match proposal</span>
           <h1 className="phosphor font-dos mt-3 text-[30px] leading-tight text-[#e2eaf6]">
@@ -126,7 +125,7 @@ export default function ProposalPage() {
             </div>
           )}
         </section>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

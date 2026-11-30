@@ -1,14 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { NavBar } from "@/components/NavBar";
-
-const VaporwaveBackdrop = dynamic(() => import("@/components/VaporwaveBackdrop"), {
-  ssr: false,
-});
+import { AppShell } from "@/components/AppShell";
 
 interface MeData {
   person: { id: string; name: string; role: string; team: string; status: string };
@@ -50,12 +45,11 @@ export default function HomePage() {
 
   if (loading || !data) {
     return (
-      <div className="font-dos-mono min-h-screen bg-[#06080f] text-[#8c9bb8]">
-        <NavBar />
-        <p className="font-dos p-10 text-center text-[20px] tracking-[0.08em]">
+      <AppShell>
+        <p className="font-dos p-10 text-center text-[20px] tracking-[0.08em] text-[#8c9bb8]">
           Loading your salon…
         </p>
-      </div>
+      </AppShell>
     );
   }
 
@@ -64,11 +58,8 @@ export default function HomePage() {
   const isPaused = data.person.status === "paused";
 
   return (
-    <div className="font-dos-mono relative min-h-screen">
-      <VaporwaveBackdrop />
-      <NavBar />
-
-      <main className="mx-auto max-w-2xl space-y-5 px-4 py-6 sm:px-5 sm:py-8">
+    <AppShell backdrop>
+      <div className="space-y-4 pb-2">
         <section className="pixel-panel px-5 pb-5 pt-6 sm:px-6">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`pixel-chip ${isPaused ? "pixel-chip-amber" : "pixel-chip-mint"}`}>
@@ -167,7 +158,7 @@ export default function HomePage() {
             </ul>
           )}
         </section>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

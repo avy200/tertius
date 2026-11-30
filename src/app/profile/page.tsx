@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { NavBar } from "@/components/NavBar";
+import { AppShell } from "@/components/AppShell";
 import { OnboardingSteps } from "@/components/OnboardingSteps";
 import type { ProfileField } from "@/lib/domain";
 
@@ -102,40 +102,55 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="font-dos-mono min-h-screen bg-[#06080f]">
-      <NavBar />
-      <main className="mx-auto max-w-2xl px-4 py-6 sm:px-5">
-        <OnboardingSteps current={2} />
-
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="phosphor font-dos text-[30px] leading-none text-[#e2eaf6]">
-                Your bio &amp; profile
-              </h1>
-              {version !== null && (
-                <span className={`pixel-chip ${isApproved ? "pixel-chip-mint" : "pixel-chip-amber"}`}>
-                  {isApproved ? `Approved v${version}` : "Draft"}
-                </span>
-              )}
+    <AppShell
+      top={
+        <div>
+          <OnboardingSteps current={2} />
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="phosphor font-dos text-[28px] leading-none text-[#e2eaf6]">
+                  Your bio &amp; profile
+                </h1>
+                {version !== null && (
+                  <span
+                    className={`pixel-chip ${isApproved ? "pixel-chip-mint" : "pixel-chip-amber"}`}
+                  >
+                    {isApproved ? `v${version}` : "Draft"}
+                  </span>
+                )}
+              </div>
+              <p className="mt-1 text-[12px] leading-relaxed text-[#8c9bb8]">
+                Toggle fields between <span className="text-[#73daca]">Shareable</span> and{" "}
+                <span className="text-[#d6a4c2]">Matching only</span>.
+              </p>
             </div>
-            <p className="mt-2 text-[12.5px] leading-relaxed text-[#8c9bb8]">
-              Edit your bio anytime. Toggle each field between{" "}
-              <span className="text-[#73daca]">Shareable</span> and{" "}
-              <span className="text-[#d6a4c2]">Matching only</span>.
-            </p>
+            <button
+              type="button"
+              onClick={reInterview}
+              disabled={resetting}
+              className="pixel-btn-secondary px-3"
+            >
+              {resetting ? "Resetting..." : "Re-interview"}
+            </button>
           </div>
+        </div>
+      }
+      footer={
+        <div className="space-y-2">
+          {savedMsg && <p className="font-dos text-[18px] text-[#73daca]">{savedMsg}</p>}
           <button
-            type="button"
-            onClick={reInterview}
-            disabled={resetting}
-            className="pixel-btn-secondary px-3.5"
+            type="submit"
+            form="profile-form"
+            disabled={saving || fields.length === 0}
+            className="pixel-btn px-4"
           >
-            {resetting ? "Resetting..." : "Re-interview"}
+            {saving ? "Saving..." : isApproved ? "Save bio changes" : "Approve bio & continue"}
           </button>
         </div>
-
-        <form onSubmit={saveProfile} className="mt-5 space-y-5">
+      }
+    >
+      <form id="profile-form" onSubmit={saveProfile} className="space-y-4 pb-2">
           <div className="pixel-panel px-4 pb-4 pt-5 sm:px-5">
             <label
               htmlFor="bio-input"
@@ -200,13 +215,7 @@ export default function ProfilePage() {
             />
           </div>
 
-          {savedMsg && <p className="font-dos text-[19px] text-[#73daca]">{savedMsg}</p>}
-
-          <button type="submit" disabled={saving || fields.length === 0} className="pixel-btn px-4">
-            {saving ? "Saving..." : isApproved ? "Save bio changes" : "Approve bio & continue"}
-          </button>
         </form>
-      </main>
-    </div>
+    </AppShell>
   );
 }

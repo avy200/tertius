@@ -120,11 +120,11 @@ const SKY_FRAGMENT_SHADER = /* glsl */ `
     vec3 cloudCol = mix(vec3(0.015, 0.025, 0.06), vec3(0.3, 0.07, 0.2), exp(-max(h, 0.0) / 13.0));
     col = mix(col, cloudCol, band * 0.88);
 
-    // A few faint stars through the light pollution
+    // Delicate twinkly stars through the light pollution
     float s = hash21(floor(gl_FragCoord.xy) + 0.37);
-    float star = step(0.9965, s);
-    float tw = step(0.0, sin(uTime * (0.4 + s * 1.2) + s * 40.0)) * 0.5 + 0.5;
-    col += vec3(0.75, 0.85, 1.0) * star * tw * smoothstep(14.0, 30.0, h) * (1.0 - band);
+    float star = step(0.9945, s);
+    float tw = 0.38 + 0.62 * (0.5 + 0.5 * sin(uTime * (0.65 + s * 1.4) + s * 40.0));
+    col += vec3(0.78, 0.88, 1.0) * star * tw * smoothstep(10.0, 26.0, h) * (1.0 - band * 0.75);
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -228,19 +228,19 @@ const WATER_FRAGMENT_SHADER = /* glsl */ `
 
     ${reflectionGlsl()}
 
-    // Slow-drifting retro grid on the water, cyan near, magenta far
-    float cellSize = 2.0;
-    vec2 coord = vec2(vW.x, vW.z - uTime * 0.6) / cellSize;
+    // Slow-drifting subdued perspective grid on the water: terminal cyan-blue near, soft indigo far
+    float cellSize = 1.9;
+    vec2 coord = vec2(vW.x, vW.z - uTime * 0.55) / cellSize;
     vec2 grid = abs(fract(coord - 0.5) - 0.5) / max(fwidth(coord), vec2(0.0001));
     float lineDist = min(grid.x, grid.y);
     float line = 1.0 - min(lineDist, 1.0);
-    float glow = exp(-lineDist * 0.5) * 0.35;
-    vec3 lineCol = mix(vec3(0.1, 0.55, 0.85), vec3(0.85, 0.16, 0.55), smoothstep(-6.0, -40.0, vW.z));
-    col += lineCol * (line * 0.26 + glow * 0.16) * (0.75 + 0.25 * rip);
+    float glow = exp(-lineDist * 0.52) * 0.32;
+    vec3 lineCol = mix(vec3(0.28, 0.64, 0.84), vec3(0.32, 0.44, 0.72), smoothstep(-6.0, -40.0, vW.z));
+    col += lineCol * (line * 0.34 + glow * 0.18) * (0.78 + 0.22 * rip);
 
-    // Haze into the horizon colour
-    vec3 fogCol = vec3(0.1, 0.03, 0.09);
-    col = mix(col, fogCol, smoothstep(24.0, 60.0, dist) * 0.8);
+    // Haze into the subdued midnight horizon
+    vec3 fogCol = vec3(0.05, 0.06, 0.12);
+    col = mix(col, fogCol, smoothstep(26.0, 62.0, dist) * 0.72);
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -635,9 +635,9 @@ function useClock() {
   return t;
 }
 
-/** Size of one art pixel in CSS px: ~280-300 rows of pixels on any screen. */
+/** Size of one art pixel in CSS px: crisp ~360-420 rows on any screen. */
 function pixelSize(height: number): number {
-  return Math.min(4, Math.max(2, Math.round(height / 290)));
+  return Math.min(3, Math.max(2, Math.round(height / 380)));
 }
 
 function fovFor(aspect: number): number {
@@ -668,8 +668,8 @@ function CameraRig() {
     const portrait = aspect < 1;
     camera.fov = fovFor(aspect);
     camera.aspect = aspect;
-    // Lens-shift so the skyline and waterline sit cleanly above the compact mobile card
-    const target = portrait ? 0.44 : 0.42;
+    // Lens-shift so the skyline, water reflections and grid sit cleanly above the mobile card
+    const target = portrait ? 0.38 : 0.38;
     const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const ndcY = (WATER_Y - CAM_Y) / (CAM_Z - MANHATTAN_Z) / t;
     const frac = (1 - ndcY) / 2;

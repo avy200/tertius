@@ -56,9 +56,11 @@ All surfaces use crisp **square pixel geometry** (no `rounded-2xl` / `rounded-fu
 
 ---
 
-## 4. Layout & Mobile Proportions
+## 4. Layout & Single-Window App Shell (`AppShell`)
 
-- **Mobile-first containers:** `max-w-[420px]` for single-focus flows (`/`, `/proposal/[id]`, `/feedback/[matchId]`, `/settings`); `max-w-2xl` for reading/editing flows (`/home`, `/interview`, `/profile`, `/availability`, `/match/[id]`).
+- **Zero outer page scroll:** `html` and `body` are locked to `height: 100%; overflow: hidden; overscroll-behavior: none`. Every screen lives inside a fixed `100dvh` window (`src/components/AppShell.tsx`) so it behaves like a native mobile app on phones and a centered mini-app on desktop.
+- **Internal scrolling only:** `NavBar`, screen headers/steps (`top` slot), and primary actions/composers (`footer` slot) stay pinned; **only** the inner `<main className="app-scroll overflow-y-auto">` pane scrolls when content exceeds the viewport.
+- **Mobile-first containers:** `size="sm"` (`max-w-[440px]`) for single-focus flows (`/proposal/[id]`, `/feedback/[matchId]`, `/settings`); `size="md"` (`max-w-[540px]`) for `/home`, `/interview`, `/profile`, `/availability`, `/match/[id]`.
 - **Equal edges:** Symmetric `px-4 sm:px-5` gutters; zero horizontal overflow at `320px`.
 - **Touch targets:** Every interactive button, link, or toggle outside running text is at least `44px` tall (`48px` for primary inputs & CTAs).
 - **3D Backdrop scope:** `VaporwaveBackdrop` renders **only** on `/` (Landing) and `/home` (Waiting Room). All chat, profile, calendar, proposal, intro, feedback, and settings screens render on clean matte `--night` (`#06080f`) for maximum legibility.

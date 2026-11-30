@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { NavBar } from "@/components/NavBar";
+import { AppShell } from "@/components/AppShell";
 import { buildGoogleCalendarUrl, buildOutlookCalendarUrl } from "@/lib/calendar";
 
 interface Cafe {
@@ -72,12 +72,11 @@ export default function MatchIntroPage() {
 
   if (!match) {
     return (
-      <div className="font-dos-mono min-h-screen bg-[#06080f]">
-        <NavBar />
+      <AppShell>
         <p className="font-dos p-10 text-center text-[20px] text-[#8c9bb8]">
           Loading your introduction…
         </p>
-      </div>
+      </AppShell>
     );
   }
 
@@ -105,9 +104,8 @@ export default function MatchIntroPage() {
     : null;
 
   return (
-    <div className="font-dos-mono min-h-screen bg-[#06080f]">
-      <NavBar />
-      <main className="mx-auto max-w-2xl space-y-5 px-4 py-6 sm:px-5">
+    <AppShell>
+      <div className="space-y-4 pb-2">
         {/* Intro Note — highest legibility, restrained styling */}
         <article className="pixel-panel px-5 pb-6 pt-6 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#243154] pb-3">
@@ -193,7 +191,7 @@ export default function MatchIntroPage() {
             After your chat: share quick feedback →
           </Link>
         </div>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

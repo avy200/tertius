@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { NavBar } from "@/components/NavBar";
+import { AppShell } from "@/components/AppShell";
 import { OnboardingSteps } from "@/components/OnboardingSteps";
 
 const DAYS = [
@@ -119,17 +119,28 @@ export default function AvailabilityPage() {
   }
 
   return (
-    <div className="font-dos-mono min-h-screen bg-[#06080f]">
-      <NavBar />
-      <main className="mx-auto max-w-2xl px-4 py-6 sm:px-5">
-        <OnboardingSteps current={3} />
-        <h1 className="phosphor font-dos text-[30px] leading-none text-[#e2eaf6]">
-          Calendar &amp; coffee hours
-        </h1>
-        <p className="mt-2 text-pretty text-[12.5px] leading-relaxed text-[#8c9bb8]">
-          Connect Google Calendar so Tertius finds real 45-minute openings up to 4 weeks out—with a
-          15-minute walk buffer before and after every meeting (New York time).
-        </p>
+    <AppShell
+      top={
+        <div>
+          <OnboardingSteps current={3} />
+          <h1 className="phosphor font-dos text-[28px] leading-none text-[#e2eaf6]">
+            Calendar &amp; coffee hours
+          </h1>
+          <p className="mt-1 text-pretty text-[12px] leading-relaxed text-[#8c9bb8]">
+            45-minute openings up to 4 weeks out, with a 15-minute walk buffer (New York time).
+          </p>
+        </div>
+      }
+      footer={
+        <div className="flex items-center gap-3">
+          <button type="button" onClick={save} disabled={saving} className="pixel-btn flex-1 px-4">
+            {saving ? "Saving…" : "Save preferences"}
+          </button>
+          {saved && <span className="font-dos shrink-0 text-[19px] text-[#73daca]">Saved.</span>}
+        </div>
+      }
+    >
+      <div className="space-y-4 pb-2">
 
         {banner && (
           <div className="mt-4 border border-[#73daca]/40 bg-[#73daca]/10 px-4 py-3 text-[12.5px] text-[#b4efe4]">
@@ -246,19 +257,8 @@ export default function AvailabilityPage() {
             </table>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              onClick={save}
-              disabled={saving}
-              className="pixel-btn px-5 sm:w-auto"
-            >
-              {saving ? "Saving…" : "Save preferences"}
-            </button>
-            {saved && <span className="font-dos text-[19px] text-[#73daca]">Saved.</span>}
-          </div>
         </section>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }
