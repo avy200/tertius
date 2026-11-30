@@ -155,6 +155,21 @@ body {
     2px 0 0 0 var(--edge-lit);
 }
 
+/* Pixel select: strips native macOS/iOS pill chrome and matches .pixel-input pixel-for-pixel */
+.pixel-select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 0;
+  height: 46px;
+  padding-right: 2.5rem;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' shape-rendering='crispEdges'%3E%3Cpath fill='%237aa2f7' d='M0 0h10v2H8v2H6v2H4V4H2V2H0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 10px 6px;
+}
+
 /* Smooth bevelled terminal-blue button: crisp, calm, high-contrast */
 .pixel-btn {
   width: 100%;

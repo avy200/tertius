@@ -218,9 +218,11 @@ export default function InterviewPage() {
                   required
                   value={team}
                   onChange={(e) => setTeam(e.target.value)}
-                  className="pixel-input mt-1.5 px-3.5 text-base"
+                  className={`pixel-input pixel-select mt-1.5 px-3.5 text-base ${
+                    team === "" ? "!text-[#5c6c8a]" : ""
+                  }`}
                 >
-                  <option value="" disabled>
+                  <option value="" disabled className="bg-[#06080f] text-[#5c6c8a]">
                     Select a team
                   </option>
                   {teamOptions.map((t) => (
