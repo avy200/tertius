@@ -165,7 +165,7 @@ export default function LandingPage() {
               )}
             </div>
 
-            <button type="submit" disabled={loading || !phoneValid} className="pixel-btn px-4">
+            <button type="submit" disabled={loading} className="pixel-btn px-4">
               {loading ? "Sending..." : "Send SMS code"}
             </button>
           </form>
@@ -206,11 +206,7 @@ export default function LandingPage() {
               )}
             </div>
 
-            <button
-              type="submit"
-              disabled={loading || code.length < 4}
-              className="pixel-btn px-4"
-            >
+            <button type="submit" disabled={loading} className="pixel-btn px-4">
               {loading ? "Checking..." : "Verify code"}
             </button>
 

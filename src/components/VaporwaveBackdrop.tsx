@@ -635,9 +635,9 @@ function useClock() {
   return t;
 }
 
-/** Size of one art pixel in CSS px: crisp ~360-420 rows on any screen. */
-function pixelSize(height: number): number {
-  return Math.min(3, Math.max(2, Math.round(height / 380)));
+/** Size of one art pixel in CSS px: locked to crisp 2px across mobile and desktop viewports. */
+function pixelSize(_height: number): number {
+  return 2;
 }
 
 function fovFor(aspect: number): number {
