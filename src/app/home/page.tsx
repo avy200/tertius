@@ -73,7 +73,7 @@ export default function HomePage() {
   useEffect(() => {
     loadMe()
       .then(async (me) => {
-        if (me?.person.phone === "+16464152245") {
+        if (me?.profile?.approvedAt && me.person.status === "active") {
           const r = await fetch("/api/demo/run-match").catch(() => null);
           const body = r?.ok ? await r.json().catch(() => null) : null;
           if (body?.run?.status === "running") {
@@ -231,7 +231,7 @@ export default function HomePage() {
             </div>
           )}
 
-          {data.person.phone === "+16464152245" && !needsProfile && !needsHours && (
+          {!isPaused && !needsProfile && !needsHours && (!data.activeProposal || runningMatch) && (
             <div className="mt-4 border-t border-[#1e2a4a]/80 pt-3.5">
               <button
                 type="button"

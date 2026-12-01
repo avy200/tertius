@@ -1,6 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
-import { eq } from "drizzle-orm";
+import { and, eq, isNotNull } from "drizzle-orm";
 import { withUserAuth } from "@/lib/auth";
 import {
   createPendingAgentRun,
@@ -10,16 +10,21 @@ import {
 
 export const maxDuration = 300;
 
-const DEMO_ALLOWED_PHONE = "+16464152245";
-
-async function isDemoAllowed(personId: string): Promise<boolean> {
+async function isEligibleParticipant(personId: string): Promise<boolean> {
   const db = getDb();
   const [person] = await db
-    .select({ phone: schema.persons.phone })
+    .select({ status: schema.persons.status })
     .from(schema.persons)
     .where(eq(schema.persons.id, personId))
     .limit(1);
-  return Boolean(person && person.phone === DEMO_ALLOWED_PHONE);
+  if (!person || person.status !== "active") return false;
+
+  const [approvedProfile] = await db
+    .select({ id: schema.profiles.id })
+    .from(schema.profiles)
+    .where(and(eq(schema.profiles.personId, personId), isNotNull(schema.profiles.approvedAt)))
+    .limit(1);
+  return Boolean(approvedProfile);
 }
 
 /**
@@ -27,8 +32,8 @@ async function isDemoAllowed(personId: string): Promise<boolean> {
  * Returns durable job status from `agent_runs` (or the latest in-flight run if `runId` is omitted).
  */
 export const GET = withUserAuth(async (req: Request, personId: string) => {
-  if (!(await isDemoAllowed(personId))) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!(await isEligibleParticipant(personId))) {
+    return NextResponse.json({ ok: true, run: null });
   }
 
   const url = new URL(req.url);
@@ -45,8 +50,11 @@ export const GET = withUserAuth(async (req: Request, personId: string) => {
  * Idempotent: if a run is already in flight (< 5 min), returns its existing `runId`.
  */
 export const POST = withUserAuth(async (_req: Request, personId: string) => {
-  if (!(await isDemoAllowed(personId))) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!(await isEligibleParticipant(personId))) {
+    return NextResponse.json(
+      { error: "Approve your bio and unpause your account before running matching." },
+      { status: 400 }
+    );
   }
 
   const { runId, stage, resumed } = await createPendingAgentRun("demo_home_button");
