@@ -544,3 +544,34 @@ export function canRescueIntoConfirmedPair(
 export function nextIcsSequence(currentSequence: number): number {
   return currentSequence + 1;
 }
+
+export type MeetingPhase = "upcoming" | "completed" | "closed";
+
+//@ contract Feedback is allowed iff the match is confirmed or completed and at or past its scheduled slotUtcMs (strictly mutually exclusive with canCancelConfirmedMatch).
+//@ ensures (matchStatus !== "confirmed" && matchStatus !== "completed") ==> \result === false
+//@ ensures nowMs < slotUtcMs ==> \result === false
+export function canSubmitFeedback(
+  matchStatus: MatchStatus,
+  nowMs: number,
+  slotUtcMs: number
+): boolean {
+  return (matchStatus === "confirmed" || matchStatus === "completed") && nowMs >= slotUtcMs;
+}
+
+//@ contract Derives the authoritative UI/API phase of a meeting on the books: "upcoming" (cancel only) before slotUtcMs, "completed" (feedback only) at or after slotUtcMs, else "closed".
+//@ ensures (matchStatus === "confirmed" && nowMs < slotUtcMs) ==> \result === "upcoming"
+//@ ensures ((matchStatus === "confirmed" || matchStatus === "completed") && nowMs >= slotUtcMs) ==> \result === "completed"
+//@ ensures (matchStatus === "failed" || matchStatus === "proposed" || matchStatus === "scheduling") ==> \result === "closed"
+export function getMeetingPhase(
+  matchStatus: MatchStatus,
+  nowMs: number,
+  slotUtcMs: number
+): MeetingPhase {
+  if (matchStatus === "confirmed" && nowMs < slotUtcMs) {
+    return "upcoming";
+  }
+  if ((matchStatus === "confirmed" || matchStatus === "completed") && nowMs >= slotUtcMs) {
+    return "completed";
+  }
+  return "closed";
+}

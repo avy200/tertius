@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
+import { getMeetingPhase, type MatchStatus } from "@/lib/domain";
 
 interface MeData {
   person: { id: string; name: string; role: string; team: string; phone?: string; status: string };
@@ -22,8 +23,9 @@ interface MeData {
   } | null;
   matches: Array<{
     id: string;
-    status: string;
+    status: MatchStatus;
     trioOrigin: string;
+    slotUtc: string | null;
     slotLabel: string | null;
     cafe: { name: string; address: string } | null;
   }>;
@@ -50,6 +52,8 @@ export default function HomePage() {
   const [runningMatch, setRunningMatch] = useState(false);
   const [matchStepIdx, setMatchStepIdx] = useState(0);
   const [matchRunMsg, setMatchRunMsg] = useState<string | null>(null);
+  const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!runningMatch) {
@@ -119,6 +123,19 @@ export default function HomePage() {
       setMatchRunMsg(err instanceof Error ? err.message : "Matching run failed");
     } finally {
       setRunningMatch(false);
+    }
+  }
+
+  async function cancelMatchFromHome(matchId: string) {
+    setCancellingId(matchId);
+    try {
+      const res = await fetch(`/api/matches/${matchId}/cancel`, { method: "POST" });
+      if (res.ok) {
+        setConfirmCancelId(null);
+        await loadMe();
+      }
+    } finally {
+      setCancellingId(null);
     }
   }
 
@@ -252,29 +269,76 @@ export default function HomePage() {
               On the books
             </h2>
             <ul className="mt-3.5 space-y-3">
-              {data.matches.map((m) => (
-                <li
-                  key={m.id}
-                  className="flex flex-col justify-between gap-3 border border-[#243154] bg-[#06080f]/80 p-4 sm:flex-row sm:items-center"
-                >
-                  <div>
-                    <p className="font-dos text-[21px] leading-tight text-[#e2eaf6]">
-                      {m.slotLabel ?? "Scheduled"} · {m.trioOrigin === "pair" ? "Pair" : "Trio"}
-                    </p>
-                    <p className="mt-1 text-[12px] text-[#8c9bb8]">
-                      {m.cafe ? `${m.cafe.name} (${m.cafe.address})` : "Herald Square"}
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Link href={`/match/${m.id}`} className="pixel-btn-secondary px-4">
-                      Intro
-                    </Link>
-                    <Link href={`/feedback/${m.id}`} className="pixel-btn-secondary px-4">
-                      Feedback
-                    </Link>
-                  </div>
-                </li>
-              ))}
+              {data.matches.map((m) => {
+                const slotMs = m.slotUtc ? Date.parse(m.slotUtc) : 0;
+                const phase = getMeetingPhase(m.status, Date.now(), slotMs);
+                return (
+                  <li
+                    key={m.id}
+                    className="flex flex-col justify-between gap-3 border border-[#243154] bg-[#06080f]/80 p-4 sm:flex-row sm:items-center"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`pixel-chip ${
+                            phase === "upcoming" ? "pixel-chip-mint" : "pixel-chip-amber"
+                          }`}
+                        >
+                          {phase === "upcoming" ? "Upcoming" : "Completed"}
+                        </span>
+                        <span className="font-dos text-[15px] uppercase tracking-[0.08em] text-[#8c9bb8]">
+                          {m.trioOrigin === "pair" ? "Pair" : "Trio"}
+                        </span>
+                      </div>
+                      <p className="font-dos mt-1.5 text-[21px] leading-tight text-[#e2eaf6]">
+                        {m.slotLabel ?? "Scheduled"}
+                      </p>
+                      <p className="mt-1 text-[12px] text-[#8c9bb8]">
+                        {m.cafe ? `${m.cafe.name} (${m.cafe.address})` : "Herald Square"}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link href={`/match/${m.id}`} className="pixel-btn-secondary px-4">
+                        Intro
+                      </Link>
+                      {phase === "upcoming" ? (
+                        confirmCancelId === m.id ? (
+                          <>
+                            <button
+                              type="button"
+                              disabled={cancellingId === m.id}
+                              onClick={() => cancelMatchFromHome(m.id)}
+                              className="pixel-btn-secondary border-[#e08289]/60 px-3 text-[#e08289]"
+                            >
+                              {cancellingId === m.id ? "Cancelling…" : "Confirm cancel"}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={cancellingId === m.id}
+                              onClick={() => setConfirmCancelId(null)}
+                              className="pixel-link px-2"
+                            >
+                              Keep
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmCancelId(m.id)}
+                            className="pixel-btn-secondary px-4 text-[#8c9bb8] hover:text-[#e08289]"
+                          >
+                            Cancel
+                          </button>
+                        )
+                      ) : phase === "completed" ? (
+                        <Link href={`/feedback/${m.id}`} className="pixel-btn-secondary px-4 text-[#73daca]">
+                          Feedback
+                        </Link>
+                      ) : null}
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         )}

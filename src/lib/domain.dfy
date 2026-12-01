@@ -119,6 +119,8 @@ datatype RationaleQuoteCheck = RationaleQuoteCheck(personId: string, fieldKey: s
 
 datatype ProposalStatus = active | confirmed | passed | expired | rescheduling
 
+datatype MeetingPhase = completed | upcoming | closed
+
 function canParticipateInNewProposal(liveProposalCount: int, chatsThisWeek: int): bool
   requires (liveProposalCount >= 0)
   requires (chatsThisWeek >= 0)
@@ -250,6 +252,35 @@ lemma nextIcsSequence_ensures(currentSequence: int)
   requires (currentSequence >= 1)
   ensures (nextIcsSequence(currentSequence) > currentSequence)
   ensures (nextIcsSequence(currentSequence) == (currentSequence + 1))
+{
+}
+
+function canSubmitFeedback(matchStatus: MatchStatus, nowMs: int, slotUtcMs: int): bool
+{
+  ((matchStatus.confirmed? || matchStatus.completed?) && (nowMs >= slotUtcMs))
+}
+
+lemma canSubmitFeedback_ensures(matchStatus: MatchStatus, nowMs: int, slotUtcMs: int)
+  ensures ((!matchStatus.confirmed?) ==> (!matchStatus.completed?) ==> (canSubmitFeedback(matchStatus, nowMs, slotUtcMs) == false))
+  ensures ((nowMs < slotUtcMs) ==> (canSubmitFeedback(matchStatus, nowMs, slotUtcMs) == false))
+{
+}
+
+function getMeetingPhase(matchStatus: MatchStatus, nowMs: int, slotUtcMs: int): MeetingPhase
+{
+  if (matchStatus.confirmed? && (nowMs < slotUtcMs)) then
+    MeetingPhase.upcoming
+  else
+    if ((matchStatus.confirmed? || matchStatus.completed?) && (nowMs >= slotUtcMs)) then
+      MeetingPhase.completed
+    else
+      MeetingPhase.closed
+}
+
+lemma getMeetingPhase_ensures(matchStatus: MatchStatus, nowMs: int, slotUtcMs: int)
+  ensures (matchStatus.confirmed? ==> (nowMs < slotUtcMs) ==> getMeetingPhase(matchStatus, nowMs, slotUtcMs).upcoming?)
+  ensures ((matchStatus.confirmed? || matchStatus.completed?) ==> (nowMs >= slotUtcMs) ==> getMeetingPhase(matchStatus, nowMs, slotUtcMs).completed?)
+  ensures (((matchStatus.failed? || matchStatus.proposed?) || matchStatus.scheduling?) ==> getMeetingPhase(matchStatus, nowMs, slotUtcMs).closed?)
 {
 }
 

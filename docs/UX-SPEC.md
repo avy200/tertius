@@ -43,21 +43,22 @@
   - Pinned footer saves preferences, shows inline confirmation + direct **`Go to Home`** link once saved.
 
 ### 5. `/home` — Waiting Room
-- **States:** `loading` → onboarding prompts (`needsProfile` / `needsHours`) → `activeProposal` card → `matches` list (or quiet empty state).
+- **States:** `loading` → onboarding prompts (`needsProfile` / `needsHours`) → `activeProposal` card → `matches` list ("On the books", or quiet empty state).
+- **Meeting phase contract (`domain.ts` `getMeetingPhase`):** Each match card displays an explicit phase badge (`Upcoming` before `slotUtc` vs `Completed` at/after `slotUtc`). **Cancel** is shown *only* while `Upcoming`; **Feedback** is shown *only* once `Completed` (strictly mutually exclusive).
 - **Backdrop:** One of only two screens (`/` and `/home`) rendering `VaporwaveBackdrop`.
 
-### 6. `/proposal/[id]` — Time-Only Match Proposal
-- **States:** `loading` → `not_found` (expired/already resolved → direct link to `/home`) → `pending` (`Accept this time` / `Other times` / `Pass on this match`) → `accepted` (waiting on group) → `passed` (confirmation + **`Back to Home`**) → `promptHours` (reschedules exhausted → `/availability`).
+### 6. `/proposal/[id]` — Time-Only Coffee Invite
+- **States:** `loading` → `not_found` (expired/already resolved → direct link to `/home`) → `pending` (`Accept this time` / `Other times` / `Pass on this match`) → confirming/intro interstitial (3-step progress bar while locking slot, assigning cafe, and writing intro) → `accepted` (waiting on other side) → `passed` (`Back to Home`) → `promptHours` (reschedules exhausted → `/availability`).
 - **Privacy:** Never reveals other members' names before unanimous confirmation.
 
-### 7. `/match/[id]` — Consigliere Intro Note, Auto-Assigned Spot & 24h Cancel/Rescue
-- **States:** `loading` → `not_found` (direct link to `/home`) → confirmed intro note + calendar links (Google, Outlook, `.ics`) + auto-assigned Herald Square cafe + 24h cancel & rescue control.
+### 7. `/match/[id]` — Intro Note, Auto-Assigned Spot & Phase-Gated Actions
+- **States:** `loading` → `not_found` (direct link to `/home`) → confirmed intro note + auto-assigned Herald Square cafe + calendar links (Google, Outlook, `.ics`) + phase-gated action (`Upcoming`: 24h cancel & rescue control; `Completed`: quick feedback link).
 - **Interactions:**
   - No cafe picker — Tertius auto-assigns a rotated Herald Square coffee spot on confirmation and displays address, cross street, and a direct **`Open in Maps`** link (`cafe.mapsUrl`).
-  - In-app two-step cancel confirmation (**`Can't make it`** → `POST /api/matches/[id]/cancel`) releases the booking and triggers rescue for the remaining counterpart(s) when within the 24-hour window, with inline `role="alert"` error handling and zero browser `window.confirm()` dialogs.
+  - In-app two-step cancel confirmation (**`Cancel this chat`** → `POST /api/matches/[id]/cancel`, allowed strictly when `getMeetingPhase === "upcoming"`) releases the booking and triggers same-slot rescue, with inline `role="alert"` error handling and zero browser `window.confirm()` dialogs.
 
 ### 8. `/feedback/[matchId]` — Post-Chat Spark
-- **States:** Interactive `1`–`5` spark scale (`1 = flat` … `5 = electric`, `aria-pressed`) + optional `whoElse` + optional private note → inline error handling → saved confirmation → `/home`.
+- **States:** Interactive `1`–`5` spark scale (`1 = flat` … `5 = electric`, `aria-pressed`) + optional `whoElse` + optional private note → inline error handling → saved confirmation → `/home`. Enforced server-side via `canSubmitFeedback` (`nowMs >= slotUtcMs`).
 
 ### 9. `/settings` — Pause, Sign Out & Data Deletion
 - **States:** `active` / `paused` / `opted_out` status chip + one-tap **`Pause matching` / `Resume matching`** (`PATCH /api/settings`) + **`Sign out`** (`POST /api/auth/signout`).

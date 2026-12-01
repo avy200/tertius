@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { and, eq } from "drizzle-orm";
 import { withUserAuth } from "@/lib/auth";
-import { isValidMatchTransition } from "@/lib/domain";
+import { canSubmitFeedback, isValidMatchTransition } from "@/lib/domain";
 import { z } from "zod";
 
 const FeedbackSchema = z.object({
@@ -25,6 +25,20 @@ export const POST = withUserAuth(async (req, personId) => {
     if (!matchRows[0] || !matchRows[0].members.includes(personId)) {
       return NextResponse.json({ error: "Match not found" }, { status: 404 });
     }
+    const match = matchRows[0];
+
+    const bookingRows = await db
+      .select({ slotUtc: schema.bookings.slotUtc })
+      .from(schema.bookings)
+      .where(and(eq(schema.bookings.matchId, body.matchId), eq(schema.bookings.personId, personId)))
+      .limit(1);
+    const slotMs = bookingRows[0]?.slotUtc.getTime() ?? 0;
+    if (!canSubmitFeedback(match.status, Date.now(), slotMs)) {
+      return NextResponse.json(
+        { error: "Feedback opens once your coffee chat time arrives." },
+        { status: 400 }
+      );
+    }
 
     await db
       .insert(schema.feedback)
@@ -45,7 +59,6 @@ export const POST = withUserAuth(async (req, personId) => {
       });
 
     // Enforce state machine (Invariant 5): only confirmed matches transition to completed
-    const match = matchRows[0];
     if (isValidMatchTransition(match.status, "completed", match.members.length, match.members.length)) {
       await db
         .update(schema.matches)

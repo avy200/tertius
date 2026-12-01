@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { buildGoogleCalendarUrl, buildOutlookCalendarUrl } from "@/lib/calendar";
+import { getMeetingPhase, type MatchStatus } from "@/lib/domain";
 
 interface Cafe {
   id: string;
@@ -16,7 +17,7 @@ interface Cafe {
 
 interface MatchDetail {
   id: string;
-  status: string;
+  status: MatchStatus;
   trioOrigin: string;
   slotUtc: string | null;
   slotLabel: string | null;
@@ -187,8 +188,9 @@ export default function MatchIntroPage() {
           </section>
         )}
 
-        {/* Cancellation note & action (confirmed matches only) */}
-        {match.status === "confirmed" && (
+        {/* Cancellation note & action (strictly before slotUtc per domain.ts getMeetingPhase) */}
+        {getMeetingPhase(match.status, Date.now(), match.slotUtc ? Date.parse(match.slotUtc) : 0) ===
+          "upcoming" && (
           <section className="pixel-card p-5">
             <p className="text-[12.5px] leading-relaxed text-[#8c9bb8]">
               Need to cancel? Please let us know at least 24 hours in advance so we can find a new
@@ -227,11 +229,14 @@ export default function MatchIntroPage() {
           </section>
         )}
 
-        <div className="flex justify-end">
-          <Link href={`/feedback/${match.id}`} className="pixel-link inline-flex min-h-[44px] items-center">
-            After your chat: share quick feedback →
-          </Link>
-        </div>
+        {getMeetingPhase(match.status, Date.now(), match.slotUtc ? Date.parse(match.slotUtc) : 0) ===
+          "completed" && (
+          <div className="flex justify-end">
+            <Link href={`/feedback/${match.id}`} className="pixel-link inline-flex min-h-[44px] items-center">
+              After your chat: share quick feedback →
+            </Link>
+          </div>
+        )}
       </div>
     </AppShell>
   );

@@ -15,6 +15,8 @@ import {
   canExpireProposal,
   canCancelConfirmedMatch,
   canRescueIntoConfirmedPair,
+  canSubmitFeedback,
+  getMeetingPhase,
   nextIcsSequence,
   MemberEligibility,
   ProfileField,
@@ -332,5 +334,13 @@ describe("time.ts — DST-safe America/New_York 15-min Grid & Intersection", () 
     // Monotonic ICS sequence
     expect(nextIcsSequence(1)).toBe(2);
     expect(nextIcsSequence(2)).toBe(3);
+
+    // Meeting phase & feedback/cancel mutual exclusion
+    expect(getMeetingPhase("confirmed", t0, exp)).toBe("upcoming");
+    expect(canSubmitFeedback("confirmed", t0, exp)).toBe(false);
+    expect(getMeetingPhase("confirmed", exp, exp)).toBe("completed");
+    expect(canSubmitFeedback("confirmed", exp, exp)).toBe(true);
+    expect(getMeetingPhase("completed", exp, exp)).toBe("completed");
+    expect(getMeetingPhase("failed", t0, exp)).toBe("closed");
   });
 });

@@ -66,7 +66,7 @@ const DP_LAYERS: LayerInfo[] = [
     name: "Pure Verified Core",
     fr: "Business invariants, NY 15-min slot math, single env config, pure Zod schemas",
     files: ["src/lib/domain.ts", "src/lib/time.ts", "src/lib/env.ts", "src/lib/agent/schemas.ts"],
-    rule: "Zero I/O, zero DB, zero SDKs; M[1][2..7] = 0. Verified by Dafny (38 verified, 0 errors).",
+    rule: "Zero I/O, zero DB, zero SDKs; M[1][2..7] = 0. Verified by Dafny (40 verified, 0 errors).",
     color: "#73daca",
   },
   {
@@ -176,9 +176,9 @@ const DAFNY_INVARIANTS = [
   },
   {
     num: "09",
-    name: "Protocol Mutual Exclusion & Rescue",
-    fn: "canRespondToProposal / canExpireProposal / canCancelConfirmedMatch / canRescueIntoConfirmedPair / nextIcsSequence",
-    proof: "Respond and expire are mutually exclusive at every timestamp; cancel is strictly future-only; trio rescue grows strictly 2 → 3 on the exact same slot with monotonic ICS sequence.",
+    name: "Protocol Mutual Exclusion, Meeting Phase & Rescue",
+    fn: "canRespondToProposal / canExpireProposal / canCancelConfirmedMatch / canSubmitFeedback / getMeetingPhase / canRescueIntoConfirmedPair",
+    proof: "Respond/expire and cancel/feedback are strictly mutually exclusive at every timestamp: before slotUtc a meeting is 'upcoming' (Cancel only), at or after slotUtc it is 'completed' (Feedback only). Trio rescue grows strictly 2 → 3 on the exact same slot with monotonic ICS sequence.",
   },
 ];
 
@@ -295,7 +295,7 @@ export default function BlueprintPage() {
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[
-                { k: "38", v: "Dafny proofs verified" },
+                { k: "40", v: "Dafny proofs verified" },
                 { k: "15", v: "Static architecture laws" },
                 { k: "601", v: "Distilled canon claims" },
                 { k: "45m", v: "Curated coffee out of office" },
@@ -636,7 +636,7 @@ export default function BlueprintPage() {
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <div className="pixel-card p-4 sm:p-5 lg:col-span-7">
               <h2 className="font-dos text-[19px] uppercase tracking-[0.1em] text-[#73daca]">
-                9 Dafny-Verified Invariants (38 verified, 0 errors)
+                9 Dafny-Verified Invariants (40 verified, 0 errors)
               </h2>
               <div className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                 {DAFNY_INVARIANTS.map((inv, idx) => {

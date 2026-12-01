@@ -9,7 +9,7 @@ src/app/**              (UI screens + Next.js Route Handlers — thin I/O layer)
     ↓
 src/lib/agent/**      (Headless agent orchestration: mindprint, snapshot, runner, validate, intros, proposals, cafes, interview)
     ↓
-src/lib/domain.ts       (PURE verified core — 8 invariants + LemmaScript //@ contracts; ZERO I/O)
+src/lib/domain.ts       (PURE verified core — 9 invariants + LemmaScript //@ contracts; 40 verified; ZERO I/O)
 src/lib/time.ts         (Deterministic America/New_York 15-min grid, 4-week lookahead & 15-min walk buffer; sole luxon owner)
 src/lib/env.ts          (Single source of truth for all process.env reads)
 src/db/schema.ts        (Single Drizzle Postgres schema — 16 tables)
@@ -22,7 +22,7 @@ agent/                  (Mindprinting v2 source-of-truth: Shared Core + Intervie
 
 | Concern | Authoritative Location | Rule |
 |---|---|---|
-| Business invariants (8 rules) | `src/lib/domain.ts` | Pure TS only; zero DB/HTTP/env/clock access (includes Invariant 8: Friday availability nudge `shouldSendAvailabilityNudge`). Regenerate `.dfy` with `lsc gen --backend=dafny src/lib/domain.ts` (and sync `domain.dfy`) after edits. |
+| Business invariants (9 rules) | `src/lib/domain.ts` | Pure TS only; zero DB/HTTP/env/clock access (includes Invariant 8 Friday nudge & Invariant 9 protocol/meeting-phase mutual exclusion: `upcoming` cancel-only vs `completed` feedback-only, 2→3 rescue). Regenerate `.dfy` with `lsc gen --backend=dafny src/lib/domain.ts` (and sync `domain.dfy`) after edits. |
 | Model contract & LLM adapter | `src/lib/model.ts` | First-class `Model` interface (`generate`, `generateJson`) + Anthropic adapter, tier/effort resolution, and pricing. **No other file in `src/` may import `@anthropic-ai/sdk`, and no `/api/**` route may import `src/lib/model` directly.** |
 | Action validation gate | `src/lib/agent/validate.ts` | Canonical gate used by both `runner.ts` and `/api/diag/validate`. |
 | Environment configuration | `src/lib/env.ts` | **No other file in `src/` may read `process.env` directly.** |
