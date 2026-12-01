@@ -31,12 +31,15 @@ interface MeData {
   }>;
 }
 
-const MATCH_PROGRESS_STEPS = [
-  "Reading the room…",
-  "Finding cross-team bridges…",
-  "Checking calendar windows…",
-  "Verifying quotes & sending invites…",
-];
+const STAGE_LABELS: Record<string, string> = {
+  queued: "Queued — starting Tertius…",
+  snapshot: "Reading the room & availability…",
+  pass1: "Pass 1 · Finding cross-team bridges…",
+  slots: "Computing 45-min calendar overlaps…",
+  pass2: "Pass 2 · Selecting slots & grounding quotes…",
+  executing: "Validating invariants & sending invites…",
+  done: "Wrapping up…",
+};
 
 function getGreeting(firstName: string): string {
   const hour = new Date().getHours();
@@ -49,22 +52,12 @@ export default function HomePage() {
   const router = useRouter();
   const [data, setData] = useState<MeData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [runningMatch, setRunningMatch] = useState(false);
-  const [matchStepIdx, setMatchStepIdx] = useState(0);
+  const [activeRunId, setActiveRunId] = useState<string | null>(null);
+  const [runStage, setRunStage] = useState<string>("queued");
   const [matchRunMsg, setMatchRunMsg] = useState<string | null>(null);
   const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!runningMatch) {
-      setMatchStepIdx(0);
-      return;
-    }
-    const id = window.setInterval(() => {
-      setMatchStepIdx((i) => Math.min(MATCH_PROGRESS_STEPS.length - 1, i + 1));
-    }, 10_000);
-    return () => window.clearInterval(id);
-  }, [runningMatch]);
+  const runningMatch = activeRunId !== null;
 
   async function loadMe(): Promise<MeData | null> {
     const r = await fetch("/api/me");
@@ -78,58 +71,75 @@ export default function HomePage() {
   }
 
   useEffect(() => {
-    loadMe().finally(() => setLoading(false));
+    loadMe()
+      .then(async (me) => {
+        if (me?.person.phone === "+16464152245") {
+          const r = await fetch("/api/demo/run-match").catch(() => null);
+          const body = r?.ok ? await r.json().catch(() => null) : null;
+          if (body?.run?.status === "running") {
+            setActiveRunId(body.run.id);
+            setRunStage(body.run.stage ?? "queued");
+          }
+        }
+      })
+      .finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
+  useEffect(() => {
+    if (!activeRunId) return;
+    let cancelled = false;
+
+    const poll = async () => {
+      try {
+        const res = await fetch(`/api/demo/run-match?runId=${encodeURIComponent(activeRunId)}`);
+        if (!res.ok || cancelled) return;
+        const body = await res.json();
+        const run = body?.run;
+        if (!run || cancelled) return;
+
+        if (run.stage) setRunStage(run.stage);
+
+        if (run.status === "completed") {
+          setActiveRunId(null);
+          await loadMe();
+          setMatchRunMsg(`Match run complete (${run.executedCount ?? 0} actions).`);
+        } else if (run.status === "failed") {
+          setActiveRunId(null);
+          setMatchRunMsg(run.error ?? "Matching run failed");
+        }
+      } catch {
+        // Transient mobile network blip — next poll tick or visibility resume will recover
+      }
+    };
+
+    const interval = window.setInterval(poll, 2500);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void poll();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeRunId]);
+
   async function triggerDemoMatch() {
-    setRunningMatch(true);
     setMatchRunMsg(null);
-    const hadProposalBefore = Boolean(data?.activeProposal);
+    setRunStage("queued");
     try {
       const res = await fetch("/api/demo/run-match", { method: "POST" });
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(body.error ?? "Matching run failed");
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || !body.runId) {
+        throw new Error(body.error ?? "Could not start matching run");
       }
-      let finalPayload: { ok?: boolean; executedCount?: number; error?: string } | null = null;
-      if (res.headers.get("content-type")?.includes("text/event-stream") && res.body) {
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buf = "";
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buf += decoder.decode(value, { stream: true });
-          let sep = buf.indexOf("\n\n");
-          while (sep !== -1) {
-            const block = buf.slice(0, sep);
-            buf = buf.slice(sep + 2);
-            for (const line of block.split("\n")) {
-              if (line.startsWith("data: ")) {
-                finalPayload = JSON.parse(line.slice(6));
-              }
-            }
-            sep = buf.indexOf("\n\n");
-          }
-        }
-      } else {
-        finalPayload = await res.json();
-      }
-      if (!finalPayload || finalPayload.error) {
-        throw new Error(finalPayload?.error ?? "Matching run failed");
-      }
-      await loadMe();
-      setMatchRunMsg(`Match run complete (${finalPayload.executedCount ?? 0} actions).`);
+      setRunStage(body.stage ?? "queued");
+      setActiveRunId(body.runId);
     } catch (err) {
-      const refreshed = await loadMe().catch(() => null);
-      if (refreshed?.activeProposal && !hadProposalBefore) {
-        setMatchRunMsg("Match run complete — your new invite is ready below.");
-      } else {
-        setMatchRunMsg(err instanceof Error ? err.message : "Matching run failed");
-      }
-    } finally {
-      setRunningMatch(false);
+      setMatchRunMsg(err instanceof Error ? err.message : "Could not start matching run");
     }
   }
 
@@ -234,7 +244,7 @@ export default function HomePage() {
               {runningMatch && (
                 <p className="mt-2 flex items-center gap-2 text-[11.5px] text-[#73daca]/90">
                   <span className="inline-block h-1.5 w-1.5 animate-pulse bg-[#73daca]" />
-                  <span>{MATCH_PROGRESS_STEPS[matchStepIdx]}</span>
+                  <span>{STAGE_LABELS[runStage] ?? "Running matching…"}</span>
                 </p>
               )}
               {matchRunMsg && !runningMatch && (

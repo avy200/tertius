@@ -12,7 +12,7 @@
 
 import crypto from "crypto";
 import { getDb, schema } from "@/db";
-import { desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import {
   MAX_WEEKLY_CHATS,
   shouldSendAvailabilityNudge,
@@ -55,6 +55,104 @@ function pickDiversifiedSlots<T extends { startMs: number }>(slots: T[], maxCoun
   return diverse.sort((a, b) => a.startMs - b.startMs);
 }
 
+export type AgentRunStage =
+  | "queued"
+  | "snapshot"
+  | "pass1"
+  | "slots"
+  | "pass2"
+  | "executing"
+  | "done";
+
+export interface AgentRunStatusSummary {
+  id: string;
+  status: "running" | "completed" | "failed";
+  stage: AgentRunStage;
+  executedCount: number;
+  rejectedCount: number;
+  error: string | null;
+  createdAt: string;
+  completedAt: string | null;
+}
+
+const ACTIVE_RUN_WINDOW_MS = 5 * 60 * 1000;
+
+/**
+ * Create a durable `agent_runs` row in `running` state before scheduling async work.
+ * Idempotent: if another run is already `running` within the last 5 minutes, returns it
+ * instead of spawning a duplicate LLM pass.
+ */
+export async function createPendingAgentRun(trigger: string): Promise<{
+  runId: string;
+  stage: AgentRunStage;
+  resumed: boolean;
+}> {
+  const db = getDb();
+  const cutoff = new Date(Date.now() - ACTIVE_RUN_WINDOW_MS);
+  const existing = await db
+    .select({ id: schema.agentRuns.id, stage: schema.agentRuns.stage })
+    .from(schema.agentRuns)
+    .where(and(eq(schema.agentRuns.status, "running"), gt(schema.agentRuns.createdAt, cutoff)))
+    .orderBy(desc(schema.agentRuns.createdAt))
+    .limit(1);
+
+  if (existing[0]) {
+    return { runId: existing[0].id, stage: existing[0].stage, resumed: true };
+  }
+
+  const manifest = getCompileManifest();
+  const runId = `run_${crypto.randomBytes(6).toString("hex")}`;
+  await db.insert(schema.agentRuns).values({
+    id: runId,
+    trigger,
+    status: "running",
+    stage: "queued",
+    snapshotHash: "pending",
+    promptVersion: manifest.prompt_version_id,
+    model: "pending",
+    input: {},
+    actionsExecuted: [],
+    actionsRejected: [],
+    costUsd: 0,
+  });
+  return { runId, stage: "queued", resumed: false };
+}
+
+/**
+ * Read durable run status by `runId`, or return the latest in-flight `running` run
+ * within the last 5 minutes so clients can auto-attach after refresh or screen lock.
+ */
+export async function getAgentRunStatus(runId?: string): Promise<AgentRunStatusSummary | null> {
+  const db = getDb();
+  const rows = runId
+    ? await db.select().from(schema.agentRuns).where(eq(schema.agentRuns.id, runId)).limit(1)
+    : await db
+        .select()
+        .from(schema.agentRuns)
+        .where(
+          and(
+            eq(schema.agentRuns.status, "running"),
+            gt(schema.agentRuns.createdAt, new Date(Date.now() - ACTIVE_RUN_WINDOW_MS))
+          )
+        )
+        .orderBy(desc(schema.agentRuns.createdAt))
+        .limit(1);
+
+  const row = rows[0];
+  if (!row) return null;
+
+  return {
+    id: row.id,
+    status: row.status,
+    stage: row.stage,
+    executedCount: Array.isArray(row.actionsExecuted) ? row.actionsExecuted.length : 0,
+    rejectedCount: Array.isArray(row.actionsRejected) ? row.actionsRejected.length : 0,
+    error: row.error ?? null,
+    createdAt: row.createdAt.toISOString(),
+    completedAt: row.completedAt ? row.completedAt.toISOString() : null,
+  };
+}
+
 export interface RunResult {
   runId: string;
   skipped?: boolean;
@@ -68,6 +166,7 @@ export interface RunResult {
 
 export async function runTertiusMatching(opts: {
   trigger: string;
+  runId?: string;
   bypassDebounce?: boolean;
   dryRun?: boolean;
   overrideModel?: string;
@@ -94,35 +193,65 @@ export async function runTertiusMatching(opts: {
   }
 
   const db = getDb();
-  const runId = `run_${crypto.randomBytes(6).toString("hex")}`;
-  const { snapshot, slotsByPerson } = await buildRoomSnapshot();
-  const activeSnapshot = opts.snapshotOverride ?? snapshot;
+  const runId = opts.runId ?? `run_${crypto.randomBytes(6).toString("hex")}`;
 
-  if (activeSnapshot.peopleNeedingAction.length < 2) {
+  if (!opts.dryRun && !opts.runId) {
     await db.insert(schema.agentRuns).values({
       id: runId,
       trigger: opts.trigger,
-      snapshotHash: activeSnapshot.snapshotHash,
+      status: "running",
+      stage: "snapshot",
+      snapshotHash: "pending",
       promptVersion: manifest.prompt_version_id,
-      model: opts.overrideModel ?? "none",
-      input: activeSnapshot,
-      output: { actions: [] },
+      model: opts.overrideModel ?? "pending",
+      input: {},
       actionsExecuted: [],
       actionsRejected: [],
       costUsd: 0,
     });
-    return {
-      runId,
-      promptVersion: manifest.prompt_version_id,
-      snapshotHash: activeSnapshot.snapshotHash,
-      actionsExecuted: [],
-      actionsRejected: [],
-      costUsd: 0,
-    };
   }
 
-  // ── PASS 1: SHORTLIST ─────────────────────────────────────────────────────
-  const pass1 = await model.generateJson(
+  const setStage = async (stage: AgentRunStage) => {
+    if (opts.dryRun) return;
+    await db.update(schema.agentRuns).set({ stage }).where(eq(schema.agentRuns.id, runId));
+  };
+
+  try {
+    await setStage("snapshot");
+    const { snapshot, slotsByPerson } = await buildRoomSnapshot();
+    const activeSnapshot = opts.snapshotOverride ?? snapshot;
+
+    if (activeSnapshot.peopleNeedingAction.length < 2) {
+      if (!opts.dryRun) {
+        await db
+          .update(schema.agentRuns)
+          .set({
+            status: "completed",
+            stage: "done",
+            snapshotHash: activeSnapshot.snapshotHash,
+            model: opts.overrideModel ?? "none",
+            input: activeSnapshot,
+            output: { actions: [] },
+            actionsExecuted: [],
+            actionsRejected: [],
+            costUsd: 0,
+            completedAt: new Date(),
+          })
+          .where(eq(schema.agentRuns.id, runId));
+      }
+      return {
+        runId,
+        promptVersion: manifest.prompt_version_id,
+        snapshotHash: activeSnapshot.snapshotHash,
+        actionsExecuted: [],
+        actionsRejected: [],
+        costUsd: 0,
+      };
+    }
+
+    // ── PASS 1: SHORTLIST ─────────────────────────────────────────────────────
+    await setStage("pass1");
+    const pass1 = await model.generateJson(
     {
       system: buildSystemBlocks("matching", [...MATCHING_BUNDLES]),
       tier: "primary",
@@ -163,6 +292,7 @@ Return ONLY valid JSON matching ShortlistOutput:
   };
 
   // ── CODE BRIDGE: COMPUTE EXACT SHARED SLOTS + FULL APPROVED PROFILES ─────
+  await setStage("slots");
   const shortlistedIds = new Set<string>();
   const computedCandidates = shortlist.candidates.map((c) => {
     const canonicalMembers = c.members.map(resolveCanonicalId);
@@ -211,6 +341,7 @@ Return ONLY valid JSON matching ShortlistOutput:
   }
 
   // ── PASS 2: DECIDE ────────────────────────────────────────────────────────
+  await setStage("pass2");
   const pass2 = await model.generateJson(
     {
       system: buildSystemBlocks("matching", [...MATCHING_BUNDLES]),
@@ -256,6 +387,7 @@ Return ONLY valid JSON matching DecideOutput:
   const totalCostUsd = pass1.costUsd + pass2.costUsd;
 
   // ── VERIFIED GATE (`domain.ts`) & EXECUTION ───────────────────────────────
+  await setStage("executing");
   const actionsExecuted: unknown[] = [];
   const actionsRejected: Array<{ action: unknown; rule: string }> = [];
   const proposedInThisRun = new Set<string>();
@@ -338,20 +470,23 @@ Return ONLY valid JSON matching DecideOutput:
   }
 
   if (!opts.dryRun) {
-    await db.insert(schema.agentRuns).values({
-      id: runId,
-      trigger: opts.trigger,
-      snapshotHash: activeSnapshot.snapshotHash,
-      promptVersion: manifest.prompt_version_id,
-      model: pass2.model,
-      input: activeSnapshot,
-      shortlistOutput: shortlist,
-      slotsComputed: computedCandidates,
-      output: decide,
-      actionsExecuted,
-      actionsRejected,
-      costUsd: totalCostUsd,
-    });
+    await db
+      .update(schema.agentRuns)
+      .set({
+        status: "completed",
+        stage: "done",
+        snapshotHash: activeSnapshot.snapshotHash,
+        model: pass2.model,
+        input: activeSnapshot,
+        shortlistOutput: shortlist,
+        slotsComputed: computedCandidates,
+        output: decide,
+        actionsExecuted,
+        actionsRejected,
+        costUsd: totalCostUsd,
+        completedAt: new Date(),
+      })
+      .where(eq(schema.agentRuns.id, runId));
   }
 
   return {
@@ -362,6 +497,20 @@ Return ONLY valid JSON matching DecideOutput:
     actionsRejected,
     costUsd: totalCostUsd,
   };
+  } catch (err) {
+    if (!opts.dryRun) {
+      await db
+        .update(schema.agentRuns)
+        .set({
+          status: "failed",
+          error: err instanceof Error ? err.message : "Matching run failed",
+          completedAt: new Date(),
+        })
+        .where(eq(schema.agentRuns.id, runId))
+        .catch(() => {});
+    }
+    throw err;
+  }
 }
 
 /**

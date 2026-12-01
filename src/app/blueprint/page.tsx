@@ -1016,7 +1016,7 @@ export default function BlueprintPage() {
                   • Notebook &amp; wake_me: Tertius persists hypotheses &amp; future check-in dates between daily runs
                 </text>
                 <text x="32" y="258" fill="#8c9bb8" fontSize="11" fontFamily="monospace">
-                  • Also callable via POST /api/diag/runs (ops/replay) and /home demo trigger (SSE heartbeat, 300s ceiling)
+                  • Also callable via POST /api/diag/runs &amp; /home demo trigger (202 Accepted + Next.js after() + agent_runs polling)
                 </text>
               </svg>
             </div>

@@ -221,6 +221,15 @@ export const feedback = pgTable(
 export const agentRuns = pgTable("agent_runs", {
   id: text("id").primaryKey(),
   trigger: text("trigger").notNull(),
+  status: text("status")
+    .$type<"running" | "completed" | "failed">()
+    .notNull()
+    .default("completed"),
+  stage: text("stage")
+    .$type<"queued" | "snapshot" | "pass1" | "slots" | "pass2" | "executing" | "done">()
+    .notNull()
+    .default("done"),
+  error: text("error"),
   snapshotHash: text("snapshot_hash").notNull(),
   promptVersion: text("prompt_version").notNull(),
   model: text("model").notNull(),
@@ -235,6 +244,7 @@ export const agentRuns = pgTable("agent_runs", {
     .default([]),
   costUsd: real("cost_usd").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
 });
 
 // ---------------------------------------------------------------------------
