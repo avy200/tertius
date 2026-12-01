@@ -1,0 +1,818 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { AppShell } from "@/components/AppShell";
+
+type SlideId = "story" | "architecture" | "mind" | "proofs" | "lifecycle";
+
+const SLIDES: Array<{ id: SlideId; num: string; label: string; title: string; subtitle: string }> = [
+  {
+    id: "story",
+    num: "01",
+    label: "Story",
+    title: "A thin app around one mind.",
+    subtitle:
+      "Tertius iungens — the third who joins. Curated 45-minute cross-disciplinary coffee chats out of office, with zero cold-start survey forms.",
+  },
+  {
+    id: "architecture",
+    num: "02",
+    label: "Architecture",
+    title: "MIT Axiomatic Design Matrix (DP1–DP7)",
+    subtitle:
+      "Strictly lower-triangular dependency graph (∀ i < j, M[i][j] = 0) and zero cycles — statically proven across every file in src/ on every test run.",
+  },
+  {
+    id: "mind",
+    num: "03",
+    label: "The Mind",
+    title: "Mindprinting v2: Split Modalities & Two-Pass Engine",
+    subtitle:
+      "One shared core compiled from 601 distilled canon claims (26.3 KB, Gate G5 4/4) split into a sandboxed Interview Modality and a whole-room Matching Modality.",
+  },
+  {
+    id: "proofs",
+    num: "04",
+    label: "Proofs",
+    title: "Proof-Carrying Lean Verification",
+    subtitle:
+      "Zero mock-heavy unit-test creep. Formal Dafny proofs, static architecture laws, real Postgres concurrency races, and behavioral evals.",
+  },
+  {
+    id: "lifecycle",
+    num: "05",
+    label: "Lifecycle",
+    title: "State Machines, Privacy & Same-Slot Rescue",
+    subtitle:
+      "Total, terminating state transitions with Postgres FOR UPDATE serialization, automatic cafe assignment, and 2 → 3 rescue trios.",
+  },
+];
+
+interface LayerInfo {
+  dp: string;
+  index: number;
+  name: string;
+  fr: string;
+  files: string[];
+  rule: string;
+  color: string;
+}
+
+const DP_LAYERS: LayerInfo[] = [
+  {
+    dp: "DP1",
+    index: 0,
+    name: "Pure Verified Core",
+    fr: "Business invariants, NY 15-min slot math, single env config, pure Zod schemas",
+    files: ["src/lib/domain.ts", "src/lib/time.ts", "src/lib/env.ts", "src/lib/agent/schemas.ts"],
+    rule: "Zero I/O, zero DB, zero SDKs; M[1][2..7] = 0. Verified by Dafny (38 verified, 0 errors).",
+    color: "#73daca",
+  },
+  {
+    dp: "DP2",
+    index: 1,
+    name: "Persistence & External Adapters",
+    fr: "Drizzle Postgres schema, single Model contract, Redis holds, encrypted Google Calendar free/busy",
+    files: ["src/db/schema.ts", "src/lib/model.ts", "src/lib/redis.ts", "src/lib/google-calendar.ts", "src/lib/calendar.ts"],
+    rule: "Sole Anthropic SDK owner in model.ts; AES-256-GCM read-only free/busy only.",
+    color: "#7aa2f7",
+  },
+  {
+    dp: "DP3",
+    index: 2,
+    name: "Identity, OTP & SMS Transport",
+    fr: "Scoped HMAC sessions, constant-time auth wrappers, Telnyx Verify OTP, Textbelt/Telnyx outbound SMS",
+    files: ["src/lib/auth.ts", "src/lib/otp.ts", "src/lib/notifier.ts"],
+    rule: "notifier.ts never owns OTP or auth state; withUserAuth / withDiagAuth enforced statically.",
+    color: "#7aa2f7",
+  },
+  {
+    dp: "DP4",
+    index: 3,
+    name: "Agent Cognitive Primitives",
+    fr: "Compiled mindprint loader, room snapshot & theme cloud, canonical validator, interview, intros, cafe rotation",
+    files: ["src/lib/agent/mindprint.ts", "snapshot.ts", "validate.ts", "interview.ts", "intros.ts", "cafes.ts"],
+    rule: "interview.ts is strictly sandboxed (zero DB/pool/matching access); intros strip matching_only fields via domain.ts.",
+    color: "#e0af68",
+  },
+  {
+    dp: "DP5",
+    index: 4,
+    name: "Proposal & Booking State Machine",
+    fr: "Atomic accepts, sorted-ID FOR UPDATE locks, auto cafe assignment, timer sweeps, cancel & rescue fold-in",
+    files: ["src/lib/agent/proposals.ts"],
+    rule: "Zero external I/O inside db.transaction(); never imports intros.ts, cafes.ts, or runner.ts.",
+    color: "#e0af68",
+  },
+  {
+    dp: "DP6",
+    index: 5,
+    name: "Two-Pass Matching Orchestrator",
+    fr: "Pass 1 Shortlist → code-computed slot bridge → Pass 2 Decide → verified gate → post-cancel rescue",
+    files: ["src/lib/agent/runner.ts"],
+    rule: "Every AI action passes validateActionAgainstSnapshot() + verbatim quote grounding before any write.",
+    color: "#73daca",
+  },
+  {
+    dp: "DP7",
+    index: 6,
+    name: "Thin HTTP & UI Shell",
+    fr: "Next.js App Router pages (single-window AppShell) and thin Route Handlers",
+    files: ["src/app/**/page.tsx", "src/app/api/**/route.ts", "src/components/**"],
+    rule: "/api/** never imports src/lib/model.ts directly; /api/diag/** never touches interview_turns.",
+    color: "#e2eaf6",
+  },
+];
+
+const DAFNY_INVARIANTS = [
+  {
+    num: "01",
+    name: "Slot Within Windows & Walk Buffer",
+    fn: "isSlotWithinWindows / padBusyIntervals",
+    proof: "Every 45-min coffee slot falls strictly inside available windows, outside away exceptions, and respects 15-min walk buffers around calendar events.",
+  },
+  {
+    num: "02",
+    name: "Live Invite & Weekly Cap",
+    fn: "canParticipateInNewProposal",
+    proof: "A member enters a new invite iff liveProposalCount < 1 AND chatsThisWeek < 2 (evaluated per target ISO week across the 4-week lookahead).",
+  },
+  {
+    num: "03",
+    name: "Zero Overlapping Bookings",
+    fn: "hasNoOverlappingBooking",
+    proof: "No two 45-min bookings for the same person can overlap in time — enforced mathematically in domain.ts and serialized via sorted FOR UPDATE locks.",
+  },
+  {
+    num: "04",
+    name: "Cross-Disciplinary Group Diversity",
+    fn: "validateMatchGroup",
+    proof: "Groups are strictly size 2 or 3, all active/opted-in/approved, zero same-team members, no repeated pairs, and at most 1 prior pair inside a trio.",
+  },
+  {
+    num: "05",
+    name: "Unanimous Confirmation & Termination",
+    fn: "isValidMatchTransition",
+    proof: "scheduling → confirmed requires acceptedForSlotCount === memberCount (2 ≤ memberCount ≤ 3). Terminal states (completed, failed) have zero outgoing edges.",
+  },
+  {
+    num: "06",
+    name: "Visibility Isolation Boundary",
+    fn: "filterShareableFields / assembleIntroInputs",
+    proof: "Before any LLM intro call, every other member's matching_only fields (private notes, matching_brief) are provably stripped.",
+  },
+  {
+    num: "07",
+    name: "Per-Person SMS Rate Limit",
+    fn: "isWithinNotificationLimit",
+    proof: "Outbound notifications strictly stay below the per-person sliding window cap.",
+  },
+  {
+    num: "08",
+    name: "Friday Availability Nudge",
+    fn: "shouldSendAvailabilityNudge",
+    proof: "Nudges fire iff NY Friday, active, opted-in, approved, no connected calendar, and zero manual windows.",
+  },
+  {
+    num: "09",
+    name: "Protocol Mutual Exclusion & Rescue",
+    fn: "canRespondToProposal / canExpireProposal / canCancelConfirmedMatch / canRescueIntoConfirmedPair / nextIcsSequence",
+    proof: "Respond and expire are mutually exclusive at every timestamp; cancel is strictly future-only; trio rescue grows strictly 2 → 3 on the exact same slot with monotonic ICS sequence.",
+  },
+];
+
+export default function BlueprintPage() {
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [selectedDp, setSelectedDp] = useState(0);
+  const [selectedInv, setSelectedInv] = useState(8);
+
+  const slide = SLIDES[slideIdx];
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "ArrowRight") {
+        setSlideIdx((i) => Math.min(SLIDES.length - 1, i + 1));
+      } else if (e.key === "ArrowLeft") {
+        setSlideIdx((i) => Math.max(0, i - 1));
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const activeLayer = DP_LAYERS[selectedDp];
+  const activeInvariant = DAFNY_INVARIANTS[selectedInv];
+
+  return (
+    <AppShell
+      size="lg"
+      hideNav
+      top={
+        <div className="space-y-3 border-b border-[#243154] pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <Link href="/" className="chrome-title text-[19px] leading-none sm:text-[22px]">
+                TERTIUS
+              </Link>
+              <span className="pixel-chip pixel-chip-mint">Blueprint Deck</span>
+            </div>
+            <Link
+              href="/"
+              className="font-dos text-[16px] uppercase tracking-[0.1em] text-[#7aa2f7] hover:text-[#73daca]"
+            >
+              ← Try the app
+            </Link>
+          </div>
+
+          <nav aria-label="Blueprint sections" className="flex flex-wrap gap-1.5">
+            {SLIDES.map((s, idx) => {
+              const active = idx === slideIdx;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setSlideIdx(idx)}
+                  className={`font-dos border px-3 py-1.5 text-[16px] uppercase tracking-[0.08em] transition ${
+                    active
+                      ? "border-[#73daca] bg-[#73daca]/15 text-[#e2eaf6]"
+                      : "border-[#243154] bg-[#0b1020] text-[#8c9bb8] hover:border-[#7aa2f7]/60 hover:text-[#e2eaf6]"
+                  }`}
+                >
+                  <span className="mr-1.5 text-[#73daca]">{s.num}</span>
+                  {s.label}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      }
+      footer={
+        <div className="flex items-center justify-between gap-3">
+          <button
+            type="button"
+            disabled={slideIdx === 0}
+            onClick={() => setSlideIdx((i) => Math.max(0, i - 1))}
+            className="pixel-btn-secondary px-4 disabled:opacity-35"
+          >
+            ← Prev
+          </button>
+          <p className="font-dos text-[16px] tracking-[0.1em] text-[#8c9bb8]">
+            {slide.num} / 0{SLIDES.length} · Use ← / → keys
+          </p>
+          {slideIdx < SLIDES.length - 1 ? (
+            <button
+              type="button"
+              onClick={() => setSlideIdx((i) => Math.min(SLIDES.length - 1, i + 1))}
+              className="pixel-btn pixel-btn-compact px-5"
+            >
+              Next →
+            </button>
+          ) : (
+            <Link href="/" className="pixel-btn pixel-btn-compact inline-flex items-center px-5">
+              Sign in &amp; try it →
+            </Link>
+          )}
+        </div>
+      }
+    >
+      <div className="space-y-5 pb-2">
+        {/* Slide header */}
+        <header className="pixel-panel px-5 py-5 sm:px-6">
+          <p className="font-dos text-[15px] uppercase tracking-[0.14em] text-[#73daca]">
+            Section {slide.num} · {slide.label}
+          </p>
+          <h1 className="phosphor font-dos mt-1 text-[30px] leading-tight text-[#e2eaf6] sm:text-[36px]">
+            {slide.title}
+          </h1>
+          <p className="mt-2 max-w-3xl text-[13px] leading-relaxed text-[#8c9bb8]">
+            {slide.subtitle}
+          </p>
+        </header>
+
+        {/* SLIDE 01: STORY */}
+        {slide.id === "story" && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                { k: "38", v: "Dafny proofs verified" },
+                { k: "15", v: "Static architecture laws" },
+                { k: "601", v: "Distilled canon claims" },
+                { k: "45m", v: "Curated coffee out of office" },
+              ].map((stat) => (
+                <div key={stat.v} className="pixel-card p-4">
+                  <p className="phosphor font-dos text-[32px] leading-none text-[#73daca]">
+                    {stat.k}
+                  </p>
+                  <p className="mt-1.5 text-[11.5px] leading-snug text-[#8c9bb8]">{stat.v}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+              <div className="pixel-card p-5">
+                <span className="pixel-chip pixel-chip-blue">01 · Meet</span>
+                <h2 className="font-dos mt-3 text-[22px] text-[#e2eaf6]">
+                  2-minute chat, zero surveys
+                </h2>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
+                  Instead of rigid dropdown forms, Tertius has a short dinner-party conversation
+                  (or lets you write your own bio verbatim) and drafts a human portrait plus a
+                  private matching brief you never have to share.
+                </p>
+              </div>
+              <div className="pixel-card p-5">
+                <span className="pixel-chip pixel-chip-mint">02 · Bridge</span>
+                <h2 className="font-dos mt-3 text-[22px] text-[#e2eaf6]">
+                  Real handles, real times
+                </h2>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
+                  Tertius reads the whole room anonymously (IDs only, never names), spots
+                  cross-team offer-meets-ask bridges, intersects real 45-minute calendar slots with
+                  15-minute walk buffers, and texts both sides to confirm.
+                </p>
+              </div>
+              <div className="pixel-card p-5">
+                <span className="pixel-chip pixel-chip-amber">03 · Gather</span>
+                <h2 className="font-dos mt-3 text-[22px] text-[#e2eaf6]">
+                  Intro, spot &amp; calendar
+                </h2>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
+                  Once everyone accepts, Tertius auto-assigns a Herald Square cafe, writes an
+                  individualized intro note (strictly stripping private fields), and hands you a
+                  one-tap calendar invite.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* SLIDE 02: INTERACTIVE ARCHITECTURE & MIT AXIOMATIC DESIGN MATRIX */}
+        {slide.id === "architecture" && (
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            {/* Interactive 7-Layer Stack + 7x7 Lower-Triangular Matrix */}
+            <div className="pixel-card p-4 sm:p-5 lg:col-span-7">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-dos text-[19px] uppercase tracking-[0.1em] text-[#73daca]">
+                  Click any layer to inspect
+                </h2>
+                <span className="text-[11px] text-[#8c9bb8]">∀ i &lt; j, M[i][j] = 0</span>
+              </div>
+
+              <div className="mt-3 space-y-1.5">
+                {DP_LAYERS.map((layer) => {
+                  const isSelected = layer.index === selectedDp;
+                  const canDepend = layer.index < selectedDp;
+                  return (
+                    <button
+                      key={layer.dp}
+                      type="button"
+                      onClick={() => setSelectedDp(layer.index)}
+                      className={`flex w-full items-center justify-between gap-3 border px-3.5 py-2.5 text-left transition ${
+                        isSelected
+                          ? "border-[#73daca] bg-[#73daca]/15"
+                          : canDepend
+                            ? "border-[#7aa2f7]/50 bg-[#7aa2f7]/8"
+                            : "border-[#243154] bg-[#06080f]/80 hover:border-[#7aa2f7]/60"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span
+                          className="font-dos text-[18px] font-bold"
+                          style={{ color: layer.color }}
+                        >
+                          {layer.dp}
+                        </span>
+                        <span className="text-[13px] text-[#e2eaf6]">{layer.name}</span>
+                      </div>
+                      <span className="font-dos text-[14px] uppercase tracking-[0.08em] text-[#8c9bb8]">
+                        {isSelected ? "selected" : canDepend ? "allowed dep" : "blocked ↑"}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Compact 7x7 Matrix Visual */}
+              <div className="mt-4 border-t border-[#243154] pt-3">
+                <p className="font-dos text-[15px] uppercase tracking-[0.1em] text-[#8c9bb8]">
+                  7×7 Adjacency Matrix (Lower-Triangular Proof)
+                </p>
+                <div className="mt-2 grid grid-cols-8 gap-1 text-center font-dos text-[13px]">
+                  <div />
+                  {DP_LAYERS.map((l) => (
+                    <div key={`h-${l.dp}`} className="text-[#8c9bb8]">
+                      {l.dp}
+                    </div>
+                  ))}
+                  {DP_LAYERS.map((row) => (
+                    <div key={`r-${row.dp}`} className="contents">
+                      <div className="text-left text-[#8c9bb8]">{row.dp}</div>
+                      {DP_LAYERS.map((col) => {
+                        const upper = col.index > row.index;
+                        const diag = col.index === row.index;
+                        const hi = row.index === selectedDp;
+                        return (
+                          <div
+                            key={`${row.dp}-${col.dp}`}
+                            className={`py-0.5 ${
+                              upper
+                                ? "bg-[#06080f] text-[#3a486b]"
+                                : diag
+                                  ? hi
+                                    ? "bg-[#73daca] text-[#06080f]"
+                                    : "bg-[#243154] text-[#73daca]"
+                                  : hi
+                                    ? "bg-[#7aa2f7]/35 text-[#e2eaf6]"
+                                    : "bg-[#121a30] text-[#7aa2f7]"
+                            }`}
+                          >
+                            {upper ? "0" : diag ? "■" : "✓"}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Selected Layer Inspector */}
+            <div className="pixel-panel flex flex-col justify-between p-5 lg:col-span-5">
+              <div>
+                <span className="pixel-chip pixel-chip-mint">{activeLayer.dp} Inspector</span>
+                <h3 className="phosphor font-dos mt-3 text-[26px] leading-tight text-[#e2eaf6]">
+                  {activeLayer.name}
+                </h3>
+                <p className="mt-2 text-[12.5px] leading-relaxed text-[#e2eaf6]/90">
+                  {activeLayer.fr}
+                </p>
+
+                <div className="mt-4 border-t border-[#243154] pt-3">
+                  <p className="font-dos text-[15px] uppercase tracking-[0.1em] text-[#7aa2f7]">
+                    Authoritative Files
+                  </p>
+                  <ul className="mt-2 space-y-1.5">
+                    {activeLayer.files.map((f) => (
+                      <li
+                        key={f}
+                        className="border border-[#243154] bg-[#06080f]/90 px-2.5 py-1.5 text-[12px] text-[#73daca]"
+                      >
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-4 border-t border-[#243154] pt-3">
+                  <p className="font-dos text-[15px] uppercase tracking-[0.1em] text-[#e0af68]">
+                    Computed Constraint
+                  </p>
+                  <p className="mt-1.5 text-[12px] leading-relaxed text-[#8c9bb8]">
+                    {activeLayer.rule}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* SLIDE 03: THE MIND & TWO-PASS ENGINE */}
+        {slide.id === "mind" && (
+          <div className="space-y-4">
+            <div className="pixel-card overflow-x-auto p-4 sm:p-5">
+              <svg
+                viewBox="0 0 880 330"
+                className="w-full min-w-[640px]"
+                role="img"
+                aria-label="Mindprinting v2 Split Modality and Two-Pass Matching Flow"
+              >
+                <defs>
+                  <marker id="arrowMint" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 Z" fill="#73daca" />
+                  </marker>
+                  <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 Z" fill="#7aa2f7" />
+                  </marker>
+                </defs>
+
+                {/* Shared Core */}
+                <rect x="20" y="18" width="840" height="58" fill="#0d1323" stroke="#73daca" strokeWidth="2" />
+                <text x="40" y="42" fill="#73daca" fontSize="14" fontFamily="monospace" fontWeight="bold">
+                  SHARED MINDPRINT CORE (26.3 KB compiled · 601 canon claims · Gate G5 4/4 PASS)
+                </text>
+                <text x="40" y="62" fill="#8c9bb8" fontSize="12" fontFamily="monospace">
+                  core.md + voice.md + rules.md  →  compiled deterministically via scripts/compile-mindprint.py
+                </text>
+
+                {/* Split arrows */}
+                <line x1="220" y1="76" x2="220" y2="112" stroke="#7aa2f7" strokeWidth="2" markerEnd="url(#arrowBlue)" />
+                <line x1="640" y1="76" x2="640" y2="112" stroke="#73daca" strokeWidth="2" markerEnd="url(#arrowMint)" />
+
+                {/* Left: Interview Modality */}
+                <rect x="20" y="116" width="390" height="196" fill="#0b1020" stroke="#7aa2f7" strokeWidth="2" />
+                <text x="38" y="142" fill="#7aa2f7" fontSize="14" fontFamily="monospace" fontWeight="bold">
+                  INTERVIEW MODALITY (SANDBOXED)
+                </text>
+                <text x="38" y="166" fill="#e2eaf6" fontSize="12" fontFamily="monospace">
+                  • Streaming 2-beat wrap-up (or write-your-own bio)
+                </text>
+                <text x="38" y="188" fill="#e2eaf6" fontSize="12" fontFamily="monospace">
+                  • Anonymized room theme cloud (tags only, 0 names)
+                </text>
+                <text x="38" y="210" fill="#e2eaf6" fontSize="12" fontFamily="monospace">
+                  • Bounded web search (1 lookup, public nouns only)
+                </text>
+                <text x="38" y="232" fill="#e2eaf6" fontSize="12" fontFamily="monospace">
+                  • Zero pool / snapshot / matching table access
+                </text>
+                <rect x="38" y="250" width="354" height="46" fill="#06080f" stroke="#243154" />
+                <text x="50" y="270" fill="#73daca" fontSize="11.5" fontFamily="monospace">
+                  OUTPUT: Public Bio (shareable)
+                </text>
+                <text x="50" y="287" fill="#e0af68" fontSize="11.5" fontFamily="monospace">
+                  + Private Matching Brief (matching_only)
+                </text>
+
+                {/* Right: Matching Modality */}
+                <rect x="440" y="116" width="420" height="196" fill="#0b1020" stroke="#73daca" strokeWidth="2" />
+                <text x="458" y="142" fill="#73daca" fontSize="14" fontFamily="monospace" fontWeight="bold">
+                  MATCHING MODALITY (TWO-PASS ENGINE)
+                </text>
+
+                <rect x="458" y="156" width="180" height="44" fill="#06080f" stroke="#7aa2f7" />
+                <text x="468" y="175" fill="#e2eaf6" fontSize="11.5" fontFamily="monospace">
+                  Pass 1: Shortlist
+                </text>
+                <text x="468" y="191" fill="#8c9bb8" fontSize="10.5" fontFamily="monospace">
+                  Anonymized IDs only
+                </text>
+
+                <line x1="638" y1="178" x2="664" y2="178" stroke="#73daca" strokeWidth="2" markerEnd="url(#arrowMint)" />
+
+                <rect x="668" y="156" width="174" height="44" fill="#06080f" stroke="#e0af68" />
+                <text x="678" y="175" fill="#e0af68" fontSize="11.5" fontFamily="monospace">
+                  Code Bridge
+                </text>
+                <text x="678" y="191" fill="#8c9bb8" fontSize="10.5" fontFamily="monospace">
+                  45m slots + 15m buffer
+                </text>
+
+                <line x1="755" y1="200" x2="755" y2="222" stroke="#73daca" strokeWidth="2" markerEnd="url(#arrowMint)" />
+
+                <rect x="668" y="226" width="174" height="44" fill="#06080f" stroke="#7aa2f7" />
+                <text x="678" y="245" fill="#e2eaf6" fontSize="11.5" fontFamily="monospace">
+                  Pass 2: Decide
+                </text>
+                <text x="678" y="261" fill="#8c9bb8" fontSize="10.5" fontFamily="monospace">
+                  Verbatim quote proofs
+                </text>
+
+                <line x1="668" y1="248" x2="642" y2="248" stroke="#73daca" strokeWidth="2" markerEnd="url(#arrowMint)" />
+
+                <rect x="458" y="226" width="180" height="44" fill="#06080f" stroke="#73daca" />
+                <text x="468" y="245" fill="#73daca" fontSize="11.5" fontFamily="monospace">
+                  Verified Gate
+                </text>
+                <text x="468" y="261" fill="#8c9bb8" fontSize="10.5" fontFamily="monospace">
+                  domain.ts + validate.ts
+                </text>
+
+                <text x="458" y="295" fill="#8c9bb8" fontSize="11" fontFamily="monospace">
+                  → Unanimous Confirm → Auto Cafe + Individualized Intros
+                </text>
+              </svg>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div className="pixel-card p-4">
+                <p className="font-dos text-[18px] text-[#73daca]">Why two passes + code bridge?</p>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
+                  LLMs are great at spotting non-obvious human bridges and terrible at timezone DST
+                  arithmetic. Pass 1 proposes candidate groups; deterministic TypeScript computes
+                  exact 45-minute calendar intersections; Pass 2 selects only from verified slots
+                  with verbatim profile quotes.
+                </p>
+              </div>
+              <div className="pixel-card p-4">
+                <p className="font-dos text-[18px] text-[#e0af68]">Why split modalities?</p>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
+                  Structural noninterference: the Interview Modality physically cannot query
+                  snapshots, proposals, or other people&apos;s profiles — making accidental
+                  cross-user leakage impossible by construction.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* SLIDE 04: FORMAL VERIFICATION LADDER */}
+        {slide.id === "proofs" && (
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <div className="pixel-card p-4 sm:p-5 lg:col-span-7">
+              <h2 className="font-dos text-[19px] uppercase tracking-[0.1em] text-[#73daca]">
+                9 Dafny-Verified Invariants (38 verified, 0 errors)
+              </h2>
+              <div className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                {DAFNY_INVARIANTS.map((inv, idx) => {
+                  const active = idx === selectedInv;
+                  return (
+                    <button
+                      key={inv.num}
+                      type="button"
+                      onClick={() => setSelectedInv(idx)}
+                      className={`border px-3 py-2 text-left transition ${
+                        active
+                          ? "border-[#73daca] bg-[#73daca]/15"
+                          : "border-[#243154] bg-[#06080f]/80 hover:border-[#7aa2f7]/60"
+                      }`}
+                    >
+                      <p className="font-dos text-[17px] leading-tight text-[#e2eaf6]">
+                        <span className="mr-1.5 text-[#73daca]">{inv.num}</span>
+                        {inv.name}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-4 border-t border-[#243154] pt-3">
+                <span className="pixel-chip pixel-chip-mint">Invariant {activeInvariant.num}</span>
+                <p className="mt-2 font-dos text-[18px] text-[#7aa2f7]">{activeInvariant.fn}</p>
+                <p className="mt-1 text-[12.5px] leading-relaxed text-[#e2eaf6]/90">
+                  {activeInvariant.proof}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-3 lg:col-span-5">
+              <div className="pixel-card p-4">
+                <span className="pixel-chip pixel-chip-blue">Tier 2 · Static Laws</span>
+                <h3 className="font-dos mt-2 text-[20px] text-[#e2eaf6]">
+                  15 Architectural Proofs
+                </h3>
+                <p className="mt-1 text-[12px] leading-relaxed text-[#8c9bb8]">
+                  Enforces 7×7 lower-triangular DAG, zero direct env reads outside env.ts, zero
+                  Anthropic SDK outside model.ts, withUserAuth / withDiagAuth on every route,
+                  constant-time cron auth, and sorted .orderBy() on every FOR UPDATE lock.
+                </p>
+              </div>
+              <div className="pixel-card p-4">
+                <span className="pixel-chip pixel-chip-mint">Tier 3 · Real Postgres</span>
+                <h3 className="font-dos mt-2 text-[20px] text-[#e2eaf6]">
+                  3 Live Concurrency Races
+                </h3>
+                <p className="mt-1 text-[12px] leading-relaxed text-[#8c9bb8]">
+                  Runs real SQL races against Postgres: simultaneous accepts, concurrent 2 → 3
+                  trio-rescue fold-ins with monotonic icsSequence, and expiry-sweep vs accept
+                  mutual exclusion.
+                </p>
+              </div>
+              <div className="pixel-card p-4">
+                <span className="pixel-chip pixel-chip-amber">Tier 4 · Behavioral Evals</span>
+                <h3 className="font-dos mt-2 text-[20px] text-[#e2eaf6]">
+                  17 Interview &amp; Matching Cases
+                </h3>
+                <p className="mt-1 text-[12px] leading-relaxed text-[#8c9bb8]">
+                  Tests voice cadence, honest holds, scarce-slot placement, trio bridging, and zero
+                  fabricated rationale quotes under compiled mindprint hashes.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* SLIDE 05: STATE MACHINES & RESCUE */}
+        {slide.id === "lifecycle" && (
+          <div className="space-y-4">
+            <div className="pixel-card overflow-x-auto p-4 sm:p-5">
+              <svg
+                viewBox="0 0 880 280"
+                className="w-full min-w-[640px]"
+                role="img"
+                aria-label="Tertius Match and Proposal State Machine with Same-Slot Rescue"
+              >
+                <defs>
+                  <marker id="arrM" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 Z" fill="#73daca" />
+                  </marker>
+                  <marker id="arrA" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 Z" fill="#e0af68" />
+                  </marker>
+                  <marker id="arrR" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 Z" fill="#e08289" />
+                  </marker>
+                </defs>
+
+                {/* Scheduling */}
+                <rect x="24" y="42" width="185" height="68" fill="#0d1323" stroke="#7aa2f7" strokeWidth="2" />
+                <text x="40" y="68" fill="#7aa2f7" fontSize="14" fontFamily="monospace" fontWeight="bold">
+                  SCHEDULING
+                </text>
+                <text x="40" y="88" fill="#8c9bb8" fontSize="11" fontFamily="monospace">
+                  SMS invite sent (48h)
+                </text>
+                <text x="40" y="102" fill="#8c9bb8" fontSize="10.5" fontFamily="monospace">
+                  Redis slot holds active
+                </text>
+
+                {/* Arrow to Confirmed */}
+                <line x1="209" y1="76" x2="294" y2="76" stroke="#73daca" strokeWidth="2" markerEnd="url(#arrM)" />
+                <text x="216" y="64" fill="#73daca" fontSize="10.5" fontFamily="monospace">
+                  unanimous
+                </text>
+                <text x="224" y="94" fill="#8c9bb8" fontSize="10" fontFamily="monospace">
+                  FOR UPDATE
+                </text>
+
+                {/* Confirmed */}
+                <rect x="298" y="42" width="215" height="68" fill="#0d1323" stroke="#73daca" strokeWidth="2" />
+                <text x="314" y="68" fill="#73daca" fontSize="14" fontFamily="monospace" fontWeight="bold">
+                  CONFIRMED
+                </text>
+                <text x="314" y="88" fill="#e2eaf6" fontSize="11" fontFamily="monospace">
+                  Auto Herald Sq cafe + .ics
+                </text>
+                <text x="314" y="102" fill="#8c9bb8" fontSize="10.5" fontFamily="monospace">
+                  Individualized intros sent
+                </text>
+
+                {/* Arrow to Completed */}
+                <line x1="513" y1="76" x2="614" y2="76" stroke="#73daca" strokeWidth="2" markerEnd="url(#arrM)" />
+                <text x="530" y="64" fill="#73daca" fontSize="10.5" fontFamily="monospace">
+                  feedback
+                </text>
+
+                {/* Completed */}
+                <rect x="618" y="42" width="230" height="68" fill="#0b1020" stroke="#73daca" strokeWidth="2" strokeDasharray="5,3" />
+                <text x="634" y="68" fill="#73daca" fontSize="14" fontFamily="monospace" fontWeight="bold">
+                  COMPLETED (terminal)
+                </text>
+                <text x="634" y="88" fill="#8c9bb8" fontSize="11" fontFamily="monospace">
+                  Spark score recorded
+                </text>
+                <text x="634" y="102" fill="#8c9bb8" fontSize="10.5" fontFamily="monospace">
+                  Zero outgoing transitions
+                </text>
+
+                {/* Pass/Expire down to Failed */}
+                <line x1="116" y1="110" x2="116" y2="176" stroke="#e08289" strokeWidth="2" markerEnd="url(#arrR)" />
+                <text x="124" y="148" fill="#e08289" fontSize="10.5" fontFamily="monospace">
+                  pass / 48h expiry
+                </text>
+
+                {/* Failed */}
+                <rect x="24" y="180" width="210" height="68" fill="#0b1020" stroke="#e08289" strokeWidth="2" strokeDasharray="5,3" />
+                <text x="40" y="206" fill="#e08289" fontSize="14" fontFamily="monospace" fontWeight="bold">
+                  FAILED (terminal)
+                </text>
+                <text x="40" y="226" fill="#8c9bb8" fontSize="11" fontFamily="monospace">
+                  Bookings &amp; holds cleared
+                </text>
+                <text x="40" y="240" fill="#8c9bb8" fontSize="10.5" fontFamily="monospace">
+                  Card removed from /home
+                </text>
+
+                {/* Cancel arrow from Confirmed -> Rescue */}
+                <line x1="405" y1="110" x2="405" y2="176" stroke="#e0af68" strokeWidth="2" markerEnd="url(#arrA)" />
+                <text x="415" y="148" fill="#e0af68" fontSize="10.5" fontFamily="monospace">
+                  cancel (future slot only)
+                </text>
+
+                {/* Same-Slot Rescue Box */}
+                <rect x="298" y="180" width="550" height="68" fill="#0d1323" stroke="#e0af68" strokeWidth="2" />
+                <text x="316" y="205" fill="#e0af68" fontSize="13.5" fontFamily="monospace" fontWeight="bold">
+                  AUTOMATIC SAME-SLOT RESCUE (POST-COMMIT)
+                </text>
+                <text x="316" y="224" fill="#e2eaf6" fontSize="11.5" fontFamily="monospace">
+                  1. Join existing confirmed pair at exact slot (2 → 3 trio, bump icsSequence, refresh all 3 intros)
+                </text>
+                <text x="316" y="241" fill="#8c9bb8" fontSize="11.5" fontFamily="monospace">
+                  2. Or invite a fresh cross-team 1:1 at that exact slot  ·  3. Or log priority notebook rescue
+                </text>
+              </svg>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div className="pixel-card p-4">
+                <p className="font-dos text-[18px] text-[#73daca]">Zero external I/O inside SQL tx</p>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
+                  Postgres commits state first (with deterministic sorted-ID row locks). Redis
+                  holds, LLM intro generation, and SMS dispatch always run post-commit so a network
+                  blip can never leave a transaction dangling.
+                </p>
+              </div>
+              <div className="pixel-card p-4">
+                <p className="font-dos text-[18px] text-[#7aa2f7]">Ready to experience it?</p>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
+                  Head back to the sign-in screen, verify with your mobile number, do a 2-minute
+                  chat (or write your own bio), and let Tertius find your next coffee.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </AppShell>
+  );
+}

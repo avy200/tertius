@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 const VaporwaveBackdrop = dynamic(() => import("@/components/VaporwaveBackdrop"), {
@@ -112,9 +113,12 @@ export default function LandingPage() {
 
       <header className="mx-auto flex w-full max-w-[400px] items-baseline justify-between gap-3">
         <p className="chrome-title text-[20px] leading-none sm:text-[24px]">TERTIUS</p>
-        <p className="font-dos text-[17px] leading-none tracking-[0.14em] text-[#8c9bb8]">
-          NYC / TOKYO
-        </p>
+        <Link
+          href="/blueprint"
+          className="font-dos text-[17px] leading-none tracking-[0.12em] text-[#73daca] transition hover:text-[#e2eaf6]"
+        >
+          INSIDE TERTIUS ↗
+        </Link>
       </header>
 
       {/* Open mobile stage so the pixel skyline & sunset breathe above the card */}

@@ -16,8 +16,10 @@ interface AppShellProps {
   footer?: React.ReactNode;
   /** Enable the 3D NYC×Tokyo backdrop (used on /home only). */
   backdrop?: boolean;
-  /** Narrow focused mini-app width (`sm` = 440px) vs standard app width (`md` = 540px). */
-  size?: "sm" | "md";
+  /** Narrow mini-app (`sm` = 440px), standard (`md` = 540px), or wide presentation (`lg` = 960px). */
+  size?: "sm" | "md" | "lg";
+  /** Hide the authenticated app NavBar (used on public presentation pages like /blueprint). */
+  hideNav?: boolean;
 }
 
 /**
@@ -31,8 +33,10 @@ export function AppShell({
   footer,
   backdrop = false,
   size = "md",
+  hideNav = false,
 }: AppShellProps) {
-  const maxW = size === "sm" ? "max-w-[440px]" : "max-w-[540px]";
+  const maxW =
+    size === "sm" ? "max-w-[440px]" : size === "lg" ? "max-w-[960px]" : "max-w-[540px]";
 
   return (
     <div
@@ -41,7 +45,7 @@ export function AppShell({
       }`}
     >
       {backdrop && <VaporwaveBackdrop />}
-      <NavBar />
+      {!hideNav && <NavBar />}
 
       <div className={`mx-auto flex min-h-0 w-full ${maxW} flex-1 flex-col overflow-hidden`}>
         {top && <div className="shrink-0 px-4 pt-4 pb-2 sm:px-5">{top}</div>}
