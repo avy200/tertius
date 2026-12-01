@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 
-type SlideId = "story" | "architecture" | "mind" | "proofs" | "lifecycle" | "cron";
+type SlideId = "story" | "architecture" | "mind" | "proofs" | "lifecycle" | "matching";
 
 const SLIDES: Array<{ id: SlideId; num: string; label: string; title: string; subtitle: string }> = [
   {
@@ -48,12 +48,12 @@ const SLIDES: Array<{ id: SlideId; num: string; label: string; title: string; su
       "Total, terminating state transitions with Postgres FOR UPDATE serialization, automatic cafe assignment, and 2 → 3 rescue trios.",
   },
   {
-    id: "cron",
+    id: "matching",
     num: "06",
-    label: "Cron",
-    title: "Daily Matching Cron & Autonomous Sweeps",
+    label: "Matching",
+    title: "Fuzzy Relational Matching Meets Deterministic Code",
     subtitle:
-      "One daily Vercel Cron sweep at 13:00 UTC (8 AM EST / 9 AM EDT) drives timer expirations, Friday availability nudges, and the whole-room matching pass.",
+      "Human chemistry is non-linear; calendar math is rigid. Tertius lets an LLM make the fuzzy relational leap, then locks every slot, cap, and quote in verified TypeScript.",
   },
 ];
 
@@ -187,6 +187,12 @@ const DAFNY_INVARIANTS = [
     name: "Protocol Mutual Exclusion, Meeting Phase & Rescue",
     fn: "canRespondToProposal / canExpireProposal / canCancelConfirmedMatch / canSubmitFeedback / getMeetingPhase / canRescueIntoConfirmedPair",
     proof: "Respond/expire and cancel/feedback are strictly mutually exclusive at every timestamp: before slotUtc a meeting is 'upcoming' (Cancel only), at or after slotUtc it is 'completed' (Feedback only). Trio rescue grows strictly 2 → 3 on the exact same slot with monotonic ICS sequence.",
+  },
+  {
+    num: "10",
+    name: "Interview Lifecycle & Transcript Retention",
+    fn: "getInterviewState / shouldClearInterviewTurnsOnProfileSave / canDraftBioFromInterview",
+    proof: "Raw interview transcripts are preserved while reviewing an unapproved draft (so users can jump back to chat) and cleared immediately upon bio approval.",
   },
 ];
 
@@ -322,7 +328,7 @@ export default function BlueprintPage() {
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[
-                { k: "40", v: "Dafny proofs verified" },
+                { k: "44", v: "Dafny proofs verified" },
                 { k: "15", v: "Static architecture laws" },
                 { k: "601", v: "Distilled canon claims" },
                 { k: "45m", v: "Curated coffee out of office" },
@@ -411,7 +417,7 @@ export default function BlueprintPage() {
                 <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
                   Double-bookings, 48h expiry races, last-minute cancel rescues (2 → 3 trios), and
                   privacy leaks aren&apos;t guarded by sprawling brittle mocks—they are enforced by{" "}
-                  <span className="text-[#e2eaf6]">40 Dafny proofs</span>,{" "}
+                  <span className="text-[#e2eaf6]">44 Dafny proofs</span>,{" "}
                   <span className="text-[#e2eaf6]">15 static architecture laws</span>, and real
                   Postgres concurrency tests.
                 </p>
@@ -911,147 +917,173 @@ export default function BlueprintPage() {
           </div>
         )}
 
-        {/* SLIDE 06: DAILY MATCHING CRON */}
-        {slide.id === "cron" && (
+        {/* SLIDE 06: HYBRID MATCHING ENGINE (AND SECONDARY DAILY CRON) */}
+        {slide.id === "matching" && (
           <div className="space-y-4">
             <div className="pixel-card overflow-x-auto p-4 sm:p-5">
-              <p className="font-dos text-[16px] tracking-[0.14em] text-[#7aa2f7]">
-                VERCEL CRON PIPELINE · GET /API/CRON/DAILY-SWEEP
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-dos text-[16px] tracking-[0.14em] text-[#73daca]">
+                  HYBRID MATCHING ENGINE · FUZZY LLM ↔ DETERMINISTIC CODE
+                </p>
+                <span className="text-[11.5px] text-[#8c9bb8]">
+                  Amber = fuzzy relational LLM · Mint = deterministic verified code
+                </span>
+              </div>
               <svg
-                viewBox="0 0 880 290"
+                viewBox="0 0 880 300"
                 className="mt-4 w-full min-w-[640px]"
                 role="img"
-                aria-label="Daily matching cron pipeline diagram"
+                aria-label="Tertius hybrid fuzzy LLM and deterministic code matching pipeline"
               >
                 <defs>
                   <marker id="arrCM" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
                     <path d="M0,0 L8,4 L0,8 Z" fill="#73daca" />
-                  </marker>
-                  <marker id="arrCB" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-                    <path d="M0,0 L8,4 L0,8 Z" fill="#7aa2f7" />
                   </marker>
                   <marker id="arrCA" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
                     <path d="M0,0 L8,4 L0,8 Z" fill="#e0af68" />
                   </marker>
                 </defs>
 
-                {/* Step 0: Vercel Cron Trigger */}
-                <rect x="16" y="42" width="188" height="92" fill="#0d1323" stroke="#7aa2f7" strokeWidth="2" />
-                <text x="30" y="67" fill="#7aa2f7" fontSize="13" fontFamily="monospace" fontWeight="bold">
-                  01 · VERCEL CRON
+                {/* Stage 1: Pass 1 Fuzzy LLM */}
+                <rect x="14" y="24" width="194" height="126" fill="#0d1323" stroke="#e0af68" strokeWidth="2" />
+                <text x="26" y="47" fill="#e0af68" fontSize="12" fontFamily="monospace" fontWeight="bold">
+                  01 · PASS 1 (FUZZY LLM)
                 </text>
-                <text x="30" y="88" fill="#e2eaf6" fontSize="11.5" fontFamily="monospace">
-                  vercel.json: 0 13 * * *
+                <text x="26" y="68" fill="#e2eaf6" fontSize="10.5" fontFamily="monospace">
+                  Whole room (IDs, no names)
                 </text>
-                <text x="30" y="105" fill="#8c9bb8" fontSize="10.5" fontFamily="monospace">
-                  Daily 8am EST / 9am EDT
+                <text x="26" y="85" fill="#8c9bb8" fontSize="10" fontFamily="monospace">
+                  • Non-linear spark judgment
                 </text>
-                <text x="30" y="122" fill="#73daca" fontSize="10" fontFamily="monospace">
-                  Bearer CRON_SECRET (CT)
+                <text x="26" y="101" fill="#8c9bb8" fontSize="10" fontFamily="monospace">
+                  • 1 handle + 1 gap / ask
                 </text>
-
-                {/* Arrow 1 -> 2 (split into parallel sweeps) */}
-                <line x1="204" y1="74" x2="258" y2="56" stroke="#7aa2f7" strokeWidth="2" markerEnd="url(#arrCB)" />
-                <line x1="204" y1="102" x2="258" y2="124" stroke="#7aa2f7" strokeWidth="2" markerEnd="url(#arrCB)" />
-
-                {/* Step 2A: sweepProposalTimers */}
-                <rect x="262" y="18" width="236" height="66" fill="#0d1323" stroke="#e0af68" strokeWidth="2" />
-                <text x="276" y="40" fill="#e0af68" fontSize="12.5" fontFamily="monospace" fontWeight="bold">
-                  02A · PROPOSAL TIMERS
+                <text x="26" y="117" fill="#8c9bb8" fontSize="10" fontFamily="monospace">
+                  • Scarce &amp; waiting first
                 </text>
-                <text x="276" y="58" fill="#e2eaf6" fontSize="10.5" fontFamily="monospace">
-                  24h SMS nudge · 48h FOR UPDATE
-                </text>
-                <text x="276" y="73" fill="#8c9bb8" fontSize="10" fontFamily="monospace">
-                  Expire + release Redis holds
+                <text x="26" y="135" fill="#e0af68" fontSize="10" fontFamily="monospace">
+                  → Shortlist OR honest hold
                 </text>
 
-                {/* Step 2B: sweepAvailabilityNudges */}
-                <rect x="262" y="96" width="236" height="66" fill="#0d1323" stroke="#7aa2f7" strokeWidth="2" />
-                <text x="276" y="118" fill="#7aa2f7" fontSize="12.5" fontFamily="monospace" fontWeight="bold">
-                  02B · FRIDAY NUDGES
+                <line x1="208" y1="87" x2="232" y2="87" stroke="#73daca" strokeWidth="2" markerEnd="url(#arrCM)" />
+
+                {/* Stage 2: Code Bridge (Deterministic) */}
+                <rect x="236" y="24" width="194" height="126" fill="#0d1323" stroke="#73daca" strokeWidth="2" />
+                <text x="248" y="47" fill="#73daca" fontSize="12" fontFamily="monospace" fontWeight="bold">
+                  02 · CODE BRIDGE (PURE)
                 </text>
-                <text x="276" y="136" fill="#e2eaf6" fontSize="10.5" fontFamily="monospace">
-                  Dafny Invariant 8 check
+                <text x="248" y="68" fill="#e2eaf6" fontSize="10.5" fontFamily="monospace">
+                  Deterministic time.ts math
                 </text>
-                <text x="276" y="151" fill="#8c9bb8" fontSize="10" fontFamily="monospace">
-                  Zero next-week slots → 1 SMS
+                <text x="248" y="85" fill="#8c9bb8" fontSize="10" fontFamily="monospace">
+                  • Exact 45-min overlaps
+                </text>
+                <text x="248" y="101" fill="#8c9bb8" fontSize="10" fontFamily="monospace">
+                  • 15-min walk buffers
+                </text>
+                <text x="248" y="117" fill="#8c9bb8" fontSize="10" fontFamily="monospace">
+                  • 4-wk lookahead + caps
+                </text>
+                <text x="248" y="135" fill="#73daca" fontSize="10" fontFamily="monospace">
+                  → Load full approved bios
                 </text>
 
-                {/* Arrows 2A/2B -> 3 */}
-                <line x1="498" y1="56" x2="554" y2="82" stroke="#73daca" strokeWidth="2" markerEnd="url(#arrCM)" />
-                <line x1="498" y1="124" x2="554" y2="98" stroke="#73daca" strokeWidth="2" markerEnd="url(#arrCM)" />
+                <line x1="430" y1="87" x2="454" y2="87" stroke="#e0af68" strokeWidth="2" markerEnd="url(#arrCA)" />
 
-                {/* Step 3: runTertiusMatching */}
-                <rect x="558" y="34" width="306" height="110" fill="#0d1323" stroke="#73daca" strokeWidth="2" />
-                <text x="574" y="59" fill="#73daca" fontSize="13" fontFamily="monospace" fontWeight="bold">
-                  03 · RUN TERTIUS MATCHING
+                {/* Stage 3: Pass 2 Grounded LLM */}
+                <rect x="458" y="24" width="194" height="126" fill="#0d1323" stroke="#e0af68" strokeWidth="2" />
+                <text x="470" y="47" fill="#e0af68" fontSize="12" fontFamily="monospace" fontWeight="bold">
+                  03 · PASS 2 (GROUNDED)
                 </text>
-                <text x="574" y="79" fill="#e2eaf6" fontSize="11" fontFamily="monospace">
-                  trigger: daily_cron (bypassDebounce)
+                <text x="470" y="68" fill="#e2eaf6" fontSize="10.5" fontFamily="monospace">
+                  Final decision + synthesis
                 </text>
-                <text x="574" y="97" fill="#8c9bb8" fontSize="10.5" fontFamily="monospace">
-                  Snapshot → Pass 1 → Slot Bridge → Pass 2
+                <text x="470" y="85" fill="#8c9bb8" fontSize="10" fontFamily="monospace">
+                  • Picks 2–3 computed slots
                 </text>
-                <text x="574" y="114" fill="#8c9bb8" fontSize="10.5" fontFamily="monospace">
-                  Verified gate + verbatim quote grounding
+                <text x="470" y="101" fill="#8c9bb8" fontSize="10" fontFamily="monospace">
+                  • Cites verbatim quotes
                 </text>
-                <text x="574" y="131" fill="#73daca" fontSize="10.5" fontFamily="monospace">
-                  DB commit → Redis holds → Textbelt SMS
+                <text x="470" y="117" fill="#8c9bb8" fontSize="10" fontFamily="monospace">
+                  • Drops 0-overlap pairs
                 </text>
-
-                {/* Arrow down from 03 to Notebook & On-Demand bar */}
-                <line x1="711" y1="144" x2="711" y2="192" stroke="#e0af68" strokeWidth="2" markerEnd="url(#arrCA)" />
-                <text x="722" y="173" fill="#e0af68" fontSize="10.5" fontFamily="monospace">
-                  memory + triggers
+                <text x="470" y="135" fill="#e0af68" fontSize="10" fontFamily="monospace">
+                  → Typed JSON actions
                 </text>
 
-                {/* Bottom Bar: Notebook & On-Demand Triggers */}
-                <rect x="16" y="196" width="848" height="76" fill="#0b1020" stroke="#2c3e68" strokeWidth="2" />
-                <text x="32" y="220" fill="#e0af68" fontSize="12.5" fontFamily="monospace" fontWeight="bold">
-                  MEMORY &amp; ON-DEMAND TRIGGERS (SAME VERIFIED ENGINE)
+                <line x1="652" y1="87" x2="676" y2="87" stroke="#73daca" strokeWidth="2" markerEnd="url(#arrCM)" />
+
+                {/* Stage 4: Verified Gate */}
+                <rect x="680" y="24" width="186" height="126" fill="#0d1323" stroke="#73daca" strokeWidth="2" />
+                <text x="692" y="47" fill="#73daca" fontSize="12" fontFamily="monospace" fontWeight="bold">
+                  04 · VERIFIED GATE
                 </text>
-                <text x="32" y="240" fill="#e2eaf6" fontSize="11" fontFamily="monospace">
-                  • Notebook &amp; wake_me: Tertius persists hypotheses &amp; future check-in dates between daily runs
+                <text x="692" y="68" fill="#e2eaf6" fontSize="10.5" fontFamily="monospace">
+                  domain.ts (44 Dafny proofs)
                 </text>
-                <text x="32" y="258" fill="#8c9bb8" fontSize="11" fontFamily="monospace">
-                  • Also callable via POST /api/diag/runs &amp; /home demo trigger (202 Accepted + Next.js after() + agent_runs polling)
+                <text x="692" y="85" fill="#8c9bb8" fontSize="10" fontFamily="monospace">
+                  • Cross-team &amp; repeat check
+                </text>
+                <text x="692" y="101" fill="#8c9bb8" fontSize="10" fontFamily="monospace">
+                  • Substring quote verifier
+                </text>
+                <text x="692" y="117" fill="#8c9bb8" fontSize="10" fontFamily="monospace">
+                  • Zero double-bookings
+                </text>
+                <text x="692" y="135" fill="#73daca" fontSize="10" fontFamily="monospace">
+                  → DB → Redis → SMS
+                </text>
+
+                {/* Secondary strip: Daily Cron & Cadence */}
+                <rect x="14" y="186" width="852" height="94" fill="#0b1020" stroke="#2c3e68" strokeWidth="2" />
+                <text x="30" y="210" fill="#7aa2f7" fontSize="12.5" fontFamily="monospace" fontWeight="bold">
+                  HOW IT RUNS (SECONDARY) · DAILY CRON, SWEEPS &amp; DURABLE ON-DEMAND JOBS
+                </text>
+                <text x="30" y="231" fill="#e2eaf6" fontSize="11" fontFamily="monospace">
+                  • Daily Cron (vercel.json 0 13 * * *, constant-time CRON_SECRET): runs 24h/48h proposal timer sweeps &amp;
+                </text>
+                <text x="30" y="247" fill="#8c9bb8" fontSize="11" fontFamily="monospace">
+                    Friday Invariant 8 nudges in parallel, then invokes runTertiusMatching() with persistent notebook / wake_me memory.
+                </text>
+                <text x="30" y="266" fill="#73daca" fontSize="11" fontFamily="monospace">
+                  • On-demand (/home demo &amp; /api/diag/runs): durable 202 Accepted + Next.js after() + agent_runs stage polling.
                 </text>
               </svg>
             </div>
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="pixel-card p-4">
-                <p className="font-dos text-[18px] text-[#7aa2f7]">Daily schedule &amp; auth</p>
+                <p className="font-dos text-[18px] text-[#e0af68]">Why fuzzy, non-linear matching?</p>
                 <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
-                  Scheduled in <span className="font-mono text-[#e2eaf6]">vercel.json</span> at{" "}
-                  <span className="font-mono text-[#73daca]">0 13 * * *</span> (8:00 AM EST / 9:00
-                  AM EDT) with a 300-second serverless ceiling. Every request is verified with a
-                  length-checked constant-time{" "}
-                  <span className="font-mono text-[#e2eaf6]">CRON_SECRET</span> check.
+                  Tag overlap and cosine similarity flatten people into identical keywords. Real
+                  coffee chemistry is oblique—one person&apos;s craft or{" "}
+                  <span className="text-[#e2eaf6]">offer</span> collides with another&apos;s live{" "}
+                  <span className="text-[#e2eaf6]">ask</span> across totally different teams. The
+                  LLM reads the whole room holistically and can honestly{" "}
+                  <span className="font-mono text-[#e2eaf6]">hold</span> instead of forcing a weak
+                  pair.
                 </p>
               </div>
               <div className="pixel-card p-4">
-                <p className="font-dos text-[18px] text-[#e0af68]">Parallel safety sweeps</p>
+                <p className="font-dos text-[18px] text-[#73daca]">Why mix unstructured + structured?</p>
                 <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
-                  Before matching starts,{" "}
-                  <span className="font-mono text-[#e2eaf6]">sweepProposalTimers()</span> sends 24h
-                  nudges and atomically expires 48h stale invites under{" "}
-                  <span className="font-mono text-[#e2eaf6]">FOR UPDATE</span> (freeing Redis slot
-                  holds). In parallel,{" "}
-                  <span className="font-mono text-[#e2eaf6]">sweepAvailabilityNudges()</span> runs
-                  Dafny Invariant 8 on Fridays.
+                  Pure LLMs hallucinate timezones, double-book calendars, and invent quotes; pure
+                  deterministic rules miss human sparks. Splitting them lets each layer do what
+                  it&apos;s unbeatable at: the LLM judges <span className="text-[#e2eaf6]">who</span>{" "}
+                  and <span className="text-[#e2eaf6]">why</span>, pure TypeScript computes{" "}
+                  <span className="text-[#e2eaf6]">when</span>, and Dafny-verified{" "}
+                  <span className="font-mono text-[#e2eaf6]">domain.ts</span> vetoes any invalid
+                  action.
                 </p>
               </div>
               <div className="pixel-card p-4">
-                <p className="font-dos text-[18px] text-[#73daca]">Cadence &amp; notebook</p>
+                <p className="font-dos text-[18px] text-[#7aa2f7]">Cron &amp; memory (secondary)</p>
                 <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
-                  The daily cron bypasses the short-window debounce so the room is always evaluated
-                  fresh once per morning. If no strong match exists yet, Tertius chooses{" "}
-                  <span className="font-mono text-[#e2eaf6]">wait</span> or{" "}
-                  <span className="font-mono text-[#e2eaf6]">wake_me</span> and writes a note to its
-                  persistent notebook for tomorrow&apos;s run.
+                  Once a morning (<span className="font-mono text-[#e2eaf6]">0 13 * * *</span>),
+                  Vercel Cron sweeps 24h/48h invite timers and Friday empty-window nudges, then
+                  wakes the matching engine. Between runs, Tertius writes hypotheses and{" "}
+                  <span className="font-mono text-[#e2eaf6]">wake_me</span> dates to its notebook so
+                  nothing falls through the cracks.
                 </p>
               </div>
             </div>
