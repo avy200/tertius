@@ -221,10 +221,11 @@ export default function ProposalPage() {
             </Link>
           ) : (
             <div className="mt-6 space-y-3">
-              <button onClick={() => act("accept")} disabled={busy} className="pixel-btn px-4">
+              <button type="button" onClick={() => act("accept")} disabled={busy} className="pixel-btn px-4">
                 Accept this time
               </button>
               <button
+                type="button"
                 onClick={() => act("other_time")}
                 disabled={busy}
                 className="pixel-btn-secondary w-full px-4"
@@ -232,6 +233,7 @@ export default function ProposalPage() {
                 {busyAction === "other_time" ? "Finding another time…" : "Other times"}
               </button>
               <button
+                type="button"
                 onClick={() => act("pass")}
                 disabled={busy}
                 className="pixel-link min-h-[44px] w-full hover:text-[#e08289]"

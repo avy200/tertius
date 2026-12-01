@@ -170,9 +170,9 @@ export class TelnyxNotifier implements Notifier {
       return { sent: false, reason: "rate_limited" };
     }
 
-    // Never spend real Textbelt SMS credits on seeded 555 demo numbers
+    // Never spend real Telnyx SMS credits on seeded 555 demo numbers
     if (/^\+1\d{3}555\d{4}$/.test(phone)) {
-      console.log(`\n📱 [Textbelt Demo Skip -> ${phone} (${personId}) | ${template}]\n   ${text}\n`);
+      console.log(`\n📱 [Telnyx Demo Skip -> ${phone} (${personId}) | ${template}]\n   ${text}\n`);
       return { sent: true };
     }
 

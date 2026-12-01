@@ -32,6 +32,7 @@
 - **States:** `loading` → `empty` (not chatted yet → direct **`Chat with Tertius`** CTA) → clean editable 2–3 paragraph human-portrait bio.
 - **Interactions:**
   - Zero HR form boxes, zero shareable/matching-only toggle clutter, zero version/tag noise — just the warm, observant multi-paragraph bio written by Tertius (with `Re-chat` and pinned **`Looks good`** / **`Save bio`** CTA).
+  - **Transcript retention contract (`domain.ts` Invariant 10):** Raw `interview_turns` are preserved while reviewing an unapproved draft (`approve = false`) so the participant can return to chat, and cleared immediately once the bio is approved (`approve = true`).
   - Tertius still maintains its private `matching_brief` (`matching_only`) quietly under the hood.
 
 ### 4. `/availability` — Google Calendar & Coffee Windows
@@ -63,3 +64,6 @@
 ### 9. `/settings` — Pause, Sign Out & Data Deletion
 - **States:** `active` / `paused` / `opted_out` status chip + one-tap **`Pause matching` / `Resume matching`** (`PATCH /api/settings`) + **`Sign out`** (`POST /api/auth/signout`).
 - **Destructive flow:** In-app two-step confirmation (**`Opt out & delete all data`** → **`Yes, delete everything`** / **`Cancel`** via `DELETE /api/settings`, terminating active proposals and releasing holds) — zero browser `window.confirm()` popups.
+
+### 10. `/blueprint` — Interactive Architecture Blueprint Deck
+- **Public engineering walkthrough:** https://tertius-one.vercel.app/blueprint (7 URL-hash-addressable sections: `#story`, `#architecture`, `#mind`, `#proofs`, `#lifecycle`, `#matching`, `#admin`) showcasing Tertius's architecture, Mindprinting v2 formation, formal Dafny proofs, participant lifecycle, async 2-pass matching, and `/api/diag/**` Admin API.

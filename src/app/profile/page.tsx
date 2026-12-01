@@ -148,7 +148,7 @@ export default function ProfilePage() {
               type="button"
               role="alert"
               onClick={() => setToast(null)}
-              className={`absolute bottom-full left-0 right-0 mb-3 flex items-center justify-between gap-2 border px-3.5 py-2 text-left text-[12px] shadow-lg backdrop-blur-md transition ${
+              className={`absolute bottom-full left-0 right-0 mb-3 flex items-center justify-between gap-2 border px-3.5 py-2 text-left text-[12px] shadow-lg backdrop-blur-md transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#73daca] ${
                 toast.kind === "error"
                   ? "border-[#e08289]/55 bg-[#160b0f]/95 text-[#f2b8bd]"
                   : "border-[#73daca]/50 bg-[#081416]/95 text-[#b4efe4]"
@@ -176,7 +176,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => router.push("/interview")}
-                className="pixel-chip transition hover:border-[#73daca] hover:text-[#e2eaf6]"
+                className="pixel-chip transition hover:border-[#73daca] hover:text-[#e2eaf6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#73daca]"
               >
                 ← Back to chat
               </button>
@@ -187,7 +187,7 @@ export default function ProfilePage() {
               type="button"
               onClick={reInterview}
               disabled={resetting}
-              className="pixel-chip transition hover:border-[#7aa2f7] hover:text-[#e2eaf6] disabled:opacity-50"
+              className="pixel-chip transition hover:border-[#7aa2f7] hover:text-[#e2eaf6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#73daca] disabled:opacity-50"
             >
               {resetting ? "Resetting…" : "Re-chat"}
             </button>

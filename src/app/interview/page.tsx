@@ -481,7 +481,7 @@ export default function InterviewPage() {
             <button
               type="button"
               onClick={() => setWriteOwnBio(false)}
-              className="font-dos text-[16px] uppercase tracking-[0.08em] text-[#7aa2f7] hover:text-[#73daca]"
+              className="font-dos min-h-[36px] text-[16px] uppercase tracking-[0.08em] text-[#7aa2f7] hover:text-[#73daca] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#73daca]"
             >
               ← Chat instead
             </button>
@@ -492,10 +492,14 @@ export default function InterviewPage() {
           </p>
           <form onSubmit={saveSelfAuthoredBio} className="mt-4 space-y-4">
             <div>
-              <label className="font-dos block text-[17px] uppercase tracking-[0.08em] text-[#e2eaf6]">
+              <label
+                htmlFor="self-bio-input"
+                className="font-dos block text-[17px] uppercase tracking-[0.08em] text-[#e2eaf6]"
+              >
                 Your bio
               </label>
               <textarea
+                id="self-bio-input"
                 rows={5}
                 required
                 value={selfBio}
@@ -505,10 +509,14 @@ export default function InterviewPage() {
               />
             </div>
             <div>
-              <label className="font-dos block text-[17px] uppercase tracking-[0.08em] text-[#8c9bb8]">
+              <label
+                htmlFor="self-private-note-input"
+                className="font-dos block text-[17px] uppercase tracking-[0.08em] text-[#8c9bb8]"
+              >
                 Private note for Tertius (optional)
               </label>
               <textarea
+                id="self-private-note-input"
                 rows={2}
                 value={selfPrivateNote}
                 onChange={(e) => setSelfPrivateNote(e.target.value)}
@@ -549,7 +557,7 @@ export default function InterviewPage() {
                   type="button"
                   disabled={sending || drafting}
                   onClick={() => void runDraftAndNavigate()}
-                  className="font-dos text-[15px] uppercase tracking-[0.08em] text-[#73daca] hover:text-[#e2eaf6] disabled:opacity-40"
+                  className="font-dos text-[15px] uppercase tracking-[0.08em] text-[#73daca] hover:text-[#e2eaf6] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#73daca] disabled:opacity-40"
                 >
                   Draft my bio →
                 </button>
@@ -557,7 +565,7 @@ export default function InterviewPage() {
                 <button
                   type="button"
                   onClick={() => setWriteOwnBio(true)}
-                  className="font-dos text-[15px] uppercase tracking-[0.08em] text-[#7aa2f7] hover:text-[#73daca]"
+                  className="font-dos text-[15px] uppercase tracking-[0.08em] text-[#7aa2f7] hover:text-[#73daca] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#73daca]"
                 >
                   Write my own bio →
                 </button>

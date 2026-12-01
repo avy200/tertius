@@ -142,7 +142,7 @@ export default function MatchIntroPage() {
                   href={match.cafe.mapsUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-dos text-[16px] uppercase tracking-[0.08em] text-[#7aa2f7] hover:text-[#73daca]"
+                  className="font-dos text-[16px] uppercase tracking-[0.08em] text-[#7aa2f7] hover:text-[#73daca] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#73daca]"
                 >
                   Open in Maps ↗
                 </a>
@@ -204,24 +204,27 @@ export default function MatchIntroPage() {
             {confirmingCancel ? (
               <div className="mt-3 flex flex-wrap items-center gap-2.5">
                 <button
+                  type="button"
                   onClick={cancelMatch}
                   disabled={cancelling}
-                  className="pixel-btn-secondary border-[#e08289]/60 px-4 text-[#e08289] hover:border-[#e08289]"
+                  className="pixel-btn-danger px-4"
                 >
                   {cancelling ? "Cancelling…" : "Yes, cancel this chat"}
                 </button>
                 <button
+                  type="button"
                   onClick={() => setConfirmingCancel(false)}
                   disabled={cancelling}
-                  className="pixel-link px-3"
+                  className="pixel-link min-h-[44px] px-3"
                 >
                   Keep it
                 </button>
               </div>
             ) : (
               <button
+                type="button"
                 onClick={() => setConfirmingCancel(true)}
-                className="pixel-link mt-2 inline-flex min-h-[36px] items-center text-[#8c9bb8] hover:text-[#e08289]"
+                className="pixel-link mt-2 inline-flex min-h-[44px] items-center text-[#8c9bb8] hover:text-[#e08289]"
               >
                 Cancel this chat
               </button>

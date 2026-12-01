@@ -39,8 +39,8 @@ export default function SettingsPage() {
         next === "active"
           ? "Active again—you're back in the room."
           : next === "paused"
-            ? "Paused—no proposals until you resume."
-            : "Opted out—removed from snapshots immediately."
+            ? "Paused—no new invites until you resume."
+            : "Opted out—you won't be matched again."
       );
     } else {
       setError("Could not update status. Try again.");
@@ -76,10 +76,10 @@ export default function SettingsPage() {
               </h1>
               <span
                 className={`pixel-chip ${
-                  status === "paused" ? "pixel-chip-amber" : "pixel-chip-mint"
+                  status === "active" ? "pixel-chip-mint" : "pixel-chip-amber"
                 }`}
               >
-                {status}
+                {status === "opted_out" ? "Opted out" : status}
               </span>
             </div>
             <p className="mt-2 text-pretty text-[12.5px] leading-relaxed text-[#8c9bb8]">
@@ -100,12 +100,13 @@ export default function SettingsPage() {
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <button
+              type="button"
               onClick={() => updateStatus(status === "paused" ? "active" : "paused")}
               className="pixel-btn flex-1 px-4"
             >
               {status === "paused" ? "Resume matching" : "Pause matching"}
             </button>
-            <button onClick={signOut} className="pixel-btn-secondary px-4">
+            <button type="button" onClick={signOut} className="pixel-btn-secondary px-4">
               Sign out
             </button>
           </div>

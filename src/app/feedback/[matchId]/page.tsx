@@ -63,7 +63,7 @@ export default function FeedbackPage() {
                   type="button"
                   aria-pressed={spark === n}
                   onClick={() => setSpark(n)}
-                  className={`font-dos min-h-[48px] flex-1 border text-[24px] transition ${
+                  className={`font-dos min-h-[48px] flex-1 border text-[24px] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#73daca] ${
                     spark === n
                       ? "border-[#7aa2f7] bg-[#7aa2f7] text-[#070a14]"
                       : "border-[#243154] bg-[#06080f]/80 text-[#8c9bb8] hover:border-[#7aa2f7]/60 hover:text-[#e2eaf6]"

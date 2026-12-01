@@ -26,10 +26,10 @@ Authoritative specification for how Tertius reads availability, computes 45-minu
 2. **Manual Weekly Coffee Hours (Fallback):**
    - Users select recurring Mon–Fri windows (`9:30–11:30`, `11:30–2:00`, `2:00–4:30` NY) stored in `availability_rules`.
    - **Rolling policy:** Saved weekly patterns roll forward automatically across the 4-week lookahead (never silently widening to "all day" or guessing unchosen times).
-   - **Friday empty-window nudge (`sweepAvailabilityNudges` in `/api/cron/daily-sweep`):**
+   - **Friday empty-window nudge (`sweepAvailabilityNudges` in `/api/cron/daily-sweep`, Vercel Cron `0 13 * * *`):**
      - Runs on **Fridays in `America/New_York`** (`isNyFriday`).
      - Targets **only** members where `shouldSendAvailabilityNudge()` is `true`: `isFriday && status === "active" && optedIn && hasApprovedProfile && !hasConnectedCalendar && manualRuleCount === 0`.
-     - Sends one rate-limited SMS with a signed `/availability` link (*"add a window or pause anytime"*).
+     - Sends one rate-limited SMS (via Textbelt with Telnyx fallback) with a signed `/availability` link (*"add a window or pause anytime"*).
      - **Paused / opted-out members** (`status !== "active"`) are strictly excluded from both matching and nudges.
 
 ---

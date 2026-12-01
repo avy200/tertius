@@ -194,7 +194,7 @@ export default function HomePage() {
                 : needsHours
                   ? "Connect your Google Calendar or pick a few coffee windows so Tertius knows when you can slip out."
                   : data.activeProposal
-                    ? "A table is lined up. Accept or nudge the time—names stay at the door until everyone’s in."
+                    ? "A table is lined up. Accept or nudge the time—names stay private until everyone’s in."
                     : "You’re in the room. Tertius is quietly reading the field—when the right 45 minutes lines up, one text will find you."}
           </p>
 
@@ -331,7 +331,7 @@ export default function HomePage() {
                               type="button"
                               disabled={cancellingId === m.id}
                               onClick={() => cancelMatchFromHome(m.id)}
-                              className="pixel-btn-secondary border-[#e08289]/60 px-3 text-[#e08289]"
+                              className="pixel-btn-danger px-3"
                             >
                               {cancellingId === m.id ? "Cancelling…" : "Confirm cancel"}
                             </button>
@@ -339,7 +339,7 @@ export default function HomePage() {
                               type="button"
                               disabled={cancellingId === m.id}
                               onClick={() => setConfirmCancelId(null)}
-                              className="pixel-link px-2"
+                              className="pixel-link min-h-[44px] px-2"
                             >
                               Keep
                             </button>

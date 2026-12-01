@@ -115,7 +115,7 @@ export default function LandingPage() {
         <p className="chrome-title text-[20px] leading-none sm:text-[24px]">TERTIUS</p>
         <Link
           href="/blueprint"
-          className="font-dos text-[17px] leading-none tracking-[0.12em] text-[#73daca] transition hover:text-[#e2eaf6]"
+          className="font-dos text-[17px] leading-none tracking-[0.12em] text-[#73daca] transition hover:text-[#e2eaf6] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#73daca]"
         >
           INSIDE TERTIUS ↗
         </Link>
@@ -160,12 +160,12 @@ export default function LandingPage() {
                 className="pixel-input font-dos px-3.5 text-[22px] tracking-wide"
               />
               {phoneDigits.length === 10 && !phoneValid && !error && (
-                <p role="alert" className="font-dos mt-2 text-[17px] text-[#e0939b]">
+                <p role="alert" className="font-dos mt-2 text-[17px] text-[#e08289]">
                   Enter a valid US area code and number.
                 </p>
               )}
               {error && (
-                <p role="alert" className="font-dos mt-2 text-[17px] text-[#e0939b]">
+                <p role="alert" className="font-dos mt-2 text-[17px] text-[#e08289]">
                   {error}
                 </p>
               )}
@@ -206,7 +206,7 @@ export default function LandingPage() {
                 <p className="font-dos mt-2 text-[17px] text-[#e0b878]">{devHint}</p>
               )}
               {error && (
-                <p role="alert" className="font-dos mt-2 text-[17px] text-[#e0939b]">
+                <p role="alert" className="font-dos mt-2 text-[17px] text-[#e08289]">
                   {error}
                 </p>
               )}

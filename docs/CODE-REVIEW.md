@@ -8,7 +8,7 @@ Engineering review checklist for Tertius. Every rule below maps either to a stat
 
 | Concern | Authoritative File | Review Check |
 |---|---|---|
-| Business invariants (8 rules) | `src/lib/domain.ts` | Pure TS only; zero I/O, DB, HTTP, env, or clock. Sync `domain.dfy` and pass `pnpm verify:domain` (31 verified, 0 errors). |
+| Business invariants (10 rules) | `src/lib/domain.ts` | Pure TS only; zero I/O, DB, HTTP, env, or clock. Sync `domain.dfy` and pass `pnpm verify:domain` (44 verified, 0 errors). |
 | Environment & app defaults | `src/lib/env.ts` | **Zero `process.env` reads** anywhere else in `src/`. Application-level model defaults (`claude-sonnet-5-5` / `claude-haiku-5-5`) live here, not in `.env.local` or call sites. |
 | Model contract, pricing & logging | `src/lib/model.ts` | **Zero `@anthropic-ai/sdk` imports** outside `model.ts`; **zero `model.ts` imports** in `src/app/api/**`. Callers request `tier: "primary"` (never hardcoded model IDs). |
 | Time & slot math | `src/lib/time.ts` | Sole `luxon` owner. Never compute NY/UTC conversions, DST, or 45-min overlaps in prompts, UI, or routes. |
@@ -18,12 +18,12 @@ Engineering review checklist for Tertius. Every rule below maps either to a stat
 
 ## 2. Configuration & `.env.local` Hygiene
 
-- **Separate secrets from application settings:** `.env.local` holds **only active secrets and machine-local paths** (`DATABASE_URL`, `CLAUDE_CLI_BIN`, `ANTHROPIC_API_KEY`, `TELNYX_*`, `SESSION_SECRET`, `DIAG_TOKEN`, `CRON_SECRET`), with mode `0600` and gitignored. Optional override keys belong in `.env.example`, not as empty clutter in `.env.local`.
+- **Separate secrets from application settings:** `.env.local` holds **only active secrets and machine-local paths** (`DATABASE_URL`, `CLAUDE_CLI_BIN`, `ANTHROPIC_API_KEY`, `TELNYX_*`, `TEXTBELT_API_KEY`, `SESSION_SECRET`, `DIAG_TOKEN`, `CRON_SECRET`), with mode `0600` and gitignored. Optional override keys belong in `.env.example`, not as empty clutter in `.env.local`.
 - **Safe dev / smoke / prod provider routing (`src/lib/env.ts`):**
   - Local dev auto-uses `ClaudeCliModel` when `CLAUDE_CLI_BIN` is set (`getClaudeCliSpawnEnv()` explicitly strips `ANTHROPIC_API_KEY` & gateway keys from the child process so CLI never bills your API key).
   - Local API smoke tests explicitly override with `TERTIUS_MODEL_PROVIDER=anthropic` (`pnpm smoke:api`).
   - `NODE_ENV=production` **always** forces `AnthropicModel` regardless of env flags.
-- **Zero-friction local fallbacks:** `src/db/index.ts` uses `pg` for `localhost` and `@neondatabase/serverless` WebSocket `Pool` for Neon; Redis and Telnyx fall back cleanly when unset locally.
+- **Zero-friction local fallbacks:** `src/db/index.ts` uses `pg` for `localhost` and `@neondatabase/serverless` WebSocket `Pool` for Neon; Redis, Textbelt, and Telnyx fall back cleanly when unset locally.
 
 ---
 
@@ -39,7 +39,7 @@ Engineering review checklist for Tertius. Every rule below maps either to a stat
 
 ## 4. Concurrency, Transactions & State Machines
 
-- **Zero external I/O inside `db.transaction()`:** Never call Redis (`setSlotHold`/`releaseSlotHold`), Telnyx (`notifier`), or Claude (`model`/`intros`) inside a Postgres transaction. Commit SQL first, then run post-commit side effects.
+- **Zero external I/O inside `db.transaction()`:** Never call Redis (`setSlotHold`/`releaseSlotHold`), SMS (`notifier`), or Claude (`model`/`intros`) inside a Postgres transaction. Commit SQL first, then run post-commit side effects.
 - **Deadlock-free locking:** Lock `persons` rows in sorted ID order (`FOR UPDATE` with `.orderBy(...)`, statically enforced in `architecture.spec.ts`) and re-check `hasNoOverlappingBooking()` before confirming a booking.
 - **Terminating transitions:** Guard every match status transition with `isValidMatchTransition()`. Exhausted reschedules and account deletions (`DELETE /api/settings`) must terminate active proposals and release holds.
 

@@ -188,7 +188,7 @@ export default function AvailabilityPage() {
               type="button"
               onClick={() => setMode("google")}
               aria-pressed={mode === "google"}
-              className={`font-dos min-h-[42px] border px-3 text-[16px] uppercase tracking-[0.08em] transition ${
+              className={`font-dos min-h-[42px] border px-3 text-[16px] uppercase tracking-[0.08em] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#73daca] ${
                 mode === "google"
                   ? "border-[#7aa2f7] bg-[#7aa2f7]/16 text-[#e2eaf6]"
                   : "border-[#243154] bg-[#06080f]/70 text-[#8c9bb8] hover:border-[#7aa2f7]/50 hover:text-[#e2eaf6]"
@@ -200,7 +200,7 @@ export default function AvailabilityPage() {
               type="button"
               onClick={() => setMode("manual")}
               aria-pressed={mode === "manual"}
-              className={`font-dos min-h-[42px] border px-3 text-[16px] uppercase tracking-[0.08em] transition ${
+              className={`font-dos min-h-[42px] border px-3 text-[16px] uppercase tracking-[0.08em] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#73daca] ${
                 mode === "manual"
                   ? "border-[#7aa2f7] bg-[#7aa2f7]/16 text-[#e2eaf6]"
                   : "border-[#243154] bg-[#06080f]/70 text-[#8c9bb8] hover:border-[#7aa2f7]/50 hover:text-[#e2eaf6]"
@@ -284,7 +284,7 @@ export default function AvailabilityPage() {
                   type="button"
                   onClick={disconnectCalendar}
                   disabled={disconnecting}
-                  className="pixel-chip transition hover:border-[#e08289] hover:text-[#f2b8bd]"
+                  className="pixel-chip transition hover:border-[#e08289] hover:text-[#f2b8bd] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#73daca]"
                 >
                   {disconnecting ? "Disconnecting…" : "Disconnect"}
                 </button>
@@ -300,7 +300,7 @@ export default function AvailabilityPage() {
                 <button
                   type="button"
                   onClick={() => setMode("manual")}
-                  className="text-[#7aa2f7] underline underline-offset-2 hover:text-[#73daca]"
+                  className="text-[#7aa2f7] underline underline-offset-2 hover:text-[#73daca] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#73daca]"
                 >
                   Set preferred windows
                 </button>
@@ -313,7 +313,7 @@ export default function AvailabilityPage() {
               <button
                 type="button"
                 onClick={() => setMode("manual")}
-                className="underline underline-offset-2"
+                className="underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#73daca]"
               >
                 Pick hours manually
               </button>
@@ -344,7 +344,7 @@ export default function AvailabilityPage() {
               <button
                 type="button"
                 onClick={selectMiddayWindows}
-                className="font-dos text-[15px] uppercase tracking-[0.06em] text-[#73daca] hover:text-[#e2eaf6]"
+                className="font-dos text-[15px] uppercase tracking-[0.06em] text-[#73daca] hover:text-[#e2eaf6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#73daca]"
               >
                 Noon only
               </button>
@@ -354,7 +354,7 @@ export default function AvailabilityPage() {
               <button
                 type="button"
                 onClick={selectAllWindows}
-                className="font-dos text-[15px] uppercase tracking-[0.06em] text-[#7aa2f7] hover:text-[#e2eaf6]"
+                className="font-dos text-[15px] uppercase tracking-[0.06em] text-[#7aa2f7] hover:text-[#e2eaf6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#73daca]"
               >
                 All
               </button>
@@ -364,7 +364,7 @@ export default function AvailabilityPage() {
               <button
                 type="button"
                 onClick={clearAllWindows}
-                className="font-dos text-[15px] uppercase tracking-[0.06em] text-[#8c9bb8] hover:text-[#e2eaf6]"
+                className="font-dos text-[15px] uppercase tracking-[0.06em] text-[#8c9bb8] hover:text-[#e2eaf6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#73daca]"
               >
                 Clear
               </button>
@@ -403,7 +403,7 @@ export default function AvailabilityPage() {
                           type="button"
                           aria-pressed={on}
                           onClick={() => toggleCell(key)}
-                          className={`font-dos inline-flex h-11 w-full items-center justify-center border text-[15px] uppercase tracking-[0.04em] transition ${
+                          className={`font-dos inline-flex h-11 w-full items-center justify-center border text-[15px] uppercase tracking-[0.04em] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#73daca] ${
                             on
                               ? "border-[#7aa2f7] bg-[#7aa2f7]/22 text-[#cfe0ff]"
                               : "border-[#243154] bg-[#06080f]/80 text-[#5c6c8a] hover:border-[#7aa2f7]/50 hover:text-[#8c9bb8]"

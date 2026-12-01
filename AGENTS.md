@@ -9,7 +9,7 @@ src/app/**              (UI screens + Next.js Route Handlers — thin I/O layer)
     ↓
 src/lib/agent/**      (Headless agent orchestration: mindprint, snapshot, runner, validate, intros, proposals, cafes, interview)
     ↓
-src/lib/domain.ts       (PURE verified core — 9 invariants + LemmaScript //@ contracts; 40 verified; ZERO I/O)
+src/lib/domain.ts       (PURE verified core — 10 invariants + LemmaScript //@ contracts; 44 verified; ZERO I/O)
 src/lib/time.ts         (Deterministic America/New_York 15-min grid, 4-week lookahead & 15-min walk buffer; sole luxon owner)
 src/lib/env.ts          (Single source of truth for all process.env reads)
 src/db/schema.ts        (Single Drizzle Postgres schema — 16 tables)
@@ -22,13 +22,13 @@ agent/                  (Mindprinting v2 source-of-truth: Shared Core + Intervie
 
 | Concern | Authoritative Location | Rule |
 |---|---|---|
-| Business invariants (9 rules) | `src/lib/domain.ts` | Pure TS only; zero DB/HTTP/env/clock access (includes Invariant 8 Friday nudge & Invariant 9 protocol/meeting-phase mutual exclusion: `upcoming` cancel-only vs `completed` feedback-only, 2→3 rescue). Regenerate `.dfy` with `lsc gen --backend=dafny src/lib/domain.ts` (and sync `domain.dfy`) after edits. |
+| Business invariants (10 rules) | `src/lib/domain.ts` | Pure TS only; zero DB/HTTP/env/clock access (includes Invariant 8 Friday nudge, Invariant 9 protocol/meeting-phase mutual exclusion & 2→3 rescue, and Invariant 10 interview session lifecycle & raw transcript cleanup on bio approval). Regenerate `.dfy` with `lsc gen --backend=dafny src/lib/domain.ts` (and sync `domain.dfy`) after edits. |
 | Model contract & LLM adapter | `src/lib/model.ts` | First-class `Model` interface (`generate`, `generateJson`) + Anthropic adapter, tier/effort resolution, and pricing. **No other file in `src/` may import `@anthropic-ai/sdk`, and no `/api/**` route may import `src/lib/model` directly.** |
 | Action validation gate | `src/lib/agent/validate.ts` | Canonical gate used by both `runner.ts` and `/api/diag/validate`. |
 | Environment configuration | `src/lib/env.ts` | **No other file in `src/` may read `process.env` directly.** |
 | Participant & Diagnostics auth | `withUserAuth` / `withDiagAuth` in `src/lib/auth.ts` | Every participant route (including `/api/ics/[matchId]`) must use `withUserAuth`; every `/api/diag/**` route must use `withDiagAuth`. |
-| OTP verification & phone normalization | `src/lib/otp.ts` | Owns `otp_codes`, `normalizePhone()`, and per-phone OTP throttling. **Never merge OTP back into `src/lib/notifier.ts`.** |
-| SMS / outbound notifications | `src/lib/notifier.ts` | Pure notification transport & rate-limited SMS dispatch; zero auth/OTP state. |
+| OTP verification & phone normalization | `src/lib/otp.ts` | Owns Telnyx Verify API OTP (plus local `otp_codes` fallback), `normalizePhone()`, and per-phone OTP throttling. **Never merge OTP back into `src/lib/notifier.ts`.** |
+| SMS / outbound notifications | `src/lib/notifier.ts` | Pure outbound SMS transport (Textbelt primary, Telnyx fallback, `ConsoleNotifier` in dev) & rate-limited dispatch; zero auth/OTP state. |
 | Google Calendar OAuth (read-only free/busy) | `src/lib/google-calendar.ts` | Server-only AES-256-GCM encrypted OAuth (`calendar.freebusy` + `userinfo.email` only). Client-safe links/ICS live in `src/lib/calendar.ts`. |
 | Cafe auto-assignment & rotation | `src/lib/agent/cafes.ts` | Auto-assigns a shuffled Herald Square cafe on match confirmation (no cafe picker UI). **Never import `cafes.ts` or `intros.ts` from `proposals.ts`.** |
 | Onboarding interview & self-bio | `src/lib/agent/interview.ts` | Owns 2-beat conversational wrap-up, bio drafting, and self-authored bio hook extraction (`extractHooksFromSelfBio` preserves user bio verbatim and isolates `privateNote` strictly as `matching_only`). |
@@ -106,15 +106,16 @@ Run all four before committing:
 
 ```bash
 pnpm typecheck          # Strict TypeScript check
-pnpm test               # Domain invariants, DST time tests, AND architecture.spec.ts boundary checks
+pnpm test               # 46 Vitest tests (15 architecture laws, 14 domain, 9 model, 8 contracts)
 pnpm mindprint:lint     # Gate G5: byte cap, 601-claim link check, banned vocabulary, hygiene
-pnpm build              # Production Next.js build (all 36 routes: 9 pages + 27 API routes)
+pnpm build              # Production Next.js build (all 39 routes: 10 pages + 29 API routes, incl. 12 /api/diag/**)
 ```
 
 Optional formal proof verification (requires `brew install dafny`):
 
 ```bash
-pnpm verify:domain      # lsc check --backend=dafny src/lib/domain.ts
+pnpm verify:domain      # lsc check --backend=dafny src/lib/domain.ts (44 verified, 0 errors)
+pnpm test:integration   # 3 live Postgres concurrency race tests (integration.db.spec.ts)
 ```
 
 ## Parallel Development Seams (Agent-Friendly Ownership)

@@ -649,16 +649,6 @@ function usePx(): number {
   return pixelSize(h);
 }
 
-/** World units per art pixel for a camera-facing plane at the given z. */
-function useWorldPerPixel(z: number): number {
-  const size = useThree((s) => s.size);
-  const fov = fovFor(size.width / Math.max(size.height, 1));
-  const cssPerUnit =
-    size.height /
-    (2 * (CAM_Z - z) * Math.tan(THREE.MathUtils.degToRad(fov / 2)));
-  return pixelSize(size.height) / cssPerUnit;
-}
-
 function CameraRig() {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);

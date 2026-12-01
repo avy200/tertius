@@ -12,7 +12,7 @@ How Tertius verifies correctness without unit-test creep. Instead of writing moc
 | **2. Architectural Boundary Laws** | Static `7×7` Axiomatic Design Matrix + DAG + AST/import scans | `src/lib/__tests__/architecture.spec.ts` | Strict lower-triangular decoupling (`∀ i < j, M[i][j] = 0`), zero circular imports, single-source-of-truth enforcement (`process.env`, `@anthropic-ai/sdk`, `withUserAuth`/`withDiagAuth`, privacy ban on `interviewTurns` in `/api/diag/**`). |
 | **3. Schema & Type Contracts** | Strict TypeScript + Drizzle Postgres schema + Zod | `src/db/schema.ts`, `src/lib/agent/schemas.ts`, `tsconfig.json` | Compile-time verification of every SQL query against all 16 tables; runtime Postgres enforcement of foreign keys, cascades, and unique indexes (e.g., `(person_id, slot_utc)` on `bookings`). |
 | **4. Seam & Contract Tests** | Pure-function, DST, auth, and `FakeModel` boundary tests | `src/lib/__tests__/domain.spec.ts`, `contracts.spec.ts`, `model.spec.ts` | Deterministic America/New_York DST/15-min grid edge cases, constant-time/scoped `?t=` tokens, `Model` tier/effort/pricing & `ClaudeCliModel` parsing, graceful refusal fallbacks — zero network, zero module-patching mocks. |
-| **5. Real Postgres Concurrency Integration** | Opt-in live SQL race test | `src/lib/__tests__/integration.db.spec.ts` | The one property static proofs cannot cover: live MVCC serialization under `SELECT ... FOR UPDATE` and unique-index collision prevention when both members accept simultaneously. |
+| **5. Real Postgres Concurrency Integration** | Opt-in live SQL race tests (3 tests) | `src/lib/__tests__/integration.db.spec.ts` | The one property static proofs cannot cover: live MVCC serialization under `SELECT ... FOR UPDATE` and unique-index collision prevention when both members accept simultaneously. |
 
 Behavioral verification of the compiled agent mind lives in a separate 3-tier pipeline documented in [EVAL-PROCESS.md](./EVAL-PROCESS.md).
 
@@ -20,7 +20,7 @@ Behavioral verification of the compiled agent mind lives in a separate 3-tier pi
 
 ## 2. Formal SMT Verification (`domain.ts` → Dafny/Z3)
 
-All 8 pure business invariants live in `src/lib/domain.ts` with LemmaScript `//@ requires`, `//@ ensures`, and `//@ invariant` annotations:
+All 10 pure business invariants live in `src/lib/domain.ts` with LemmaScript `//@ requires`, `//@ ensures`, and `//@ invariant` annotations:
 
 1. **Window & walk-buffer containment** (`isSlotWithinWindows`, `padBusyIntervals`) — 45-min slots stay inside availability windows and outside 15-min-padded busy intervals.
 2. **Weekly & live-proposal cap** (`canParticipateInNewProposal`) — hard max `MAX_WEEKLY_CHATS = 2` chats/ISO week and `<= 1` live proposal.
@@ -30,11 +30,13 @@ All 8 pure business invariants live in `src/lib/domain.ts` with LemmaScript `//@
 6. **Visibility isolation** (`filterShareableFields`, `assembleIntroInputs`) — strips other members' `matching_only` fields before any model call.
 7. **Notification limits & quote grounding** (`isWithinNotificationLimit`, `verifyRationaleQuotes`) — rate caps plus non-trivial (`≥ 4` non-whitespace chars) verbatim substrings owned by `allowedMemberIds`.
 8. **Friday availability nudge** (`shouldSendAvailabilityNudge`) — only active, opted-in, profile-approved members without a connected calendar or manual rules on NY Fridays.
+9. **Protocol transition safety & meeting-phase mutual exclusion** (`canRespondToProposal`, `canExpireProposal`, `canCancelConfirmedMatch`, `canRescueIntoConfirmedPair`, `nextIcsSequence`, `canSubmitFeedback`, `getMeetingPhase`) — proposal response vs. expiry mutual exclusion, `upcoming` (cancel-only) vs. `completed` (feedback-only) mutual exclusion, bounded 2→3 rescue trio guard, and strictly increasing `.ics` `SEQUENCE`.
+10. **Interview session lifecycle & transcript retention** (`getInterviewState`, `shouldClearInterviewTurnsOnProfileSave`, `canDraftBioFromInterview`) — preserves raw `interview_turns` while reviewing an unapproved draft (`approve = false`) and clears them immediately on bio approval (`approve = true`).
 
 Workflow after editing `src/lib/domain.ts`:
 
 ```bash
-pnpm verify:domain          # lsc check --backend=dafny src/lib/domain.ts (31 verified, 0 errors)
+pnpm verify:domain          # lsc check --backend=dafny src/lib/domain.ts (44 verified, 0 errors)
 pnpm verify:domain:verbose  # per-symbol Z3 durations, resource counts, and assertion breakdown
 ```
 
@@ -68,7 +70,7 @@ Tertius never mocks Drizzle or Postgres internals. Instead:
   - Default (`TERTIUS_MODEL_PROVIDER="anthropic"`): direct Anthropic API or Vercel AI Gateway.
   - Local testing (`TERTIUS_MODEL_PROVIDER="claude-cli"`): invokes the local Claude Code CLI (`claude -p --output-format json --tools "" --no-session-persistence --safe-mode`) behind the same `Model` interface.
   - Tests: injectable `FakeModel` (zero network).
-- **SMS & OTP fallbacks:** when `TELNYX_*` env vars are unset locally, `src/lib/otp.ts` uses `LocalOtpVerifier` (DB-backed 6-digit codes logged to stdout) and `src/lib/notifier.ts` uses `ConsoleNotifier` (still enforces rate limits and writes `message_logs`).
+- **SMS & OTP fallbacks:** production uses **Telnyx Verify API** for OTP sign-in and **Textbelt** (`TEXTBELT_API_KEY`, with Telnyx fallback) for outbound match/confirm/cancel SMS. When unset locally, `src/lib/otp.ts` uses `LocalOtpVerifier` (DB-backed 6-digit codes logged to stdout) and `src/lib/notifier.ts` uses `ConsoleNotifier` (still enforces rate limits and writes `message_logs`).
 - **Redis fallback:** when `UPSTASH_REDIS_*` env vars are unset locally, `src/lib/redis.ts` uses an in-memory store.
 
 Run the live Postgres concurrency race test against local Postgres or a Neon dev branch:
@@ -87,8 +89,8 @@ pnpm test:integration
 | Command | Checks |
 |---|---|
 | `pnpm typecheck` | Strict `tsc --noEmit` across app, schema, and scripts |
-| `pnpm test` | `architecture.spec.ts` (`7×7` matrix + DAG + static laws), `domain.spec.ts`, `contracts.spec.ts`, `model.spec.ts` |
+| `pnpm test` | 46 default Vitest tests: `architecture.spec.ts` (15 laws: `7×7` matrix + DAG + static rules), `domain.spec.ts` (14), `model.spec.ts` (9), `contracts.spec.ts` (8) |
 | `pnpm mindprint:lint` | Gate G5: byte cap, 601-claim link integrity, banned vocabulary, artifact hygiene |
-| `pnpm build` | Production Next.js build across all routes |
-| `pnpm verify:domain` | Live Dafny + Z3 SMT proof check (auto-run by pre-push when `dafny` is on `PATH`) |
-| `pnpm test:integration` | Opt-in live Postgres `SELECT ... FOR UPDATE` race test |
+| `pnpm build` | Production Next.js build across all 39 routes (10 pages + 29 API routes) |
+| `pnpm verify:domain` | Live Dafny + Z3 SMT proof check — 44 verified, 0 errors (auto-run by pre-push when `dafny` is on `PATH`) |
+| `pnpm test:integration` | 3 opt-in live Postgres `SELECT ... FOR UPDATE` concurrency race tests (49 total tests) |

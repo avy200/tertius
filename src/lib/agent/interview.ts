@@ -219,7 +219,6 @@ export async function streamInterviewReply(
   model: Model = getModel(),
   opts?: { roomThemes?: string[] }
 ): Promise<InterviewTurnOutput> {
-  const userTurnCount = turns.filter((t) => t.role === "user").length;
   const req = {
     system: buildSystemBlocks("interview", [...INTERVIEW_BUNDLES]),
     tier: "primary" as const,
