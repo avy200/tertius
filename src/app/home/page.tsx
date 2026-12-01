@@ -29,6 +29,13 @@ interface MeData {
   }>;
 }
 
+const MATCH_PROGRESS_STEPS = [
+  "Reading the room…",
+  "Finding cross-team bridges…",
+  "Checking calendar windows…",
+  "Verifying quotes & sending invites…",
+];
+
 function getGreeting(firstName: string): string {
   const hour = new Date().getHours();
   if (hour < 12) return `Good morning, ${firstName}`;
@@ -41,7 +48,19 @@ export default function HomePage() {
   const [data, setData] = useState<MeData | null>(null);
   const [loading, setLoading] = useState(true);
   const [runningMatch, setRunningMatch] = useState(false);
+  const [matchStepIdx, setMatchStepIdx] = useState(0);
   const [matchRunMsg, setMatchRunMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!runningMatch) {
+      setMatchStepIdx(0);
+      return;
+    }
+    const id = window.setInterval(() => {
+      setMatchStepIdx((i) => Math.min(MATCH_PROGRESS_STEPS.length - 1, i + 1));
+    }, 10_000);
+    return () => window.clearInterval(id);
+  }, [runningMatch]);
 
   async function loadMe() {
     const r = await fetch("/api/me");
@@ -63,10 +82,39 @@ export default function HomePage() {
     setMatchRunMsg(null);
     try {
       const res = await fetch("/api/demo/run-match", { method: "POST" });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body.error ?? "Matching run failed");
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error ?? "Matching run failed");
+      }
+      let finalPayload: { ok?: boolean; executedCount?: number; error?: string } | null = null;
+      if (res.headers.get("content-type")?.includes("text/event-stream") && res.body) {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          let sep = buf.indexOf("\n\n");
+          while (sep !== -1) {
+            const block = buf.slice(0, sep);
+            buf = buf.slice(sep + 2);
+            for (const line of block.split("\n")) {
+              if (line.startsWith("data: ")) {
+                finalPayload = JSON.parse(line.slice(6));
+              }
+            }
+            sep = buf.indexOf("\n\n");
+          }
+        }
+      } else {
+        finalPayload = await res.json();
+      }
+      if (!finalPayload || finalPayload.error) {
+        throw new Error(finalPayload?.error ?? "Matching run failed");
+      }
       await loadMe();
-      setMatchRunMsg(`Match run complete (${body.executedCount ?? 0} actions).`);
+      setMatchRunMsg(`Match run complete (${finalPayload.executedCount ?? 0} actions).`);
     } catch (err) {
       setMatchRunMsg(err instanceof Error ? err.message : "Matching run failed");
     } finally {
@@ -159,7 +207,13 @@ export default function HomePage() {
               >
                 {runningMatch ? "Running matching…" : "Run matching now (demo)"}
               </button>
-              {matchRunMsg && (
+              {runningMatch && (
+                <p className="mt-2 flex items-center gap-2 text-[11.5px] text-[#73daca]/90">
+                  <span className="inline-block h-1.5 w-1.5 animate-pulse bg-[#73daca]" />
+                  <span>{MATCH_PROGRESS_STEPS[matchStepIdx]}</span>
+                </p>
+              )}
+              {matchRunMsg && !runningMatch && (
                 <p className="mt-2 text-[12px] text-[#8c9bb8]">{matchRunMsg}</p>
               )}
             </div>

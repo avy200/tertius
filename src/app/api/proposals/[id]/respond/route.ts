@@ -19,7 +19,42 @@ export const POST = withUserAuth(
     try {
       const { id } = await context.params;
       const { action } = BodySchema.parse(await req.json());
-      const result = await respondToProposal({ proposalId: id, personId, action });
+      let result = await respondToProposal({ proposalId: id, personId, action });
+
+      // Demo persona auto-accept: if a real user accepts and any remaining pending
+      // counterparts are seeded `@company.local` demo personas, accept on their behalf
+      // so the live demo completes seamlessly in one click.
+      if (action === "accept" && !result.confirmed && result.status === "active") {
+        const db = getDb();
+        const [prop] = await db
+          .select({ responses: schema.proposals.responses })
+          .from(schema.proposals)
+          .where(eq(schema.proposals.id, id))
+          .limit(1);
+        if (prop) {
+          const pendingIds = Object.entries(prop.responses)
+            .filter(([pid, r]) => pid !== personId && r.decision === "pending")
+            .map(([pid]) => pid);
+          if (pendingIds.length > 0) {
+            const pendingPersons = await db
+              .select({ id: schema.persons.id, email: schema.persons.email })
+              .from(schema.persons)
+              .where(inArray(schema.persons.id, pendingIds));
+            const allDemo =
+              pendingPersons.length === pendingIds.length &&
+              pendingPersons.every((p) => p.email.endsWith("@company.local"));
+            if (allDemo) {
+              for (const demo of pendingPersons) {
+                result = await respondToProposal({
+                  proposalId: id,
+                  personId: demo.id,
+                  action: "accept",
+                });
+              }
+            }
+          }
+        }
+      }
 
       // Post-commit orchestration (outside DB transaction!): generate intros + send confirmation SMS
       if (result.confirmed && result.memberIds && result.slotUtc) {

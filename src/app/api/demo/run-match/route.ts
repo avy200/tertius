@@ -20,21 +20,51 @@ export const POST = withUserAuth(async (_req: Request, personId: string) => {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  try {
-    const result = await runTertiusMatching({
-      trigger: "demo_home_button",
-      bypassDebounce: true,
-    });
-    return NextResponse.json({
-      ok: true,
-      runId: result.runId,
-      executedCount: result.actionsExecuted.length,
-      rejectedCount: result.actionsRejected.length,
-    });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Matching run failed" },
-      { status: 500 }
-    );
-  }
+  // Stream SSE keepalives every 5s so mobile Safari never aborts silent 60s+ matching runs
+  const encoder = new TextEncoder();
+  const readable = new ReadableStream({
+    async start(controller) {
+      const send = (payload: Record<string, unknown>) => {
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
+      };
+      const heartbeat = setInterval(() => {
+        try {
+          controller.enqueue(encoder.encode(`: keepalive\n\n`));
+        } catch {
+          // stream already closed
+        }
+      }, 5000);
+
+      try {
+        const result = await runTertiusMatching({
+          trigger: "demo_home_button",
+          bypassDebounce: true,
+        });
+        send({
+          ok: true,
+          done: true,
+          runId: result.runId,
+          executedCount: result.actionsExecuted.length,
+          rejectedCount: result.actionsRejected.length,
+        });
+      } catch (err) {
+        console.error("[tertius:demo/run-match]", err);
+        send({
+          ok: false,
+          error: err instanceof Error ? err.message : "Matching run failed",
+        });
+      } finally {
+        clearInterval(heartbeat);
+        controller.close();
+      }
+    },
+  });
+
+  return new Response(readable, {
+    headers: {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      Connection: "keep-alive",
+    },
+  });
 });

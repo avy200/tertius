@@ -151,17 +151,30 @@ Return ONLY valid JSON matching ShortlistOutput:
 
   const shortlist = pass1.data;
 
+  // Normalize any LLM-shortened ID prefixes (e.g. "p_e424" -> "p_e424e49f06") iff uniquely matched
+  const knownIds = Object.keys(slotsByPerson);
+  const resolveCanonicalId = (rawId: string): string => {
+    if (slotsByPerson[rawId]) return rawId;
+    if (rawId.startsWith("p_") && rawId.length >= 5) {
+      const matches = knownIds.filter((id) => id.startsWith(rawId));
+      if (matches.length === 1) return matches[0];
+    }
+    return rawId;
+  };
+
   // ── CODE BRIDGE: COMPUTE EXACT SHARED SLOTS + FULL APPROVED PROFILES ─────
   const shortlistedIds = new Set<string>();
   const computedCandidates = shortlist.candidates.map((c) => {
-    for (const id of c.members) shortlistedIds.add(id);
+    const canonicalMembers = c.members.map(resolveCanonicalId);
+    for (const id of canonicalMembers) shortlistedIds.add(id);
     const memberSlots: Record<string, (typeof slotsByPerson)[string]> = {};
-    for (const id of c.members) {
+    for (const id of canonicalMembers) {
       memberSlots[id] = slotsByPerson[id] ?? [];
     }
     const slotCheck = checkSlots(memberSlots);
     return {
       ...c,
+      members: canonicalMembers,
       sharedSlots: pickDiversifiedSlots(slotCheck.sharedSlots, 6),
       bottleneckMemberId: slotCheck.bottleneckMemberId,
     };
