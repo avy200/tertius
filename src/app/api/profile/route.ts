@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { desc, eq } from "drizzle-orm";
 import { withUserAuth } from "@/lib/auth";
+import { shouldClearInterviewTurnsOnProfileSave } from "@/lib/domain";
 import { extractHooksFromSelfBio } from "@/lib/agent/interview";
 import { z } from "zod";
 
@@ -134,6 +135,13 @@ export const POST = withUserAuth(async (req, personId) => {
         approvedAt: body.approve ? new Date() : null,
       })
       .returning();
+
+    // Invariant 10: preserve turns during unapproved draft review; clear raw transcript on approval.
+    if (shouldClearInterviewTurnsOnProfileSave(body.approve)) {
+      await db
+        .delete(schema.interviewTurns)
+        .where(eq(schema.interviewTurns.personId, personId));
+    }
 
     return NextResponse.json({ profile: created });
   } catch (err) {

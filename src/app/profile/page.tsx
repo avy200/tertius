@@ -171,7 +171,18 @@ export default function ProfilePage() {
     >
       <form id="profile-form" onSubmit={saveProfile} noValidate className="flex h-full flex-col">
         <div className="pixel-panel flex min-h-0 flex-1 flex-col px-4 pb-4 pt-3.5 sm:px-5">
-          <div className="mb-2 flex items-center justify-end">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            {!isApproved ? (
+              <button
+                type="button"
+                onClick={() => router.push("/interview")}
+                className="pixel-chip transition hover:border-[#73daca] hover:text-[#e2eaf6]"
+              >
+                ← Back to chat
+              </button>
+            ) : (
+              <span />
+            )}
             <button
               type="button"
               onClick={reInterview}

@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { OnboardingSteps } from "@/components/OnboardingSteps";
+import { canDraftBioFromInterview } from "@/lib/domain";
 
 /** Lightweight, safe inline markdown renderer (*italic*, **bold**, `code`) for chat bubbles. */
 function renderInlineMarkdown(text: string): React.ReactNode {
@@ -73,6 +74,7 @@ export default function InterviewPage() {
   const [thinkingIdx, setThinkingIdx] = useState(0);
   const [drafting, setDrafting] = useState(false);
   const [draftStage, setDraftStage] = useState(0);
+  const [showWrapUpModal, setShowWrapUpModal] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
   const [writeOwnBio, setWriteOwnBio] = useState(false);
   const [selfBio, setSelfBio] = useState("");
@@ -293,9 +295,7 @@ export default function InterviewPage() {
       }
       if (isDone) {
         setSending(false);
-        window.setTimeout(() => {
-          void runDraftAndNavigate();
-        }, 1200);
+        setShowWrapUpModal(true);
         return;
       }
     } catch (err) {
@@ -543,13 +543,26 @@ export default function InterviewPage() {
             <h1 className="phosphor font-dos text-[28px] leading-none text-[#e2eaf6]">
               Chat with Tertius
             </h1>
-            <button
-              type="button"
-              onClick={() => setWriteOwnBio(true)}
-              className="font-dos text-[15px] uppercase tracking-[0.08em] text-[#7aa2f7] hover:text-[#73daca]"
-            >
-              Write my own bio →
-            </button>
+            <div className="flex items-center gap-3">
+              {canDraftBioFromInterview(turns.filter((t) => t.role === "user").length) ? (
+                <button
+                  type="button"
+                  disabled={sending || drafting}
+                  onClick={() => void runDraftAndNavigate()}
+                  className="font-dos text-[15px] uppercase tracking-[0.08em] text-[#73daca] hover:text-[#e2eaf6] disabled:opacity-40"
+                >
+                  Draft my bio →
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setWriteOwnBio(true)}
+                  className="font-dos text-[15px] uppercase tracking-[0.08em] text-[#7aa2f7] hover:text-[#73daca]"
+                >
+                  Write my own bio →
+                </button>
+              )}
+            </div>
           </div>
           <p className="mt-1 text-[12px] leading-relaxed text-[#8c9bb8]">
             Private 2-minute chat. Say &ldquo;let&apos;s wrap up&rdquo; anytime, or let Tertius
@@ -628,6 +641,51 @@ export default function InterviewPage() {
         )}
         <div ref={bottomRef} />
       </div>
+
+      {showWrapUpModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="wrap-up-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#05070e]/80 p-4 backdrop-blur-sm"
+        >
+          <div className="pixel-panel w-full max-w-md space-y-4 px-5 pb-5 pt-5 sm:px-6">
+            <span className="pixel-chip pixel-chip-mint">Ready to draft</span>
+            <h2
+              id="wrap-up-title"
+              className="phosphor font-dos text-[26px] leading-tight text-[#e2eaf6]"
+            >
+              Draft your bio now?
+            </h2>
+            <p className="text-[13px] leading-relaxed text-[#8c9bb8]">
+              Tertius has plenty to write your bio—or stay in chat if there&apos;s anything else
+              you&apos;d like to add. You can also jump back to this chat before approving your bio.
+            </p>
+            <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowWrapUpModal(false);
+                  void runDraftAndNavigate();
+                }}
+                className="pixel-btn flex-1 px-4"
+              >
+                Draft my bio →
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowWrapUpModal(false);
+                  requestAnimationFrame(() => inputRef.current?.focus());
+                }}
+                className="pixel-btn-secondary flex-1 px-4"
+              >
+                Keep chatting
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </AppShell>
   );
 }

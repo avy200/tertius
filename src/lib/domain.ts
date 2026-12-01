@@ -575,3 +575,46 @@ export function getMeetingPhase(
   }
   return "closed";
 }
+
+// ---------------------------------------------------------------------------
+// Invariant 10: Interview Session Lifecycle & Transcript Retention Contract
+// ---------------------------------------------------------------------------
+
+export type InterviewState = "chatting" | "ready_to_draft" | "drafted_unapproved" | "approved";
+
+//@ contract Derives the authoritative interview lifecycle state: approved takes precedence over unapproved draft, which takes precedence over ready_to_draft (requires turns), else chatting.
+//@ ensures hasApprovedProfile ==> \result === "approved"
+//@ ensures (!hasApprovedProfile && hasDraftProfile) ==> \result === "drafted_unapproved"
+//@ ensures (!hasApprovedProfile && !hasDraftProfile && readyToDraft && hasTurns) ==> \result === "ready_to_draft"
+//@ ensures (!hasApprovedProfile && !hasDraftProfile && (!readyToDraft || !hasTurns)) ==> \result === "chatting"
+export function getInterviewState(
+  hasTurns: boolean,
+  readyToDraft: boolean,
+  hasDraftProfile: boolean,
+  hasApprovedProfile: boolean
+): InterviewState {
+  if (hasApprovedProfile) {
+    return "approved";
+  }
+  if (hasDraftProfile) {
+    return "drafted_unapproved";
+  }
+  if (readyToDraft && hasTurns) {
+    return "ready_to_draft";
+  }
+  return "chatting";
+}
+
+//@ contract Raw interview turns are preserved while reviewing an unapproved draft (approve=false) so the user can return to chat, and cleared immediately once the bio is approved (approve=true).
+//@ ensures \result === approve
+//@ ensures !approve ==> \result === false
+export function shouldClearInterviewTurnsOnProfileSave(approve: boolean): boolean {
+  return approve;
+}
+
+//@ contract A participant may trigger bio drafting from chat iff they have contributed at least one user turn.
+//@ requires userTurnCount >= 0
+//@ ensures \result === (userTurnCount >= 1)
+export function canDraftBioFromInterview(userTurnCount: number): boolean {
+  return userTurnCount >= 1;
+}

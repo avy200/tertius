@@ -18,6 +18,9 @@ import {
   canSubmitFeedback,
   getMeetingPhase,
   nextIcsSequence,
+  getInterviewState,
+  shouldClearInterviewTurnsOnProfileSave,
+  canDraftBioFromInterview,
   MemberEligibility,
   ProfileField,
 } from "../domain";
@@ -342,5 +345,21 @@ describe("time.ts — DST-safe America/New_York 15-min Grid & Intersection", () 
     expect(canSubmitFeedback("confirmed", exp, exp)).toBe(true);
     expect(getMeetingPhase("completed", exp, exp)).toBe("completed");
     expect(getMeetingPhase("failed", t0, exp)).toBe("closed");
+  });
+
+  it("Invariant 10: Interview session lifecycle & transcript retention contract", () => {
+    expect(getInterviewState(false, false, false, false)).toBe("chatting");
+    expect(getInterviewState(false, true, false, false)).toBe("chatting"); // no turns yet
+    expect(getInterviewState(true, true, false, false)).toBe("ready_to_draft");
+    expect(getInterviewState(true, true, true, false)).toBe("drafted_unapproved");
+    expect(getInterviewState(true, true, true, true)).toBe("approved");
+
+    // Preserve turns during unapproved review; clear raw transcript on approval
+    expect(shouldClearInterviewTurnsOnProfileSave(false)).toBe(false);
+    expect(shouldClearInterviewTurnsOnProfileSave(true)).toBe(true);
+
+    // Drafting requires at least one user turn
+    expect(canDraftBioFromInterview(0)).toBe(false);
+    expect(canDraftBioFromInterview(1)).toBe(true);
   });
 });
