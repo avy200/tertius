@@ -23,7 +23,7 @@ export const POST = withDiagAuth(async (req: Request) => {
         parsed.actions.flatMap((a) => (a.type === "propose_match" ? a.members : []))
       )
     );
-    const fullProfilesByPerson: Record<string, { fields: ProfileField[] }> = {};
+    const fullProfilesByPerson: Record<string, { bio?: string; fields: ProfileField[] }> = {};
     if (memberIds.length > 0) {
       const db = getDb();
       const profRows = await db
@@ -33,7 +33,7 @@ export const POST = withDiagAuth(async (req: Request) => {
         .orderBy(desc(schema.profiles.version));
       for (const pid of memberIds) {
         const prof = profRows.find((pr) => pr.personId === pid && pr.approvedAt !== null);
-        if (prof) fullProfilesByPerson[pid] = { fields: prof.fields };
+        if (prof) fullProfilesByPerson[pid] = { bio: prof.bio, fields: prof.fields };
       }
     }
 

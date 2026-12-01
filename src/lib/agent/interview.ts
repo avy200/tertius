@@ -29,6 +29,54 @@ export interface InterviewTurnItem {
 export type ProfileDraft = z.infer<typeof ProfileDraftOutputSchema>;
 
 const INTERVIEW_BUNDLES = ["conversation-and-status", "gathering-and-ritual"] as const;
+const INTERVIEW_TURN_MAX_TOKENS = 2000;
+const DONE_SENTINEL = "[[DONE]]";
+
+function buildInterviewTurnPrompt(
+  person: InterviewParticipant,
+  turns: InterviewTurnItem[],
+  mode: "json" | "stream",
+  roomThemes?: string[]
+): string {
+  const userTurnCount = turns.filter((t) => t.role === "user").length;
+  const themesLine =
+    roomThemes && roomThemes.length > 0
+      ? `\n- Subtle background compass — broad topics currently alive in the room (NEVER mention who, NEVER say "others here are into X", and never force them; only let them inform a natural tangent if one opens): ${roomThemes.slice(0, 15).join(", ")}.`
+      : "";
+  const wrapStep1 =
+    mode === "json"
+      ? `DO NOT set "done": true yet.`
+      : `DO NOT append ${DONE_SENTINEL} yet.`;
+  const wrapStep2 =
+    mode === "json"
+      ? `set "done": true.`
+      : `put ${DONE_SENTINEL} on its own final line.`;
+  const outputFormat =
+    mode === "json"
+      ? `Return ONLY valid JSON:
+{
+  "reply": "Tertius's next natural conversational reply (or closing line if done=true)",
+  "done": false,
+  "hooksCovered": ["obsession", "teachable", "ask", "past_lives", "wish_asked"]
+}`
+      : `Respond with ONLY Tertius's next natural conversational reply in plain text (no JSON, no quotes, no speaker prefix). Append ${DONE_SENTINEL} on a new final line ONLY on the final closing beat.`;
+
+  return `You are chatting one-on-one with ${person.name || "a new colleague"} (${person.role || "colleague"}, ${person.team || "company"}).
+
+Let the conversation feel sharp, affable, and effortless—like two minutes with a perceptive friend at a great dinner party, never a professor or a survey form.
+- Keep EVERY turn tight: **1–2 short sentences (~15–40 words total)**. Show quiet, genuine familiarity with their subject in a single understated detail—NEVER write a mini-essay, NEVER open by repeating their words back (e.g. "Birds, oddly enough, is..."), and NEVER praise their answer ("better answer than I could have hoped for", "Amazing!", "Love that!").
+- If a short reply looks like a typo or is genuinely ambiguous (e.g. "bids" vs "birds"), clarify lightly in one short playful line rather than analyzing both meanings.
+- If they mention a recent book, film, exhibit, or public concept you're unsure of, you may do at most ONE quick web search on that public title/concept only—NEVER search personal names or private details.${themesLine}
+- Pull out the underlying thread across earlier beats and let it flow naturally into a fresh territory (their craft, a work puzzle, another taste or discipline). React naturally if they laugh or give a dry remark. End with ONE clean open question—NEVER an either/or double question ("Is this X, or do you Y?").
+- User replies so far: ${userTurnCount}. Wrapping up:
+  - **Immediate close exception:** If the user explicitly asks to wrap up, says they have to run, or hits >= 7 replies, SKIP the check-in completely — close warmly in 1 short sentence with **zero questions** and ${wrapStep2}
+  - **Normal two-beat handoff:** Otherwise, once you have a vivid, multi-dimensional sense of them (typically 4–5 replies), ${wrapStep1} Instead, let them know warmly that you feel like you have enough for an initial bio and ask if there's anything else they'd like to add about themselves before you put it together. On their next reply, close warmly in 1 short sentence with **zero questions** and ${wrapStep2}
+
+Conversation so far:
+${turns.map((t) => `${t.role === "user" ? person.name || "Participant" : "Tertius"}: ${t.content}`).join("\n")}
+
+${outputFormat}`;
+}
 
 export async function draftProfileFromTranscript(
   person: InterviewParticipant,
@@ -48,9 +96,9 @@ export async function draftProfileFromTranscript(
             role: "user",
             content: `Draft a warm, observant, clever human bio and private matching brief from ONLY what ${person.name || "the participant"} actually said below (zero fabricated facts, zero assumed pronouns!).
 
-1. "bio": 2–3 short paragraphs separated by escaped \\n\\n inside the JSON string (~100–160 words). Insightful, smart, and human—never stiff résumé-speak or redundant role+team phrasing (e.g. write "Staff Engineer", never "Staff Engineer in Engineering"). Mention their work and where their real expertise shows up, AND weave in who they are outside of work (unexpected curiosities, tastes, obsessions). Frame surprises naturally—NEVER write clunky meta-phrases like "what people don't know about them". Use ONLY their first name or gender-neutral phrasing (NEVER use "he", "she", "his", or "her"). Keep it strictly free of anything they asked to keep private.
+1. "bio": 2–3 short paragraphs separated by escaped \\n\\n inside the JSON string (~100–160 words). Insightful, smart, and human—never stiff résumé-speak, never invent a role/title not explicitly given, and never use redundant role+team phrasing. Mention their work and where their real expertise shows up, AND weave in who they are outside of work (unexpected curiosities, tastes, obsessions). Frame surprises naturally—NEVER write clunky meta-phrases like "what people don't know about them". Use ONLY their first name or gender-neutral phrasing (NEVER use "he", "she", "his", or "her"). Keep it strictly free of anything they asked to keep private.
 2. "matching_brief" field (ALWAYS visibility: "matching_only"): 60–100 words written for Tertius's Matching Modality — distills what energizes them, what kind of counterpart gap/discipline would create spark, and any private context that must NEVER appear in intros.
-3. Quiet structured hook fields ("obsession", "teachable", "ask", "past_lives", "wish_asked"): include at least 2 concise strings grounded strictly in the transcript (plus "matching_brief", >= 3 fields total); mark conversational hooks "shareable" and sensitive notes "matching_only". Use valid JSON with properly escaped \\n\\n newlines.
+3. Quiet structured hook fields ("obsession", "teachable", "ask", "past_lives", "wish_asked"): include at least 2 concise strings grounded strictly in the transcript (plus "matching_brief", >= 3 fields total); mark conversational hooks "shareable" and sensitive notes "matching_only". Keep "tags" to 3–6 concise lowercase tags (strictly <= 8). Use valid JSON with properly escaped \\n\\n newlines.
 
 Participant: ${person.name} (${person.role}, ${person.team})
 Transcript:
@@ -115,40 +163,17 @@ export async function generateInterviewReply(
   opts?: { roomThemes?: string[] }
 ): Promise<InterviewTurnOutput> {
   const userTurnCount = turns.filter((t) => t.role === "user").length;
-  const themesLine =
-    opts?.roomThemes && opts.roomThemes.length > 0
-      ? `\n- Subtle background compass — broad topics currently alive in the room (NEVER mention who, NEVER say "others here are into X", and never force them; only let them inform a natural tangent if one opens): ${opts.roomThemes.slice(0, 15).join(", ")}.`
-      : "";
   try {
     const res = await model.generateJson(
       {
         system: buildSystemBlocks("interview", [...INTERVIEW_BUNDLES]),
         tier: "primary",
-        maxTokens: 4000,
+        maxTokens: INTERVIEW_TURN_MAX_TOKENS,
         enableWebSearch: true,
         messages: [
           {
             role: "user",
-            content: `You are chatting one-on-one with ${person.name || "a new colleague"} (${person.role || "colleague"}, ${person.team || "company"}).
-
-Let the conversation feel sharp, affable, and effortless—like two minutes with a perceptive friend at a great dinner party, never a professor or a survey form.
-- Keep EVERY turn tight: **1–2 short sentences (~15–40 words total)**. Show quiet, genuine familiarity with their subject in a single understated detail—NEVER write a mini-essay, NEVER open by repeating their words back (e.g. "Birds, oddly enough, is..."), and NEVER praise their answer ("better answer than I could have hoped for", "Amazing!", "Love that!").
-- If a short reply looks like a typo or is genuinely ambiguous (e.g. "bids" vs "birds"), clarify lightly in one short playful line rather than analyzing both meanings.
-- If they mention a recent book, film, exhibit, or public concept you're unsure of, you may do at most ONE quick web search on that public title/concept only—NEVER search personal names or private details.${themesLine}
-- Pull out the underlying thread across earlier beats and let it flow naturally into a fresh territory (their craft, a work puzzle, another taste or discipline). React naturally if they laugh or give a dry remark. End with ONE clean open question—NEVER an either/or double question ("Is this X, or do you Y?").
-- User replies so far: ${userTurnCount}. Wrapping up is a smooth two-beat handoff (unless they explicitly ask to wrap up now, or at >= 7 replies):
-  1. Once you have a vivid, multi-dimensional sense of them (typically 4–5 replies), DO NOT set "done": true yet. Instead, let them know warmly that you feel like you have enough for an initial bio and ask if there's anything else they'd like to add about themselves before you put it together.
-  2. On their next reply (whether they add a final detail or say they're good), close warmly in 1 short sentence with no new question and set "done": true.
-
-Conversation so far:
-${turns.map((t) => `${t.role === "user" ? person.name || "Participant" : "Tertius"}: ${t.content}`).join("\n")}
-
-Return ONLY valid JSON:
-{
-  "reply": "Tertius's next natural conversational reply (or closing line if done=true)",
-  "done": false,
-  "hooksCovered": ["obsession", "teachable", "ask", "past_lives", "wish_asked"]
-}`,
+            content: buildInterviewTurnPrompt(person, turns, "json", opts?.roomThemes),
           },
         ],
       },
@@ -176,8 +201,6 @@ Return ONLY valid JSON:
   }
 }
 
-const DONE_SENTINEL = "[[DONE]]";
-
 /**
  * Streaming counterpart to `generateInterviewReply` for live chat UI.
  * Streams plain conversational prose directly to `onDelta` while holding back
@@ -191,33 +214,15 @@ export async function streamInterviewReply(
   opts?: { roomThemes?: string[] }
 ): Promise<InterviewTurnOutput> {
   const userTurnCount = turns.filter((t) => t.role === "user").length;
-  const themesLine =
-    opts?.roomThemes && opts.roomThemes.length > 0
-      ? `\n- Subtle background compass — broad topics currently alive in the room (NEVER mention who, NEVER say "others here are into X", and never force them; only let them inform a natural tangent if one opens): ${opts.roomThemes.slice(0, 15).join(", ")}.`
-      : "";
   const req = {
     system: buildSystemBlocks("interview", [...INTERVIEW_BUNDLES]),
     tier: "primary" as const,
-    maxTokens: 2000,
+    maxTokens: INTERVIEW_TURN_MAX_TOKENS,
     enableWebSearch: true,
     messages: [
       {
         role: "user" as const,
-        content: `You are chatting one-on-one with ${person.name || "a new colleague"} (${person.role || "colleague"}, ${person.team || "company"}).
-
-Let the conversation feel sharp, affable, and effortless—like two minutes with a perceptive friend at a great dinner party, never a professor or a survey form.
-- Keep EVERY turn tight: **1–2 short sentences (~15–40 words total)**. Show quiet, genuine familiarity with their subject in a single understated detail—NEVER write a mini-essay, NEVER open by repeating their words back (e.g. "Birds, oddly enough, is..."), and NEVER praise their answer ("better answer than I could have hoped for", "Amazing!", "Love that!").
-- If a short reply looks like a typo or is genuinely ambiguous (e.g. "bids" vs "birds"), clarify lightly in one short playful line rather than analyzing both meanings.
-- If they mention a recent book, film, exhibit, or public concept you're unsure of, you may do at most ONE quick web search on that public title/concept only—NEVER search personal names or private details.${themesLine}
-- Pull out the underlying thread across earlier beats and let it flow naturally into a fresh territory (their craft, a work puzzle, another taste or discipline). React naturally if they laugh or give a dry remark. End with ONE clean open question—NEVER an either/or double question ("Is this X, or do you Y?").
-- User replies so far: ${userTurnCount}. Wrapping up is a smooth two-beat handoff (unless they explicitly ask to wrap up now, or at >= 7 replies):
-  1. Once you have a vivid, multi-dimensional sense of them (typically 4–5 replies), DO NOT append ${DONE_SENTINEL} yet. Instead, let them know warmly that you feel like you have enough for an initial bio and ask if there's anything else they'd like to add about themselves before you put it together.
-  2. On their next reply (whether they add a final detail or say they're good), close warmly in 1 short sentence with no new question and put ${DONE_SENTINEL} on its own final line.
-
-Conversation so far:
-${turns.map((t) => `${t.role === "user" ? person.name || "Participant" : "Tertius"}: ${t.content}`).join("\n")}
-
-Respond with ONLY Tertius's next natural conversational reply in plain text (no JSON, no quotes, no speaker prefix). Append ${DONE_SENTINEL} on a new final line ONLY on the final closing beat.`,
+        content: buildInterviewTurnPrompt(person, turns, "stream", opts?.roomThemes),
       },
     ],
   };
@@ -287,23 +292,25 @@ export async function extractHooksFromSelfBio(
   const cleanPrivate = privateNote?.trim() ?? "";
 
   try {
+    // Privacy isolation: NEVER pass `cleanPrivate` to the LLM call that generates
+    // public `tags` and `shareable` fields — append `cleanPrivate` deterministically
+    // as `matching_only` metadata after the LLM returns.
     const res = await model.generateJson(
       {
         system: buildSystemBlocks("interview", [...INTERVIEW_BUNDLES]),
-        tier: "fast",
+        tier: "primary",
         maxTokens: 2500,
         messages: [
           {
             role: "user",
             content: `A colleague (${person.name || "Colleague"}, ${person.role || "Colleague"}, ${person.team || "Company"}) wrote their own bio directly instead of doing an interview.
 
-Extract structured matching hooks and concise topic tags from their text. Do NOT rewrite their bio — echo it back verbatim in "bio".
+Extract structured matching hooks and concise topic tags from their bio. Do NOT rewrite their bio — echo it back verbatim in "bio".
 - Only include shareable fields ("obsession", "teachable", "ask", "past_lives", "wish_asked") that are clearly grounded in their bio.
-- Include a concise "matching_brief" field with visibility "matching_only" summarizing what kind of counterpart would spark a great conversation (incorporating their private note if provided, never leaking private note text into shareable fields).
+- Include a concise "matching_brief" field with visibility "matching_only" summarizing what kind of counterpart would spark a great conversation.
 
 Self-written bio:
 ${cleanBio}
-${cleanPrivate ? `\nPrivate note for Tertius only (matching_only):\n${cleanPrivate}` : ""}
 
 Return ONLY valid JSON:
 {
@@ -319,18 +326,37 @@ Return ONLY valid JSON:
       ProfileDraftOutputSchema
     );
 
-    const fields = res.data.fields.map((f) =>
-      f.key === "matching_brief" || f.key === "private_note"
-        ? { ...f, visibility: "matching_only" as const }
-        : f
-    );
-    if (cleanPrivate && !fields.some((f) => f.key === "private_note")) {
+    const fields: ProfileDraft["fields"] = res.data.fields
+      .filter((f) => f.key !== "private_note")
+      .map((f) =>
+        f.key === "matching_brief"
+          ? { ...f, visibility: "matching_only" as const }
+          : f
+      );
+
+    if (cleanPrivate) {
+      const briefIdx = fields.findIndex((f) => f.key === "matching_brief");
+      if (briefIdx >= 0) {
+        const combined = `${fields[briefIdx].value.trim()} Private note: ${cleanPrivate}`;
+        fields[briefIdx] = {
+          ...fields[briefIdx],
+          value: combined.length <= 600 ? combined : combined.slice(0, 600),
+          visibility: "matching_only",
+        };
+      } else {
+        fields.push({
+          key: "matching_brief",
+          value: cleanPrivate,
+          visibility: "matching_only",
+        });
+      }
       fields.push({
         key: "private_note",
         value: cleanPrivate,
         visibility: "matching_only",
       });
     }
+
     return {
       bio: cleanBio, // always preserve user's verbatim self-authored bio
       tags: res.data.tags,

@@ -28,6 +28,7 @@ import {
   generateInterviewReply,
   streamInterviewReply,
   draftProfileFromTranscript,
+  extractHooksFromSelfBio,
 } from "@/lib/agent/interview";
 import type { z } from "zod";
 
@@ -240,5 +241,41 @@ describe("Injectable Model Boundary (interview.ts)", () => {
     expect(rendered).not.toContain("[[DONE]]");
     expect(res.reply).toBe("That gives me plenty to work with—drafting your bio now.");
     expect(res.done).toBe(true);
+  });
+
+  it("preserves self-authored bio verbatim and isolates privateNote from the extraction prompt", async () => {
+    const rawBio = "  I build pricing tools by day and restore vintage espresso machines on weekends.  ";
+    const privateNote = "Confidential: considering switching teams next quarter, do not share.";
+    const { model, calls } = makeFakeModel(() =>
+      JSON.stringify({
+        bio: "Rewritten corporate bio that should be ignored.",
+        tags: ["pricing", "espresso"],
+        fields: [
+          { key: "obsession", value: "Vintage espresso machines", visibility: "shareable" },
+          { key: "matching_brief", value: "Pair with hardware or craft-minded peers.", visibility: "shareable" },
+        ],
+      })
+    );
+
+    const result = await extractHooksFromSelfBio(person, rawBio, privateNote, model);
+
+    // (a) User's bio is preserved verbatim even if the model tries to rewrite it
+    expect(result.bio).toBe(rawBio.trim());
+
+    // (b) privateNote is NEVER sent in the prompt that extracts public tags / shareable fields
+    expect(calls).toHaveLength(1);
+    const promptText = calls[0].messages.map((m) => m.content).join("\n");
+    expect(promptText).not.toContain(privateNote);
+    expect(promptText).not.toContain("considering switching teams");
+
+    // And privateNote is stored strictly with visibility: "matching_only"
+    const privateField = result.fields.find((f) => f.key === "private_note");
+    expect(privateField).toEqual({
+      key: "private_note",
+      value: privateNote,
+      visibility: "matching_only",
+    });
+    const briefField = result.fields.find((f) => f.key === "matching_brief");
+    expect(briefField?.visibility).toBe("matching_only");
   });
 });

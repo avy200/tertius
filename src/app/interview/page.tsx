@@ -177,11 +177,15 @@ export default function InterviewPage() {
       });
       const data = await res.json();
       if (!res.ok || !data.draft) throw new Error(data.error ?? "Could not draft bio.");
-      await fetch("/api/profile", {
+      const saveRes = await fetch("/api/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...(data.draft as Record<string, unknown>), approve: false }),
       });
+      const saveData = (await saveRes.json().catch(() => ({}))) as { error?: string };
+      if (!saveRes.ok) {
+        throw new Error(saveData.error ?? "Could not save your drafted bio.");
+      }
       router.push("/profile");
     } catch (err) {
       setDrafting(false);

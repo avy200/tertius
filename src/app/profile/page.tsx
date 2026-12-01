@@ -10,6 +10,7 @@ import type { ProfileField } from "@/lib/domain";
 export default function ProfilePage() {
   const router = useRouter();
   const [bio, setBio] = useState("");
+  const [initialBio, setInitialBio] = useState("");
   const [tags, setTags] = useState<string[]>([]);
   const [fields, setFields] = useState<ProfileField[]>([]);
   const [isApproved, setIsApproved] = useState(false);
@@ -29,7 +30,9 @@ export default function ProfilePage() {
       })
       .then((d) => {
         if (!d?.profile) return;
-        setBio(d.profile.bio ?? "");
+        const loadedBio = d.profile.bio ?? "";
+        setBio(loadedBio);
+        setInitialBio(loadedBio);
         setTags(d.profile.tags ?? []);
         setFields(d.profile.fields ?? []);
         setIsApproved(Boolean(d.profile.approvedAt));
@@ -62,18 +65,28 @@ export default function ProfilePage() {
     setSaving(true);
     setToast(null);
     try {
+      const trimmedBio = bio.trim();
+      const bioChanged = trimmedBio !== initialBio.trim();
       const res = await fetch("/api/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          bio: bio.trim(),
+          bio: trimmedBio,
           tags,
           fields,
+          ...(bioChanged ? { reextractHooks: true } : {}),
           approve: true,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Could not save your bio.");
+      if (data.profile) {
+        setInitialBio(data.profile.bio ?? trimmedBio);
+        setTags(data.profile.tags ?? tags);
+        setFields(data.profile.fields ?? fields);
+      } else {
+        setInitialBio(trimmedBio);
+      }
       const wasApproved = isApproved;
       setIsApproved(true);
       setToast({ kind: "ok", text: wasApproved ? "Bio saved." : "Saved — next up, your hours." });

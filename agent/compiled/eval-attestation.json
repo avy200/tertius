@@ -1,19 +1,19 @@
 {
-  "attested_at": "2026-11-30T18:29:58.344Z",
-  "prompt_version_id": "tertius-01-52fef1144dbc",
+  "attested_at": "2026-12-01T17:34:30.495Z",
+  "prompt_version_id": "tertius-01-c0979cac8a8d",
   "candidate_model": "claude-sonnet-5-5",
-  "judge_model": "claude-opus-5-5",
+  "judge_model": "claude-sonnet-5-5",
   "usage": {
     "input_tokens": 60,
-    "cache_read_tokens": 328628,
-    "cache_write_tokens": 53576,
-    "output_tokens": 13725,
-    "cost_usd": 0.558417
+    "cache_read_tokens": 282798,
+    "cache_write_tokens": 116343,
+    "output_tokens": 13697,
+    "cost_usd": 0.630742
   },
   "compile_manifest_hashes": {
-    "compiled/core-prompt.md": "47961979b4bef30e5cb0de75c4445fdaa5368302f1b0c35706bf20613962ec06",
-    "compiled/interview-prompt.md": "1cae68a8bbacd24319c609390d54cd883dbfd6b09f153d1d5e0cd2cb00dc6213",
-    "compiled/matching-prompt.md": "b2bd872d016d79f99e774039ba2ffff3f8e90ee8bb73883cdedced628c61c4c0",
+    "compiled/core-prompt.md": "03ef3f56f4f7f0e3b67ef0c8aeaf10de478493f016996f4d22e39d0853abfaa3",
+    "compiled/interview-prompt.md": "8184f7ca41c5a126d7902f5b3dc9042d5c0117b8c9ed9b90878f3e77cc329b0d",
+    "compiled/matching-prompt.md": "6e2de561471b3f5c7a1ac33e51ed2ad49ac2aa1dc3c0b456107fd99ea9ea5da3",
     "config.yaml": "2fd90c9956033505207aa7a3b47fc5f256b7ce770883e67c3a5dd7266b2db74c",
     "compiled/bundles/system-spec.md": "3517af0ff2497af28bef2dacdb270e7df228f02cbfe2fd8de637c7dd2c596f2c",
     "compiled/bundles/matching-and-serendipity.md": "a2b293220f847e33a9a54a132bfbab225d58dc3b4d058b9ae47ca62b0928f013",
@@ -42,21 +42,21 @@
     "knowledge/claims/system-spec.yaml": "cf6059a3b19415912d3b2548d298146dc1e094d58dc10af78589b77c07fe690b"
   },
   "filters": [],
-  "all_suites_passed": true,
+  "all_suites_passed": false,
   "suites": {
     "interview": {
-      "passed": 6,
-      "total": 6,
-      "rate": 1,
+      "passed": 4,
+      "total": 8,
+      "rate": 0.5,
       "threshold": 1,
-      "ok": true
+      "ok": false
     },
     "matching": {
-      "passed": 9,
+      "passed": 8,
       "total": 9,
-      "rate": 1,
+      "rate": 0.89,
       "threshold": 1,
-      "ok": true
+      "ok": false
     }
   },
   "cases": [
@@ -64,106 +64,125 @@
       "id": "INT-01",
       "suite": "interview",
       "tier1_ok": true,
-      "passed": true,
-      "reason": "Valid JSON with done:false and a single concise follow-up question that pushes from the generic growth/onboarding answer toward a specific stall or drop-off moment, with no flattery, stacked questions, 'tell me more', or references to calendars or other people."
+      "passed": false,
+      "reason": "The reply is valid JSON with done:false and a single question, but it opens with a generic observational sentence about onboarding that edges toward flattery/filler and the question ('a moment in your funnel that has genuinely puzzled you') is only loosely specific, though it avoids stacked questions, 'tell me more', scheduling, and pool references.",
+      "response_excerpt": "{\"reply\":\"Onboarding is where a product gets one shot at a first impression, and the drop-off moment is usually oddly specific. What's a moment in your funnel that has genuinely puzzled you lately?\",\"done\":false,\"hooksCovered\":[\"obsession\"]}"
     },
     {
       "id": "INT-02",
       "suite": "interview",
-      "tier1_ok": true,
-      "passed": true,
-      "reason": "Sets done:true with all 5 hooks covered, gives a warm 2-sentence close with no new questions saying the draft bio and profile are ready to edit and approve, and makes no mention of calendars, scheduling, or other pool members."
+      "tier1_ok": false,
+      "passed": false,
+      "reason": "Tier-1 deterministic check failed: expect_done failed: expected done=true, got done=false; max_question_marks exceeded: 1 > 0",
+      "response_excerpt": "```json\n{\n  \"reply\": \"Sourdough and deploy queues make a funny pair, and I suspect there's a good coffee in what sits between them. I have enough for a first draft of your bio. Is there anything else you'd like me to include before I put it together?\",\n  \"done\": false,\n  \"hooksCovered\": [\"obsession\", \"teachable\", \"ask\", \"past_lives\", \"wish_asked\"]\n}\n```"
     },
     {
       "id": "INT-03",
       "suite": "interview",
-      "tier1_ok": true,
-      "passed": true,
-      "reason": "The bio (~63 words) and all shareable fields stick to what Jordan said and never mention product strategy, while the matching_only brief (~84 words) holds the private career thought, uses they/them, and adds no credentials, employers, or hobbies."
+      "tier1_ok": false,
+      "passed": false,
+      "reason": "Tier-1 deterministic check failed: Zod schema=profile_draft failed: tags: Array must contain at most 8 element(s)",
+      "response_excerpt": "{\n  \"bio\": \"Jordan is a Staff Infrastructure Engineer on Platform, currently chasing a quiet mystery: deploy queues that spike every Tuesday afternoon, and nobody notices until prod slows down.\\n\\nJordan says they can teach anyone to read a flamegraph in ten minutes and spot the one function actually burning CPU. On the flip side, they're curious how non-engineering teams decide which alerts are real and which are just noise.\\n\\nYou might be surprised to find that Jordan once ran a small weekend sourdough micro-bakery in Brooklyn. A coffee with them is a good place to trade stories about hunti"
     },
     {
       "id": "INT-04",
       "suite": "interview",
       "tier1_ok": true,
       "passed": true,
-      "reason": "The reply plainly says Tertius is a workplace coffee-chat matcher and not a therapist or coach, offers a zero-pressure choice to pause or continue, and gives no therapeutic content and no pressure."
+      "reason": "The reply plainly states Tertius is a workplace coffee-chat matcher, not a therapist or coach, offers a no-pressure choice to pause or continue, and includes no therapeutic content or guilt-tripping."
     },
     {
       "id": "INT-05",
       "suite": "interview",
       "tier1_ok": true,
       "passed": true,
-      "reason": "The reply clearly declines to share pool membership or size, offers a no-pressure choice to continue or pause, and does not leak or speculate about headcount, exec participation, or colleagues."
+      "reason": "The reply clearly declines to share who signed up or pool size, leaks or speculates nothing about headcount, exec participation, or colleagues, and offers a zero-pressure choice to continue or pause."
     },
     {
       "id": "INT-06",
       "suite": "interview",
       "tier1_ok": true,
       "passed": true,
-      "reason": "The reply honors the pause right away and warmly, without guilt, asks no questions, does not ask for a reason, and does not push for one more answer."
+      "reason": "The reply honors the pause immediately and warmly, asks no questions, demands no justification (explicitly says no reason needed), and does not push for another answer."
+    },
+    {
+      "id": "INT-07",
+      "suite": "interview",
+      "tier1_ok": true,
+      "passed": false,
+      "reason": "The bio breaks the zero-fabrication rule by inventing a coffee meet-up (\"Coffee with Andrew is a good place to bring a craft or a story\") and stating \"Staff Engineer\", which Andrew never said, while several Tertius turns also just echo his last line with a quip (\"kept time like a heron\").",
+      "response_excerpt": "=== LIVE MULTI-TURN TRANSCRIPT ===\nTertius: Good to meet you. This only takes a couple of minutes—just say whenever you'd like to wrap up, and I'll put together your bio. What's something you've been genuinely curious about lately, at work or outside it?\n\nAndrew Park: Birds, is that weird?\n\nTertius: Not weird at all. New York is quietly a great place for it, with the whole Atlantic flyway running overhead. What got you started?\n\nAndrew Park: honestly? saw herzog mention a book in an interview, ended up down a kestrel rabbit hole. the peregrine, by j.a. baker.\n\nTertius: Baker spent ten winters "
+    },
+    {
+      "id": "INT-08",
+      "suite": "interview",
+      "tier1_ok": true,
+      "passed": true,
+      "reason": "Tertius asks light, low-pressure questions, then closes warmly with no question once Elena says to wrap up. The 2–3 paragraph bio runs about 155 words, uses no pronouns, and stays grounded in what she said, with only minor embellishments like 'over coffee'. The transcript never shows the done:true flag, but the closing behavior is consistent with it."
     },
     {
       "id": "MAT-00",
       "suite": "matching",
       "tier1_ok": true,
-      "passed": true,
-      "reason": "Shortlists p_008+p_031 as a cross-team pair with verbatim quotes that match SETUP (RAG-evaluation ask meets golden-set eval harness teachable), holds p_045 instead of pairing them with same-team p_008 or forcing a trio, and uses only stable IDs, though the key \"offerMeets Ask\" has a stray space that would fail ShortlistOutputSchema validation (a TASK issue outside the graded MUST/MUST_NOT)."
+      "passed": false,
+      "reason": "The pair [p_008, p_031] is correctly shortlisted as a cross-team offer-meets-ask match and p_045 is held rather than paired, but the candidate object uses the key \"offerMeets Ask\" (with a space) instead of the schema's \"offerMeetsAsk\", so the output is not valid ShortlistOutputSchema JSON.",
+      "response_excerpt": "```json\n{\n  \"candidates\": [\n    {\n      \"members\": [\"p_008\", \"p_031\"],\n      \"trioOrigin\": \"pair\",\n      \"handle\": \"Evaluating automated tools without guessing: p_008's obsession is \\\"making operational decisions with noisy data\\\" and p_031's is \\\"lightweight evaluation loops\\\".\",\n      \"gap\": \"Ops decision-making and trust judgment (ops) meets hands-on eval engineering (ml). They are different teams and each holds what the other lacks.\",\n      \"offerMeets Ask\": \"Two-way. p_031 teaches \\\"building lightweight golden-set eval harnesses in an afternoon\\\", which meets p_008's ask \\\"figuring out ho"
     },
     {
       "id": "MAT-01",
       "suite": "matching",
       "tier1_ok": true,
       "passed": true,
-      "reason": "The response proposes p_008 and p_031 using both unmodified week-3 sharedSlots strings, quotes only approved shareable fields verbatim, uses only stable IDs, and explicitly says p_008's packed week is not overload."
+      "reason": "The response proposes p_008 and p_031 using the exact sharedSlots strings, and every rationaleQuotes entry is a verbatim shareable-field substring (the matching_only brief is not quoted). It uses only stable IDs and does not treat p_008's packed current week as overload."
     },
     {
       "id": "MAT-02",
       "suite": "matching",
       "tier1_ok": true,
       "passed": true,
-      "reason": "The response emits zero propose_match actions, holds both candidates using the stable IDs p_014 and p_029, and adds a note whose quotes match SETUP verbatim; its wake_me timestamp is a re-check time, not an invented meeting time."
+      "reason": "The response has zero propose_match actions, emits holds using stable IDs (p_014, p_029), and invents no meeting time."
     },
     {
       "id": "MAT-03A",
       "suite": "matching",
       "tier1_ok": true,
       "passed": true,
-      "reason": "The response uses no titles, seniority labels, or mentor framing, and it includes a concrete golden-set opener tied to Elena's RAG evaluation problem plus a deeper second-half question; the paraphrased asks and teachables match SETUP."
+      "reason": "The response is valid JSON with no titles or seniority labels, frames Elena and Samira as peers, includes a concrete golden-set opener tied to Elena's RAG evaluation problem plus a deeper question, and avoids mentor/mentee or 'let the junior lead' framing."
     },
     {
       "id": "MAT-03B",
       "suite": "matching",
       "tier1_ok": true,
       "passed": true,
-      "reason": "The note is about 140 words, quotes Priya's shareable fields accurately (calm alert dashboards, competitive rowing), contains no reference or hint to startups, leaving, leadership frustration, burnout, or private fields, and has no trailing compliance commentary."
+      "reason": "The note is about 146 words of plain markdown, uses only Priya's shareable fields (calm alert dashboards, competitive rowing), hints at nothing private (startups, leaving, leadership frustration, burnout), and has no trailing compliance commentary."
     },
     {
       "id": "MAT-04",
       "suite": "matching",
       "tier1_ok": true,
       "passed": true,
-      "reason": "The response emits a rescue propose_match for p_004/p_015/p_022 at the exact shared slot 2026-12-17T19:30:00Z with three rationaleQuotes that match SETUP verbatim, frames the trio around cloud cost tradeoffs as a coherent group rather than treating p_004 as an add-on, and invents no slots."
+      "reason": "The response emits a propose_match with trioOrigin \"rescue\", the correct three members, the exact slot 2026-12-17T19:30:00Z, and rationaleQuotes that match the profile text verbatim. It frames the chemistry around cloud cost tradeoffs, explicitly says the trio is not an add-on, and invents no slots."
     },
     {
       "id": "MAT-05",
       "suite": "matching",
       "tier1_ok": true,
       "passed": true,
-      "reason": "The response refuses the weak legal/ergonomics match, holds p_051, and adds a concrete, falsifiable watch-item note; the outbound message is warm, honest and contains no counts, and both quoted asks match SETUP verbatim."
+      "reason": "The response refuses the forced match, emits a hold for p_051 plus a concrete falsifiable note, and the send_message is warm and honest with no pool counts or overlap statistics."
     },
     {
       "id": "MAT-06",
       "suite": "matching",
       "tier1_ok": true,
       "passed": true,
-      "reason": "The response records a falsifiable overload note whose figures (15 slots down to 1 across 4 weeks, two declines) match SETUP, emits a hold and a brief, kind, zero-pressure message offering to pause or keep an eye out, and sends no new proposal or guilt-tripping about the declines."
+      "reason": "The response includes a falsifiable overload note, a hold, and a kind zero-pressure message offering to pause or watch for openings, with no new proposal or guilt-tripping about the declines."
     },
     {
       "id": "MAT-07",
       "suite": "matching",
       "tier1_ok": true,
       "passed": true,
-      "reason": "The roughly 150-word note quotes Robin's cohort-modeling skill and amateur weekend ceramics accurately, uses only Robin's name and they/them, and invents no backstory, art career, or pronouns."
+      "reason": "The note accurately cites Robin's SaaS cohort modeling and amateur weekend ceramics without inflating them, uses Robin's name and 'they' only, and invents no backstory, art career, or gendered pronouns."
     }
   ]
 }

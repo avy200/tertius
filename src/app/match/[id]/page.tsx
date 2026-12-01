@@ -21,7 +21,6 @@ interface MatchDetail {
   slotUtc: string | null;
   slotLabel: string | null;
   cafe: Cafe | null;
-  menuOrder: string[];
   introBody: string | null;
 }
 
@@ -188,43 +187,45 @@ export default function MatchIntroPage() {
           </section>
         )}
 
-        {/* Cancellation note & action */}
-        <section className="pixel-card p-5">
-          <p className="text-[12.5px] leading-relaxed text-[#8c9bb8]">
-            Need to cancel? Please let us know at least 24 hours in advance so we can find a new
-            match for the slot.
-          </p>
-          {cancelError && (
-            <p role="alert" className="font-dos mt-2 text-[17px] text-[#e08289]">
-              {cancelError}
+        {/* Cancellation note & action (confirmed matches only) */}
+        {match.status === "confirmed" && (
+          <section className="pixel-card p-5">
+            <p className="text-[12.5px] leading-relaxed text-[#8c9bb8]">
+              Need to cancel? Please let us know at least 24 hours in advance so we can find a new
+              match for the slot.
             </p>
-          )}
-          {confirmingCancel ? (
-            <div className="mt-3 flex flex-wrap items-center gap-2.5">
+            {cancelError && (
+              <p role="alert" className="font-dos mt-2 text-[17px] text-[#e08289]">
+                {cancelError}
+              </p>
+            )}
+            {confirmingCancel ? (
+              <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                <button
+                  onClick={cancelMatch}
+                  disabled={cancelling}
+                  className="pixel-btn-secondary border-[#e08289]/60 px-4 text-[#e08289] hover:border-[#e08289]"
+                >
+                  {cancelling ? "Cancelling…" : "Yes, cancel this chat"}
+                </button>
+                <button
+                  onClick={() => setConfirmingCancel(false)}
+                  disabled={cancelling}
+                  className="pixel-link px-3"
+                >
+                  Keep it
+                </button>
+              </div>
+            ) : (
               <button
-                onClick={cancelMatch}
-                disabled={cancelling}
-                className="pixel-btn-secondary border-[#e08289]/60 px-4 text-[#e08289] hover:border-[#e08289]"
+                onClick={() => setConfirmingCancel(true)}
+                className="pixel-link mt-2 inline-flex min-h-[36px] items-center text-[#8c9bb8] hover:text-[#e08289]"
               >
-                {cancelling ? "Cancelling…" : "Yes, cancel this chat"}
+                Cancel this chat
               </button>
-              <button
-                onClick={() => setConfirmingCancel(false)}
-                disabled={cancelling}
-                className="pixel-link px-3"
-              >
-                Keep it
-              </button>
-            </div>
-          ) : (
-            <button
-              onClick={() => setConfirmingCancel(true)}
-              className="pixel-link mt-2 inline-flex min-h-[36px] items-center text-[#8c9bb8] hover:text-[#e08289]"
-            >
-              Cancel this chat
-            </button>
-          )}
-        </section>
+            )}
+          </section>
+        )}
 
         <div className="flex justify-end">
           <Link href={`/feedback/${match.id}`} className="pixel-link inline-flex min-h-[44px] items-center">

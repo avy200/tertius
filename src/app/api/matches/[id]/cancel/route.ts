@@ -9,17 +9,26 @@ export const POST = withUserAuth(
       const { id } = await context.params;
       const cancelled = await cancelConfirmedMatch(id, personId);
 
-      // Post-commit: immediately notify stood-up member(s) and search for a same-slot replacement
-      const rescue = await rescueCancelledSlot({
-        stoodUpPersonIds: cancelled.stoodUpMemberIds,
-        slotUtc: cancelled.slotUtc,
-        excludePersonIds: [personId],
-      });
+      // Post-commit: immediately notify stood-up member(s) and search for a same-slot replacement.
+      // Isolated so a post-commit rescue error still returns 200 for the committed cancellation.
+      let rescue: Awaited<ReturnType<typeof rescueCancelledSlot>> = [];
+      let rescueError: string | undefined;
+      try {
+        rescue = await rescueCancelledSlot({
+          stoodUpPersonIds: cancelled.stoodUpMemberIds,
+          slotUtc: cancelled.slotUtc,
+          excludePersonIds: [personId],
+        });
+      } catch (err) {
+        rescueError = err instanceof Error ? err.message : "Rescue failed";
+        console.error(`[cancel] Post-commit rescue failed for ${cancelled.matchId}:`, err);
+      }
 
       return NextResponse.json({
         ok: true,
         matchId: cancelled.matchId,
         rescue,
+        ...(rescueError ? { rescueError } : {}),
       });
     } catch (err) {
       return NextResponse.json(

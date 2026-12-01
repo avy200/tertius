@@ -12,7 +12,7 @@ Authoritative specification for how Tertius reads availability, computes 45-minu
 | `WALK_BUFFER_MINUTES` | `15` | Padding added *before and after* every external calendar busy block (`[start - 15m, end + 15m)`). |
 | `LOOKAHEAD_WEEKS` | `4` | Rolling 4-week lookahead (`28` days) so busy colleagues can match 2–4 weeks out instead of failing in week 1. |
 | `DEFAULT_COFFEE_RULES` | Mon–Fri `09:30–16:30` NY | Default weekday envelope when Google Calendar is connected and no manual narrowing rules are saved. |
-| Weekly Cap (`withinWeeklyCap`) | `<= 1` per ISO week (per target week) | Enforced per target week (`getNyIsoWeekKey`), so a capped week 1 never blocks week 2–4 matches. |
+| Weekly Cap (`canParticipateInNewProposal`) | `MAX_WEEKLY_CHATS = 2` per ISO week (and `<= 1` live proposal) | Enforced per target week (`getNyIsoWeekKey`), so a capped week 1 never blocks week 2–4 matches. |
 
 ---
 
@@ -40,7 +40,7 @@ Authoritative specification for how Tertius reads availability, computes 45-minu
 |---|---|---|
 | 15-min walk buffer padding (`padBusyIntervals`) | **Formal Proof (Dafny)** + unit tests | `src/lib/domain.ts` → `src/lib/domain.dfy` |
 | Non-overlapping 45-min bookings (`hasNoOverlappingBooking`) | **Formal Proof (Dafny)** + Postgres `FOR UPDATE` integration test | `src/lib/domain.ts` + `integration.db.spec.ts` |
-| Per-target-week chat cap (`withinWeeklyCap`) | **Formal Proof (Dafny)** + `domain.spec.ts` | `src/lib/domain.ts` + `domain.spec.ts` |
+| Per-target-week chat cap (`canParticipateInNewProposal`, `MAX_WEEKLY_CHATS = 2`) | **Formal Proof (Dafny)** + `domain.spec.ts` | `src/lib/domain.ts` + `domain.spec.ts` |
 | Proposal state machine & unanimous confirm (`isValidMatchTransition`) | **Formal Proof (Dafny)** | `src/lib/domain.ts` → `src/lib/domain.dfy` |
 | Friday nudge eligibility (`shouldSendAvailabilityNudge`) | **Formal Proof (Dafny)** + `domain.spec.ts` | `src/lib/domain.ts` → `src/lib/domain.dfy` |
 | DST spring-forward/fall-back, 15-min NY grid, `isNyFriday`, 4-week lookahead | **Deterministic Time Contract Tests** | `src/lib/__tests__/domain.spec.ts` |

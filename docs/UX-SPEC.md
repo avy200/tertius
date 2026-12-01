@@ -20,12 +20,13 @@
 - **Phone input:** Live `(XXX)XXX-XXXX` formatting (strips non-digits and leading US `1`), NANP validation (`[2-9]XX` area code & exchange), numeric keypad (`inputMode="numeric"`, `pattern="[0-9()-]*"`, `enterKeyHint="send"`). Primary CTA disabled until valid.
 - **OTP input:** Accepts **4–8 digits** (Telnyx Verify sends 5-digit codes by default; local dev sends 6-digit codes), `inputMode="numeric"`, `pattern="[0-9]*"`, `autoComplete="one-time-code"`, `autoFocus`, `enterKeyHint="go"`.
 
-### 2. `/interview` — Quick Intro & Private Chat
-- **States:** `needsBasics` (Quick Intro with config-driven `TEAMS` dropdown) → active chat (`turns`) → `drafting` (dedicated 3-step bio-writing progress screen) → `/profile`.
+### 2. `/interview` — Quick Intro, Private Chat, or Self-Authored Bio
+- **States:** `needsBasics` (Quick Intro with config-driven `TEAMS` dropdown) → active chat (`turns`) OR `writeOwnBio` (self-authored bio + optional private note) → `drafting` (dedicated 3-step bio-writing progress screen) → `/profile`.
 - **Interactions:**
   - Quick Intro wires `autoComplete` (`name`, `organization-title`, `email`) and `enterKeyHint` (`next` → `done`).
-  - Auto-growing `<textarea>` composer pinned in `AppShell.footer` (`16px` font, `Enter` sends, `Shift+Enter` newline), refocuses after send, and surfaces inline `role="alert"` errors (restoring unsent text).
-  - No awkward `Finish` button — wrap-up is conversational (either Tertius decides it has enough or the user says *"let's wrap up"* / *"done"*), then transitions cleanly into the 3-step bio-writing progress screen.
+  - **Private Chat:** Auto-growing `<textarea>` composer pinned in `AppShell.footer` (`16px` font, `Enter` sends, `Shift+Enter` newline), refocuses after send, and surfaces inline `role="alert"` errors (restoring unsent text).
+  - **Smooth 2-beat wrap-up:** No awkward `Finish` button — once Tertius has a vivid sense of the participant (typically 4–5 replies), Beat 1 warmly notes it has enough for an initial bio and asks if there is anything else to add; Beat 2 closes warmly on the next reply (or immediately if the user asks to wrap up) and transitions cleanly into the 3-step bio-writing progress screen.
+  - **Write-your-own-bio mode:** Participants can skip the chat via **`Write my own bio`** to author their bio directly (preserved verbatim via `extractHooksFromSelfBio`) plus an optional private note for Tertius only (stored strictly `matching_only` and never sent to the public hook-extraction prompt).
 
 ### 3. `/profile` — Organic Multi-Paragraph Bio
 - **States:** `loading` → `empty` (not chatted yet → direct **`Chat with Tertius`** CTA) → clean editable 2–3 paragraph human-portrait bio.
@@ -34,8 +35,9 @@
   - Tertius still maintains its private `matching_brief` (`matching_only`) quietly under the hood.
 
 ### 4. `/availability` — Google Calendar & Coffee Windows
-- **States:** `disconnected` / `connected` / `revoked` / `unconfigured` OAuth card + Mon–Fri × 3-window grid.
+- **States:** Two-mode switcher (**`Google Calendar`** vs **`Weekly hours`**) covering `disconnected` / `connected` / `revoked` / `unconfigured` OAuth card + Mon–Fri × 3-window grid (`9:30–11:30`, `11:30–2:00`, `2:00–4:30` NY).
 - **Interactions:**
+  - OAuth callback query params (`connected`, `denied`, `error`, `invalid_state`) surface clear inline feedback banners.
   - All 5 weekday columns fit cleanly inside `390px` with zero horizontal scroll (`aria-pressed` on every slot cell).
   - Quick **`Select all`** / **`Clear`** actions above the grid.
   - Pinned footer saves preferences, shows inline confirmation + direct **`Go to Home`** link once saved.
@@ -48,13 +50,15 @@
 - **States:** `loading` → `not_found` (expired/already resolved → direct link to `/home`) → `pending` (`Accept this time` / `Other times` / `Pass on this match`) → `accepted` (waiting on group) → `passed` (confirmation + **`Back to Home`**) → `promptHours` (reschedules exhausted → `/availability`).
 - **Privacy:** Never reveals other members' names before unanimous confirmation.
 
-### 7. `/match/[id]` — Consigliere Intro Note & Cafe Picker
-- **States:** `loading` → `not_found` (direct link to `/home`) → confirmed intro note + calendar links (Google, Outlook, `.ics`) + Herald Square cafe picker.
-- **Interactions:** Selected cafe displays a direct **`Open in Maps`** link (`cafe.mapsUrl`) alongside address and cross street.
+### 7. `/match/[id]` — Consigliere Intro Note, Auto-Assigned Spot & 24h Cancel/Rescue
+- **States:** `loading` → `not_found` (direct link to `/home`) → confirmed intro note + calendar links (Google, Outlook, `.ics`) + auto-assigned Herald Square cafe + 24h cancel & rescue control.
+- **Interactions:**
+  - No cafe picker — Tertius auto-assigns a rotated Herald Square coffee spot on confirmation and displays address, cross street, and a direct **`Open in Maps`** link (`cafe.mapsUrl`).
+  - In-app two-step cancel confirmation (**`Can't make it`** → `POST /api/matches/[id]/cancel`) releases the booking and triggers rescue for the remaining counterpart(s) when within the 24-hour window, with inline `role="alert"` error handling and zero browser `window.confirm()` dialogs.
 
 ### 8. `/feedback/[matchId]` — Post-Chat Spark
 - **States:** Interactive `1`–`5` spark scale (`1 = flat` … `5 = electric`, `aria-pressed`) + optional `whoElse` + optional private note → inline error handling → saved confirmation → `/home`.
 
 ### 9. `/settings` — Pause, Sign Out & Data Deletion
-- **States:** `active` / `paused` status chip + one-tap **`Pause matching` / `Resume matching`** + **`Sign out`**.
-- **Destructive flow:** In-app two-step confirmation (`Opt out & delete all data` → `Yes, delete everything` / `Cancel`) — zero browser `window.confirm()` popups.
+- **States:** `active` / `paused` / `opted_out` status chip + one-tap **`Pause matching` / `Resume matching`** (`PATCH /api/settings`) + **`Sign out`** (`POST /api/auth/signout`).
+- **Destructive flow:** In-app two-step confirmation (**`Opt out & delete all data`** → **`Yes, delete everything`** / **`Cancel`** via `DELETE /api/settings`, terminating active proposals and releasing holds) — zero browser `window.confirm()` popups.

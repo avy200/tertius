@@ -85,8 +85,6 @@ You are operating strictly in the **Matching Modality**. Onboarding interviews a
 > - Ask Sam what the smallest useful golden set looks like before a team over-engineers its eval pipeline.
 > - Swap notes on your favorite Hudson Valley or city-adjacent trails.
 > - For the second half: where do automated checks still miss what a human operator notices in five minutes?
->
-> Pick a cafe on the page whenever you're ready.
 
 ### Example 3 — Honest Waiting & 4-Week Overload Check-In (`M6`)
 - **Context:** `p_042` shrank availability sharply across the 4-week horizon after two consecutive declines; no strong cross-team match overlaps remaining slots.

@@ -355,13 +355,27 @@ export async function getAnonymizedRoomThemes(
 ): Promise<string[]> {
   const db = getDb();
   const rows = await db
-    .select({ tags: schema.profiles.tags })
+    .select({
+      personId: schema.profiles.personId,
+      tags: schema.profiles.tags,
+    })
     .from(schema.profiles)
-    .where(and(ne(schema.profiles.personId, excludePersonId), isNotNull(schema.profiles.approvedAt)))
-    .limit(50);
+    .innerJoin(schema.persons, eq(schema.profiles.personId, schema.persons.id))
+    .where(
+      and(
+        ne(schema.profiles.personId, excludePersonId),
+        isNotNull(schema.profiles.approvedAt),
+        eq(schema.persons.status, "active"),
+        eq(schema.persons.optedIn, true)
+      )
+    )
+    .orderBy(desc(schema.profiles.version));
 
+  const seenPersons = new Set<string>();
   const themes = new Set<string>();
   for (const row of rows) {
+    if (seenPersons.has(row.personId)) continue;
+    seenPersons.add(row.personId);
     for (const tag of row.tags ?? []) {
       const clean = tag.trim().toLowerCase();
       if (clean && clean !== "coffee-chats") themes.add(clean);

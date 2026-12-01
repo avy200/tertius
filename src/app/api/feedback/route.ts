@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { withUserAuth } from "@/lib/auth";
 import { isValidMatchTransition } from "@/lib/domain";
 import { z } from "zod";
@@ -50,7 +50,7 @@ export const POST = withUserAuth(async (req, personId) => {
       await db
         .update(schema.matches)
         .set({ status: "completed", updatedAt: new Date() })
-        .where(eq(schema.matches.id, body.matchId));
+        .where(and(eq(schema.matches.id, body.matchId), eq(schema.matches.status, "confirmed")));
     }
 
     return NextResponse.json({ ok: true });

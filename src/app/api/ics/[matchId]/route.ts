@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { withUserAuth } from "@/lib/auth";
 import { buildIcsContent } from "@/lib/calendar";
 
@@ -22,7 +22,7 @@ export const GET = withUserAuth(
     const bookingRows = await db
       .select()
       .from(schema.bookings)
-      .where(eq(schema.bookings.matchId, matchId))
+      .where(and(eq(schema.bookings.matchId, matchId), eq(schema.bookings.personId, personId)))
       .limit(1);
     const booking = bookingRows[0];
     if (!booking) {
@@ -34,7 +34,7 @@ export const GET = withUserAuth(
       .from(schema.persons)
       .where(inArray(schema.persons.id, match.members));
 
-    let location = "Near Herald Square (pick cafe in Tertius dashboard)";
+    let location = "Near Herald Square";
     if (match.cafeId) {
       const cafeRows = await db
         .select()

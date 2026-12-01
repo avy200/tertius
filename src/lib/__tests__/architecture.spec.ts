@@ -90,6 +90,47 @@ describe("Enforceable Architecture", () => {
     }
   });
 
+  it("Canonical Participant Auth: every participant /api/** route uses withUserAuth", () => {
+    const apiDir = path.join(SRC_ROOT, "app", "api");
+    const routeFiles = walkTsFiles(apiDir).filter((f) => f.endsWith("route.ts"));
+    const excludedPrefixes = ["auth/", "calendar/google/callback/", "cron/", "diag/"];
+    const participantRoutes = routeFiles.filter((file) => {
+      const rel = path.relative(apiDir, file).split(path.sep).join("/");
+      return !excludedPrefixes.some((prefix) => rel.startsWith(prefix));
+    });
+    expect(participantRoutes.length).toBeGreaterThanOrEqual(10);
+
+    for (const file of participantRoutes) {
+      const rel = path.relative(SRC_ROOT, file);
+      const content = stripComments(fs.readFileSync(file, "utf8"));
+      expect(content, `${rel} must wrap handlers with withUserAuth`).toMatch(/\bwithUserAuth\b/);
+    }
+  });
+
+  it("Constant-time cron auth: daily-sweep uses constantTimeEqual (never raw !== on cronSecret)", () => {
+    const cronSrc = stripComments(
+      fs.readFileSync(path.join(SRC_ROOT, "app", "api", "cron", "daily-sweep", "route.ts"), "utf8")
+    );
+    expect(cronSrc).toMatch(/\bconstantTimeEqual\b/);
+    expect(cronSrc).not.toMatch(/!==[^\n;]*\bcronSecret\b|\bcronSecret\b[^\n;]*!==/);
+  });
+
+  it("Deadlock-free locking: every .for('update') query on schema.persons in proposals.ts includes .orderBy(", () => {
+    const proposalsSrc = stripComments(
+      fs.readFileSync(path.join(SRC_ROOT, "lib", "agent", "proposals.ts"), "utf8")
+    );
+    const personLockQueries = [
+      ...proposalsSrc.matchAll(/\.from\(\s*schema\.persons\s*\)([^;]*?)\.for\(\s*["']update["']\s*\)/g),
+    ];
+    expect(personLockQueries.length).toBeGreaterThanOrEqual(1);
+    for (const match of personLockQueries) {
+      expect(
+        match[0],
+        "Every FOR UPDATE lock on schema.persons must include .orderBy(...) for deterministic lock ordering"
+      ).toContain(".orderBy(");
+    }
+  });
+
   it("Runtime loads ONLY compiled mindprint artifacts (never raw agent/prompts/)", () => {
     const files = walkTsFiles(SRC_ROOT);
     for (const file of files) {
@@ -149,7 +190,7 @@ describe("Enforceable Architecture", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("Axiomatic decoupling: proposals.ts never imports intros/cafes (DP5 -/-> DP6) and notifier.ts never owns OTP (DP3 -/-> DP5)", () => {
+  it("Axiomatic decoupling: proposals.ts never imports intros/cafes (DP5 -/-> DP4) and notifier.ts never owns OTP (DP3 -/-> DP3)", () => {
     const proposalsSrc = stripComments(
       fs.readFileSync(path.join(SRC_ROOT, "lib", "agent", "proposals.ts"), "utf8")
     );

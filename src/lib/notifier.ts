@@ -1,5 +1,5 @@
 /**
- * notifier.ts — Send-Only Transactional SMS Notifications (DP5)
+ * notifier.ts — Send-Only Transactional SMS Notifications (DP3)
  *
  * Strictly outbound SMS with per-person rate limiting (Invariant 7) and audit logging.
  * OTP authentication lives separately in `src/lib/otp.ts`.
@@ -68,27 +68,49 @@ class TelnyxNotifier implements Notifier {
 
     // US mobile carriers silently drop SMS containing http://localhost links even when Telnyx returns 200.
     // In local dev, keep the real SMS carrier-safe and print the clickable local link to server logs.
-    const hasLocalhostUrl = /https?:\/\/localhost(?::\d+)?\S*/i.test(text);
+    const hasLocalhostUrl = /https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\S*/i.test(text);
     const smsText = hasLocalhostUrl
-      ? text.replace(/\s*:?\s*https?:\/\/localhost(?::\d+)?\S*/gi, " — open Tertius to view.").trim()
+      ? text
+          .replace(
+            /\s*:?\s*https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\S*/gi,
+            " — open Tertius to view."
+          )
+          .trim()
       : text;
 
     if (hasLocalhostUrl) {
       console.log(`\n📱 [Telnyx Dev SMS -> ${phone} (${personId}) | ${template}]\n   Sent: ${smsText}\n   Full: ${text}\n`);
     }
 
-    const res = await fetch("https://api.telnyx.com/v2/messages", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${this.apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: this.fromNumber,
-        to: phone,
-        text: smsText,
-      }),
-    });
+    let res: Response;
+    try {
+      res = await fetch("https://api.telnyx.com/v2/messages", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${this.apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: this.fromNumber,
+          to: phone,
+          text: smsText,
+        }),
+        signal: AbortSignal.timeout(10_000),
+      });
+    } catch (err) {
+      console.warn(
+        `[TelnyxNotifier] Network error (${personId} / ${phone}):`,
+        err instanceof Error ? err.message : String(err)
+      );
+      await db.insert(schema.messageLogs).values({
+        personId,
+        channel: "sms",
+        template,
+        bodyPreview: smsText.slice(0, 160),
+        status: "failed",
+      });
+      return { sent: false, reason: "network_error" };
+    }
 
     const ok = res.ok;
     if (!ok) {

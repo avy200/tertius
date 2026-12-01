@@ -9,7 +9,7 @@ src/app/**              (UI screens + Next.js Route Handlers — thin I/O layer)
     ↓
 src/lib/agent/**      (Headless agent orchestration: mindprint, snapshot, runner, validate, intros, proposals, cafes, interview)
     ↓
-src/lib/domain.ts       (PURE verified core — 7 invariants + LemmaScript //@ contracts; ZERO I/O)
+src/lib/domain.ts       (PURE verified core — 8 invariants + LemmaScript //@ contracts; ZERO I/O)
 src/lib/time.ts         (Deterministic America/New_York 15-min grid, 4-week lookahead & 15-min walk buffer; sole luxon owner)
 src/lib/env.ts          (Single source of truth for all process.env reads)
 src/db/schema.ts        (Single Drizzle Postgres schema — 16 tables)
@@ -22,7 +22,7 @@ agent/                  (Mindprinting v2 source-of-truth: Shared Core + Intervie
 
 | Concern | Authoritative Location | Rule |
 |---|---|---|
-| Business invariants (7 rules) | `src/lib/domain.ts` | Pure TS only; zero DB/HTTP/env/clock access. Regenerate `.dfy` with `lsc gen --backend=dafny src/lib/domain.ts` (and sync `domain.dfy`) after edits. |
+| Business invariants (8 rules) | `src/lib/domain.ts` | Pure TS only; zero DB/HTTP/env/clock access (includes Invariant 8: Friday availability nudge `shouldSendAvailabilityNudge`). Regenerate `.dfy` with `lsc gen --backend=dafny src/lib/domain.ts` (and sync `domain.dfy`) after edits. |
 | Model contract & LLM adapter | `src/lib/model.ts` | First-class `Model` interface (`generate`, `generateJson`) + Anthropic adapter, tier/effort resolution, and pricing. **No other file in `src/` may import `@anthropic-ai/sdk`, and no `/api/**` route may import `src/lib/model` directly.** |
 | Action validation gate | `src/lib/agent/validate.ts` | Canonical gate used by both `runner.ts` and `/api/diag/validate`. |
 | Environment configuration | `src/lib/env.ts` | **No other file in `src/` may read `process.env` directly.** |
@@ -30,7 +30,9 @@ agent/                  (Mindprinting v2 source-of-truth: Shared Core + Intervie
 | OTP verification & phone normalization | `src/lib/otp.ts` | Owns `otp_codes`, `normalizePhone()`, and per-phone OTP throttling. **Never merge OTP back into `src/lib/notifier.ts`.** |
 | SMS / outbound notifications | `src/lib/notifier.ts` | Pure notification transport & rate-limited SMS dispatch; zero auth/OTP state. |
 | Google Calendar OAuth (read-only free/busy) | `src/lib/google-calendar.ts` | Server-only AES-256-GCM encrypted OAuth (`calendar.freebusy` + `userinfo.email` only). Client-safe links/ICS live in `src/lib/calendar.ts`. |
-| Cafe rotation & default sweep | `src/lib/agent/cafes.ts` | Owns cafe menu shuffling & auto-defaulting. **Never import `cafes.ts` or `intros.ts` from `proposals.ts`.** |
+| Cafe auto-assignment & rotation | `src/lib/agent/cafes.ts` | Auto-assigns a shuffled Herald Square cafe on match confirmation (no cafe picker UI). **Never import `cafes.ts` or `intros.ts` from `proposals.ts`.** |
+| Onboarding interview & self-bio | `src/lib/agent/interview.ts` | Owns 2-beat conversational wrap-up, bio drafting, and self-authored bio hook extraction (`extractHooksFromSelfBio` preserves user bio verbatim and isolates `privateNote` strictly as `matching_only`). |
+| Room snapshot & theme cloud | `src/lib/agent/snapshot.ts` | Builds ordered whole-room snapshots for matching and anonymized broad topic clouds (`getAnonymizedRoomThemes` — tags only, zero names/IDs/profiles) for subtle interview context. |
 | Time & slot arithmetic | `src/lib/time.ts` | Sole `luxon` owner. All UTC/NY conversions, DST handling, 4-week lookahead, 15-min walk buffer, per-target-week cap, waiting-day math, and 45-min intersections live here — never in prompts, UI, or routes. |
 | Database schema | `src/db/schema.ts` | All 16 tables; Neon WebSocket `Pool` in `src/db/index.ts` (local `pg` fallback in dev) for `SELECT ... FOR UPDATE`. |
 | Agent mind & prompts | `agent/prompts/` + `agent/bundles/` | Shared Core (`core.md`, `voice.md`, `rules.md`) + split Modalities (`interview.md`, `matching.md`). Run `pnpm mindprint:compile`. **Never hand-edit `agent/compiled/`.** |
@@ -80,7 +82,7 @@ Do **not** write brittle, mock-heavy per-route unit tests that mirror implementa
 
 1. **Zero external I/O inside `db.transaction()`:** Never call Redis (`setSlotHold`/`releaseSlotHold`), SMS (`notifier`), or LLM (`model`/`intros`) inside a Postgres transaction. Commit SQL state first, then run side effects post-commit.
 2. **Deterministic row locking:** Before confirming a booking, lock `persons` rows in sorted ID order (`FOR UPDATE`) and re-check `hasNoOverlappingBooking()` from `domain.ts` to prevent deadlocks and overlapping 45-min double-bookings.
-3. **Total, terminating state transitions:** Guard every match status update with `isValidMatchTransition()`. Exhausted `other_time` reschedules and account deletions (`DELETE /api/settings`) must terminate active proposals (`expired`/`failed`) and release Redis holds — never leave a member wedged.
+3. **Total, terminating state transitions:** Guard every match status update with `isValidMatchTransition()`. Exhausted `other_time` reschedules, confirmed-match cancel+rescue (`POST /api/matches/[id]/cancel`), and account deletions (`DELETE /api/settings`) must terminate active proposals/bookings cleanly and release Redis holds — never leave a member wedged.
 4. **Constant-time & scoped auth:** Use length-checked `constantTimeEqual()` for all secret/HMAC checks (never raw `timingSafeEqual` without length checks or `!==`). Enforce `payload.scope` on `?t=` links and verify match membership on `/api/ics/[matchId]`.
 5. **Fail-closed privacy defaults:** Any deterministic fallback (e.g., interview profile extraction) must default fields to `visibility: "matching_only"` and must never copy raw `interview_turns` text into shareable fields.
 6. **Grounding checks must be non-trivial:** `verifyRationaleQuotes()` must reject empty/whitespace/short (`< 4` non-whitespace chars) quotes and verify `allowedMemberIds.includes(q.personId)`.
@@ -106,7 +108,7 @@ Run all four before committing:
 pnpm typecheck          # Strict TypeScript check
 pnpm test               # Domain invariants, DST time tests, AND architecture.spec.ts boundary checks
 pnpm mindprint:lint     # Gate G5: byte cap, 601-claim link check, banned vocabulary, hygiene
-pnpm build              # Production Next.js build (all 28 routes)
+pnpm build              # Production Next.js build (all 36 routes: 9 pages + 27 API routes)
 ```
 
 Optional formal proof verification (requires `brew install dafny`):

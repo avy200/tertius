@@ -10,7 +10,7 @@
 
 import crypto from "crypto";
 import { getDb, schema } from "@/db";
-import { eq, inArray } from "drizzle-orm";
+import { asc, eq, inArray, sql } from "drizzle-orm";
 import {
   hasNoOverlappingBooking,
   isValidMatchTransition,
@@ -30,6 +30,7 @@ export async function createProposalForMatch(opts: {
   rationaleQuotes: Array<{ personId: string; fieldKey: string; quote: string }>;
   runId: string;
   menuOrder?: string[];
+  expiresAt?: Date;
 }): Promise<{ matchId: string; proposalId: string }> {
   const db = getDb();
   const matchId = `m_${crypto.randomBytes(6).toString("hex")}`;
@@ -40,9 +41,37 @@ export async function createProposalForMatch(opts: {
     responses[pid] = { decision: "pending", otherTimeCount: 0 };
   }
 
-  const expiresAt = new Date(Date.now() + 48 * 3600 * 1000);
+  const defaultExpiryMs = Date.now() + 48 * 3600 * 1000;
+  const primarySlotMs = opts.slotsUtc[0] ? Date.parse(opts.slotsUtc[0]) : NaN;
+  const clampedDefaultMs =
+    Number.isFinite(primarySlotMs) && primarySlotMs < defaultExpiryMs
+      ? primarySlotMs
+      : defaultExpiryMs;
+  const expiresAt = opts.expiresAt ?? new Date(clampedDefaultMs);
+  const sortedMembers = [...opts.members].sort();
 
   await db.transaction(async (tx) => {
+    // Lock member rows in sorted ID order to serialize concurrent proposal creation (Invariant 2)
+    await tx
+      .select({ id: schema.persons.id })
+      .from(schema.persons)
+      .where(inArray(schema.persons.id, sortedMembers))
+      .orderBy(asc(schema.persons.id))
+      .for("update");
+
+    const activeProps = await tx
+      .select({ id: schema.proposals.id, responses: schema.proposals.responses })
+      .from(schema.proposals)
+      .where(inArray(schema.proposals.status, ["active", "rescheduling"]));
+
+    for (const prop of activeProps) {
+      const propMembers = Object.keys(prop.responses);
+      const conflict = opts.members.find((m) => propMembers.includes(m));
+      if (conflict) {
+        throw new Error(`Member ${conflict} already has an active proposal (${prop.id})`);
+      }
+    }
+
     await tx.insert(schema.matches).values({
       id: matchId,
       members: opts.members,
@@ -67,8 +96,9 @@ export async function createProposalForMatch(opts: {
 
   // Post-commit external side effects (Redis soft holds + rank-at-the-door SMS)
   const primarySlot = opts.slotsUtc[0];
+  const holdTtlSeconds = Math.max(60, Math.ceil((expiresAt.getTime() - Date.now()) / 1000));
   for (const pid of opts.members) {
-    await setSlotHold(pid, primarySlot, proposalId, 48 * 3600);
+    await setSlotHold(pid, primarySlot, proposalId, holdTtlSeconds);
   }
 
   const memberRows = await db
@@ -130,6 +160,9 @@ export async function respondToProposal(opts: {
     }
 
     const now = new Date();
+    if (now >= prop.expiresAt) {
+      return { status: "expired", matchId: prop.matchId };
+    }
     const currentSlotUtc = prop.slotOptionsUtc[prop.currentSlotIndex];
     const responses = { ...prop.responses };
 
@@ -248,6 +281,7 @@ export async function respondToProposal(opts: {
       .select({ id: schema.persons.id })
       .from(schema.persons)
       .where(inArray(schema.persons.id, memberIds))
+      .orderBy(asc(schema.persons.id))
       .for("update");
 
     // Invariant 3: Verify ZERO overlapping 45-min bookings for any member
@@ -357,27 +391,41 @@ export async function sweepProposalTimers(now: Date = new Date()): Promise<{
 
     if (now >= prop.expiresAt) {
       if (isValidMatchTransition("scheduling", "failed", memberIds.length, 0)) {
-        await db.transaction(async (tx) => {
+        const didExpire = await db.transaction(async (tx) => {
+          const [freshProp] = await tx
+            .select()
+            .from(schema.proposals)
+            .where(eq(schema.proposals.id, prop.id))
+            .for("update");
+          if (!freshProp || freshProp.status !== "active" || now < freshProp.expiresAt) {
+            return false;
+          }
+          const freshPendingIds = Object.entries(freshProp.responses)
+            .filter(([, r]) => r.decision === "pending")
+            .map(([pid]) => pid);
           await tx
             .update(schema.proposals)
             .set({ status: "expired", updatedAt: now })
-            .where(eq(schema.proposals.id, prop.id));
+            .where(eq(schema.proposals.id, freshProp.id));
           await tx
             .update(schema.matches)
             .set({ status: "failed", updatedAt: now })
-            .where(eq(schema.matches.id, prop.matchId));
-          if (pendingIds.length > 0) {
+            .where(eq(schema.matches.id, freshProp.matchId));
+          if (freshPendingIds.length > 0) {
             await tx
               .update(schema.persons)
               .set({ slowResponderFlag: true, updatedAt: now })
-              .where(inArray(schema.persons.id, pendingIds));
+              .where(inArray(schema.persons.id, freshPendingIds));
           }
+          return true;
         });
-        const slotUtc = prop.slotOptionsUtc[prop.currentSlotIndex];
-        for (const pid of memberIds) {
-          await releaseSlotHold(pid, slotUtc);
+        if (didExpire) {
+          const slotUtc = prop.slotOptionsUtc[prop.currentSlotIndex];
+          for (const pid of memberIds) {
+            await releaseSlotHold(pid, slotUtc);
+          }
+          expired += 1;
         }
-        expired += 1;
       }
     } else if (ageMs >= 24 * 3600_000 && !prop.nudgeSentAt && pendingIds.length > 0) {
       const pendingPersons = await db
@@ -443,6 +491,9 @@ export async function cancelConfirmedMatch(
       .from(schema.bookings)
       .where(eq(schema.bookings.matchId, matchId));
     const slotUtc = bookingRows[0]?.slotUtc.toISOString() ?? null;
+    if (!slotUtc || Date.parse(slotUtc) <= Date.now()) {
+      throw new Error("Past coffee chats cannot be cancelled");
+    }
 
     const now = new Date();
     await tx
@@ -485,14 +536,32 @@ export async function addRescueMemberToConfirmedPair(opts: {
     }
 
     const updatedMembers = [...match.members, opts.rescuePersonId].sort();
-    await tx
-      .select({ id: schema.persons.id })
+    const lockedPersons = await tx
+      .select({
+        id: schema.persons.id,
+        status: schema.persons.status,
+        optedIn: schema.persons.optedIn,
+      })
       .from(schema.persons)
       .where(inArray(schema.persons.id, updatedMembers))
+      .orderBy(asc(schema.persons.id))
       .for("update");
+    const rescuePerson = lockedPersons.find((p) => p.id === opts.rescuePersonId);
+    if (!rescuePerson || rescuePerson.status !== "active" || !rescuePerson.optedIn) {
+      throw new Error("Rescue member is not active and opted in");
+    }
 
+    const matchBookings = await tx
+      .select()
+      .from(schema.bookings)
+      .where(eq(schema.bookings.matchId, opts.existingMatchId));
+    const targetBooking = matchBookings[0];
     const slotDate = new Date(opts.slotUtc);
     const slotStartMs = slotDate.getTime();
+    if (!targetBooking || targetBooking.slotUtc.getTime() !== slotStartMs) {
+      throw new Error("Target match slot does not match rescue slot");
+    }
+
     const slotEndMs = slotStartMs + CHAT_MS;
     const existingBookings = await tx
       .select()
@@ -516,12 +585,18 @@ export async function addRescueMemberToConfirmedPair(opts: {
       })
       .where(eq(schema.matches.id, opts.existingMatchId));
 
+    const nextIcsSequence = Math.max(...matchBookings.map((b) => b.icsSequence)) + 1;
+    await tx
+      .update(schema.bookings)
+      .set({ icsSequence: sql`${schema.bookings.icsSequence} + 1` })
+      .where(eq(schema.bookings.matchId, opts.existingMatchId));
+
     await tx.insert(schema.bookings).values({
       matchId: opts.existingMatchId,
       personId: opts.rescuePersonId,
       slotUtc: slotDate,
-      icsUid: `${opts.existingMatchId}@tertius.local`,
-      icsSequence: 2,
+      icsUid: targetBooking.icsUid,
+      icsSequence: nextIcsSequence,
     });
 
     await tx

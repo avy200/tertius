@@ -22,6 +22,7 @@ const ProfileSaveSchema = z.object({
     )
     .optional(),
   selfAuthored: z.boolean().optional(),
+  reextractHooks: z.boolean().optional(),
   privateNote: z.string().trim().max(600).optional(),
   approve: z.boolean().default(true),
 });
@@ -31,16 +32,48 @@ export const POST = withUserAuth(async (req, personId) => {
     const body = ProfileSaveSchema.parse(await req.json());
     const db = getDb();
 
+    const latest = await db
+      .select()
+      .from(schema.profiles)
+      .where(eq(schema.profiles.personId, personId))
+      .orderBy(desc(schema.profiles.version))
+      .limit(1);
+
     let finalBio = body.bio;
     let finalTags = body.tags;
     let finalFields = body.fields ?? [];
 
-    if (body.selfAuthored) {
+    if (body.selfAuthored || body.reextractHooks) {
       const [person] = await db
         .select()
         .from(schema.persons)
         .where(eq(schema.persons.id, personId))
         .limit(1);
+
+      const sourceFields =
+        body.fields && body.fields.length > 0
+          ? body.fields
+          : ((latest[0]?.fields as Array<{
+              key: string;
+              value: string;
+              visibility: "shareable" | "matching_only";
+            }> | null) ?? []);
+
+      const existingMatchingOnly = body.reextractHooks
+        ? sourceFields
+            .filter(
+              (f) =>
+                f.visibility === "matching_only" ||
+                f.key === "matching_brief" ||
+                f.key === "private_note"
+            )
+            .map((f) => ({ ...f, visibility: "matching_only" as const }))
+        : [];
+
+      const effectivePrivateNote =
+        body.privateNote ??
+        existingMatchingOnly.find((f) => f.key === "private_note")?.value;
+
       const extracted = await extractHooksFromSelfBio(
         {
           name: person?.name ?? "",
@@ -48,24 +81,38 @@ export const POST = withUserAuth(async (req, personId) => {
           team: person?.team ?? "",
         },
         body.bio,
-        body.privateNote
+        effectivePrivateNote
       );
+
       finalBio = extracted.bio;
       finalTags = extracted.tags;
-      finalFields = extracted.fields;
+      finalFields = [...extracted.fields];
+
+      if (body.reextractHooks && existingMatchingOnly.length > 0) {
+        const existingBrief = existingMatchingOnly.find(
+          (f) => f.key === "matching_brief"
+        );
+        if (existingBrief) {
+          const briefIdx = finalFields.findIndex((f) => f.key === "matching_brief");
+          if (briefIdx >= 0) {
+            finalFields[briefIdx] = existingBrief;
+          } else {
+            finalFields.push(existingBrief);
+          }
+        }
+        for (const m of existingMatchingOnly) {
+          if (m.key === "private_note" || m.key === "matching_brief") continue;
+          if (!finalFields.some((f) => f.key === m.key)) {
+            finalFields.push(m);
+          }
+        }
+      }
     } else if (finalFields.length === 0) {
       return NextResponse.json(
         { error: "Profile fields are required." },
         { status: 400 }
       );
     }
-
-    const latest = await db
-      .select()
-      .from(schema.profiles)
-      .where(eq(schema.profiles.personId, personId))
-      .orderBy(desc(schema.profiles.version))
-      .limit(1);
 
     const nextVersion = (latest[0]?.version ?? 0) + 1;
 

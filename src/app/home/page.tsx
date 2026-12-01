@@ -174,7 +174,7 @@ export default function HomePage() {
                       {m.slotLabel ?? "Scheduled"} · {m.trioOrigin === "pair" ? "Pair" : "Trio"}
                     </p>
                     <p className="mt-1 text-[12px] text-[#8c9bb8]">
-                      {m.cafe ? `${m.cafe.name} (${m.cafe.address})` : "Cafe not chosen yet"}
+                      {m.cafe ? `${m.cafe.name} (${m.cafe.address})` : "Herald Square"}
                     </p>
                   </div>
                   <div className="flex gap-2">

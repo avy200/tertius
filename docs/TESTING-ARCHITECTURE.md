@@ -20,20 +20,21 @@ Behavioral verification of the compiled agent mind lives in a separate 3-tier pi
 
 ## 2. Formal SMT Verification (`domain.ts` → Dafny/Z3)
 
-All 7 pure business invariants live in `src/lib/domain.ts` with LemmaScript `//@ requires`, `//@ ensures`, and `//@ invariant` annotations:
+All 8 pure business invariants live in `src/lib/domain.ts` with LemmaScript `//@ requires`, `//@ ensures`, and `//@ invariant` annotations:
 
-1. **Weekly cap** (`checkWeeklyCap`) — hard max 2 chats/calendar week.
-2. **45-min overlap** (`hasNoOverlappingBooking`) — no overlapping confirmed bookings.
-3. **Match state machine** (`isValidMatchTransition`) — total, terminating transition relation.
-4. **Prior-pair & team rules** (`isValidPair`, `isValidTrio`) — different teams; 0 prior pairs in a pair; ≤ 1 prior pair in a trio.
-5. **Quote grounding** (`verifyRationaleQuotes`) — non-trivial (`≥ 4` non-whitespace chars) verbatim substrings owned by `allowedMemberIds`.
+1. **Window & walk-buffer containment** (`isSlotWithinWindows`, `padBusyIntervals`) — 45-min slots stay inside availability windows and outside 15-min-padded busy intervals.
+2. **Weekly & live-proposal cap** (`canParticipateInNewProposal`) — hard max `MAX_WEEKLY_CHATS = 2` chats/ISO week and `<= 1` live proposal.
+3. **45-min overlap** (`hasNoOverlappingBooking`) — no overlapping confirmed bookings.
+4. **Prior-pair & team rules** (`validateMatchGroup`, `isPriorPair`) — different teams; 0 prior pairs in a pair; ≤ 1 prior pair in a trio.
+5. **Match state machine** (`isValidMatchTransition`) — total, terminating transition relation.
 6. **Visibility isolation** (`filterShareableFields`, `assembleIntroInputs`) — strips other members' `matching_only` fields before any model call.
-7. **Proposal/slot invariants** — code-computed slot membership and member validity.
+7. **Notification limits & quote grounding** (`isWithinNotificationLimit`, `verifyRationaleQuotes`) — rate caps plus non-trivial (`≥ 4` non-whitespace chars) verbatim substrings owned by `allowedMemberIds`.
+8. **Friday availability nudge** (`shouldSendAvailabilityNudge`) — only active, opted-in, profile-approved members without a connected calendar or manual rules on NY Fridays.
 
 Workflow after editing `src/lib/domain.ts`:
 
 ```bash
-pnpm verify:domain          # lsc check --backend=dafny src/lib/domain.ts (28 verified, 0 errors)
+pnpm verify:domain          # lsc check --backend=dafny src/lib/domain.ts (31 verified, 0 errors)
 pnpm verify:domain:verbose  # per-symbol Z3 durations, resource counts, and assertion breakdown
 ```
 
@@ -51,7 +52,9 @@ pnpm verify:domain:verbose  # per-symbol Z3 durations, resource counts, and asse
   - Zero `@anthropic-ai/sdk` imports outside `src/lib/model.ts`; zero `src/lib/model` imports in `src/app/api/**`.
   - Zero `interviewTurns` references anywhere under `src/app/api/diag/**`.
   - `notifier.ts` never imports `otp.ts` or `auth.ts`; `proposals.ts` never imports `intros.ts`, `cafes.ts`, or `runner.ts`.
-  - Every participant API route uses `withUserAuth`; every `/api/diag/**` route uses `withDiagAuth`.
+  - Every participant API route (excluding `auth/`, `calendar/google/callback/`, `cron/`, `diag/`) is statically verified to use `withUserAuth`; every `/api/diag/**` route uses `withDiagAuth`.
+  - `/api/cron/daily-sweep` uses `constantTimeEqual` (never raw `!==` on `cronSecret`).
+  - Every `.for("update")` lock on `schema.persons` in `src/lib/agent/proposals.ts` includes `.orderBy(` for deadlock-free lock ordering.
 
 ---
 

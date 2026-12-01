@@ -130,9 +130,31 @@ function logModelUsage(provider: string, res: ModelResponse): void {
 
 export function extractJsonFromText(raw: string): unknown {
   const trimmed = raw.trim();
-  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  const candidate = fenced ? fenced[1].trim() : trimmed;
-  return JSON.parse(candidate);
+  const fencedMatches = Array.from(trimmed.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi));
+  for (let i = fencedMatches.length - 1; i >= 0; i--) {
+    try {
+      return JSON.parse(fencedMatches[i][1].trim());
+    } catch {
+      // Try earlier fenced block or fallback
+    }
+  }
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    const lastClose = Math.max(trimmed.lastIndexOf("}"), trimmed.lastIndexOf("]"));
+    if (lastClose !== -1) {
+      const openChar = trimmed[lastClose] === "}" ? "{" : "[";
+      let idx = trimmed.indexOf(openChar);
+      while (idx !== -1 && idx < lastClose) {
+        try {
+          return JSON.parse(trimmed.slice(idx, lastClose + 1));
+        } catch {
+          idx = trimmed.indexOf(openChar, idx + 1);
+        }
+      }
+    }
+    throw new SyntaxError("Could not extract valid JSON from model output.");
+  }
 }
 
 export class AnthropicModel implements Model {
@@ -167,19 +189,84 @@ export class AnthropicModel implements Model {
       ? ([{ type: "web_search_20250305", name: "web_search", max_uses: 1 }] as const)
       : undefined;
 
-    const response = await client.messages.create({
+    let messages: Anthropic.MessageParam[] = req.messages.map((m) => ({
+      role: m.role,
+      content: m.content,
+    }));
+
+    let response = await client.messages.create({
       model,
       max_tokens: req.maxTokens ?? 16000,
       ...(effort ? { output_config: { effort } } : {}),
       ...(systemBlocks && systemBlocks.length > 0 ? { system: systemBlocks } : {}),
       ...(tools ? { tools: [...tools] } : {}),
-      messages: req.messages,
+      messages,
     });
 
-    const text = response.content
+    const sumUsage = (
+      acc: { input: number; output: number; cacheRead: number; cacheWrite: number },
+      u:
+        | {
+            input_tokens?: number;
+            output_tokens?: number;
+            cache_read_input_tokens?: number;
+            cache_creation_input_tokens?: number;
+          }
+        | undefined
+    ) => ({
+      input: acc.input + (u?.input_tokens ?? 0),
+      output: acc.output + (u?.output_tokens ?? 0),
+      cacheRead: acc.cacheRead + (u?.cache_read_input_tokens ?? 0),
+      cacheWrite: acc.cacheWrite + (u?.cache_creation_input_tokens ?? 0),
+    });
+
+    let totalUsage = sumUsage(
+      { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+      response.usage as
+        | {
+            input_tokens?: number;
+            output_tokens?: number;
+            cache_read_input_tokens?: number;
+            cache_creation_input_tokens?: number;
+          }
+        | undefined
+    );
+
+    // Handle server-side tool `pause_turn` gracefully with a single continuation turn
+    if ((response.stop_reason as string | null) === "pause_turn") {
+      messages = [
+        ...messages,
+        {
+          role: "assistant",
+          content: response.content as unknown as Anthropic.ContentBlockParam[],
+        },
+      ];
+      response = await client.messages.create({
+        model,
+        max_tokens: req.maxTokens ?? 16000,
+        ...(effort ? { output_config: { effort } } : {}),
+        ...(systemBlocks && systemBlocks.length > 0 ? { system: systemBlocks } : {}),
+        ...(tools ? { tools: [...tools] } : {}),
+        messages,
+      });
+      totalUsage = sumUsage(
+        totalUsage,
+        response.usage as
+          | {
+              input_tokens?: number;
+              output_tokens?: number;
+              cache_read_input_tokens?: number;
+              cache_creation_input_tokens?: number;
+            }
+          | undefined
+      );
+    }
+
+    const textBlocks = response.content
       .filter((b): b is Anthropic.TextBlock => b.type === "text")
       .map((b) => b.text)
-      .join("\n");
+      .filter((t) => t.trim().length > 0);
+    const text = textBlocks.join("\n");
 
     const stopReason = response.stop_reason;
     if (stopReason === "refusal") {
@@ -189,18 +276,10 @@ export class AnthropicModel implements Model {
       throw new Error(`Model ${model} returned no text (stop_reason=${stopReason}).`);
     }
 
-    const usage = response.usage as
-      | {
-          input_tokens?: number;
-          output_tokens?: number;
-          cache_read_input_tokens?: number;
-          cache_creation_input_tokens?: number;
-        }
-      | undefined;
-    const inputTokens = usage?.input_tokens ?? 0;
-    const outputTokens = usage?.output_tokens ?? 0;
-    const cacheReadTokens = usage?.cache_read_input_tokens ?? 0;
-    const cacheWriteTokens = usage?.cache_creation_input_tokens ?? 0;
+    const inputTokens = totalUsage.input;
+    const outputTokens = totalUsage.output;
+    const cacheReadTokens = totalUsage.cacheRead;
+    const cacheWriteTokens = totalUsage.cacheWrite;
     const costUsd = estimateCostUsd(
       model,
       inputTokens,

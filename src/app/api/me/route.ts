@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { withUserAuth } from "@/lib/auth";
 import { getPersonGoogleCalendarStatus } from "@/lib/google-calendar";
 import { formatSlot } from "@/lib/time";
@@ -23,7 +23,11 @@ export const GET = withUserAuth(async (_req, personId) => {
       db.select().from(schema.availabilityRules).where(eq(schema.availabilityRules.personId, personId)),
       db.select().from(schema.availabilityExceptions).where(eq(schema.availabilityExceptions.personId, personId)),
       db.select().from(schema.proposals).where(eq(schema.proposals.status, "active")),
-      db.select().from(schema.matches).orderBy(desc(schema.matches.createdAt)).limit(30),
+      db
+        .select()
+        .from(schema.matches)
+        .where(inArray(schema.matches.status, ["confirmed", "completed"]))
+        .orderBy(desc(schema.matches.createdAt)),
       db.select().from(schema.bookings).where(eq(schema.bookings.personId, personId)).orderBy(desc(schema.bookings.slotUtc)).limit(10),
       db.select().from(schema.intros).where(eq(schema.intros.recipientId, personId)),
       db.select().from(schema.cafes).where(eq(schema.cafes.active, true)),
@@ -63,7 +67,6 @@ export const GET = withUserAuth(async (_req, personId) => {
         slotUtc: booking?.slotUtc.toISOString() ?? null,
         slotLabel: booking ? formatSlot(booking.slotUtc.getTime()).labelNy : null,
         cafe,
-        menuOrder: m.menuOrder,
         introBody: intro?.body ?? null,
       };
     });
@@ -77,7 +80,6 @@ export const GET = withUserAuth(async (_req, personId) => {
     calendar: calendarStatus,
     activeProposal,
     matches: myMatches,
-    cafes: allCafes,
   });
 });
 

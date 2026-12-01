@@ -13,8 +13,14 @@
 import crypto from "crypto";
 import { getDb, schema } from "@/db";
 import { desc, eq, inArray } from "drizzle-orm";
-import { shouldSendAvailabilityNudge, validateMatchGroup, type ProfileField } from "@/lib/domain";
-import { checkSlots, formatSlot, isNyFriday } from "@/lib/time";
+import {
+  MAX_WEEKLY_CHATS,
+  shouldSendAvailabilityNudge,
+  validateMatchGroup,
+  type PersonStatus,
+  type ProfileField,
+} from "@/lib/domain";
+import { checkSlots, formatSlot, getNyIsoWeekKey, isNyFriday } from "@/lib/time";
 import { acquireRunDebounceLock } from "@/lib/redis";
 import { getNotifier } from "@/lib/notifier";
 import { buildSignedLink } from "@/lib/auth";
@@ -441,7 +447,7 @@ export async function rescueCancelledSlot(opts: {
       person.id,
       person.phone,
       "match_cancelled",
-      `Heads up: your ${slotLabel} coffee chat was cancelled. Looking for a replacement at that same time now.`
+      `Heads up: your ${slotLabel} coffee chat was cancelled. Please remove the old calendar invite. Looking for a replacement at that same time now.`
     );
   }
 
@@ -453,7 +459,9 @@ export async function rescueCancelledSlot(opts: {
   }
 
   const slotMs = Date.parse(opts.slotUtc);
+  const targetWeekKey = getNyIsoWeekKey(slotMs);
   const excludeSet = new Set(opts.excludePersonIds);
+  const claimedPartnerIds = new Set<string>();
   const { snapshot, slotsByPerson } = await buildRoomSnapshot();
   const cardById = new Map(
     [...snapshot.peopleNeedingAction, ...snapshot.otherParticipants].map((c) => [c.id, c])
@@ -470,7 +478,8 @@ export async function rescueCancelledSlot(opts: {
 
   for (const stoodUpId of opts.stoodUpPersonIds) {
     const stoodUpCard = cardById.get(stoodUpId);
-    if (!stoodUpCard) {
+    const stoodUpPerson = personById.get(stoodUpId);
+    if (!stoodUpCard || !stoodUpPerson || stoodUpPerson.status !== "active" || !stoodUpPerson.optedIn) {
       outcomes.push({ personId: stoodUpId, outcome: "queued_for_next_run" });
       continue;
     }
@@ -485,30 +494,49 @@ export async function rescueCancelledSlot(opts: {
       const matchBooking = allBookings.find((b) => b.matchId === m.id);
       if (!matchBooking || matchBooking.slotUtc.getTime() !== slotMs) continue;
 
-      // Check team diversity & prior-pair rules via domain.ts
+      // Case-insensitive team diversity check + full eligibility via domain.ts
       const trioMembers = [...m.members, stoodUpId];
+      const normalizedTeams = trioMembers.map((id) =>
+        (personById.get(id)?.team ?? "Unknown").trim().toLowerCase()
+      );
+      if (new Set(normalizedTeams).size !== trioMembers.length) continue;
+
       const eligibilities = trioMembers.map((id) => {
         const p = personById.get(id);
+        const card = cardById.get(id);
+        const targetWeekChats = card?.chatsByWeek[targetWeekKey] ?? card?.chatsThisWeek ?? 0;
+        // Existing pair members already have this confirmed match counted in targetWeekChats
+        const effectiveChats = id === stoodUpId ? targetWeekChats : Math.max(0, targetWeekChats - 1);
         return {
           id,
           team: p?.team ?? "Unknown",
-          status: "active" as const,
-          optedIn: true,
-          profileApproved: true,
+          status: (p?.status ?? "opted_out") as PersonStatus,
+          optedIn: Boolean(p?.optedIn),
+          profileApproved: Boolean(card),
           liveProposalCount: 0,
-          chatsThisWeek: 0,
+          chatsThisWeek: effectiveChats,
         };
       });
       const check = validateMatchGroup(eligibilities, snapshot.priorPairs);
       if (!check.valid) continue;
 
+      let joined: { matchId: string; members: string[]; cafeId: string | null };
       try {
-        const joined = await addRescueMemberToConfirmedPair({
+        joined = await addRescueMemberToConfirmedPair({
           existingMatchId: m.id,
           rescuePersonId: stoodUpId,
           slotUtc: opts.slotUtc,
         });
-        // Regenerate intro notes for ALL 3 members covering both counterparts
+      } catch {
+        // Conflict or race on this pair; continue scanning
+        continue;
+      }
+
+      // Update local state so another stood-up member in a trio cancel won't target this match again
+      m.members = joined.members;
+
+      // Post-commit intro generation & SMS isolated from DB commit so failures never fall through to Path B
+      try {
         await generateMatchIntros(joined.matchId);
         const cafe = joined.cafeId ? cafeById.get(joined.cafeId) : undefined;
         const cafeSuffix = cafe ? ` at ${cafe.name} (${cafe.address})` : "";
@@ -523,31 +551,49 @@ export async function rescueCancelledSlot(opts: {
               : `Update: a third colleague joined your ${slotLabel} coffee${cafeSuffix}. Fresh intro notes for all 3 are ready: ${link}`;
           await notifier.sendSms(member.id, member.phone, "match_rescue_trio", msg);
         }
-
-        outcomes.push({
-          personId: stoodUpId,
-          outcome: "joined_existing_trio",
-          matchId: joined.matchId,
-        });
-        rescued = true;
-        break;
-      } catch {
-        // Conflict or race on this pair; continue scanning
+      } catch (postErr) {
+        console.error(
+          `[rescueCancelledSlot] Post-commit intro/SMS failed for ${joined.matchId}:`,
+          postErr
+        );
       }
+
+      outcomes.push({
+        personId: stoodUpId,
+        outcome: "joined_existing_trio",
+        matchId: joined.matchId,
+      });
+      rescued = true;
+      break;
     }
     if (rescued) continue;
 
     // Path B: Try a fresh 1:1 invite at the exact same slotUtc with an eligible free colleague
-    const partnerCard = snapshot.peopleNeedingAction.find((c) => {
-      if (c.id === stoodUpId || excludeSet.has(c.id)) return false;
-      if (c.team.toLowerCase() === stoodUpCard.team.toLowerCase()) return false;
-      if (c.pastPartnerIds.includes(stoodUpId)) return false;
-      const slots = slotsByPerson[c.id] ?? [];
-      return slots.some((s) => s.startUtc === opts.slotUtc);
-    });
+    const stoodUpWeekChats = stoodUpCard.chatsByWeek[targetWeekKey] ?? stoodUpCard.chatsThisWeek;
+    const canInviteNewPair =
+      !stoodUpCard.hasLiveProposal && stoodUpWeekChats < MAX_WEEKLY_CHATS;
+
+    const partnerCard = canInviteNewPair
+      ? snapshot.peopleNeedingAction.find((c) => {
+          if (c.id === stoodUpId || excludeSet.has(c.id) || claimedPartnerIds.has(c.id)) {
+            return false;
+          }
+          if (c.hasLiveProposal) return false;
+          if ((c.chatsByWeek[targetWeekKey] ?? c.chatsThisWeek) >= MAX_WEEKLY_CHATS) {
+            return false;
+          }
+          if (c.team.trim().toLowerCase() === stoodUpCard.team.trim().toLowerCase()) {
+            return false;
+          }
+          if (c.pastPartnerIds.includes(stoodUpId)) return false;
+          const slots = slotsByPerson[c.id] ?? [];
+          return slots.some((s) => s.startUtc === opts.slotUtc);
+        })
+      : undefined;
 
     if (partnerCard) {
       const menuOrder = await getShuffledCafeOrder();
+      const expiresAt = new Date(Math.min(Date.now() + 48 * 3600_000, slotMs));
       const created = await createProposalForMatch({
         members: [stoodUpId, partnerCard.id],
         trioOrigin: "pair",
@@ -556,7 +602,10 @@ export async function rescueCancelledSlot(opts: {
         rationaleQuotes: [],
         menuOrder,
         runId: "rescue_cancel",
+        expiresAt,
       });
+      claimedPartnerIds.add(partnerCard.id);
+      claimedPartnerIds.add(stoodUpId);
       outcomes.push({
         personId: stoodUpId,
         outcome: "new_pair_invited",

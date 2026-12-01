@@ -1,7 +1,7 @@
 # TERTIUS — *The Third Who Joins*
 
 Curated cross-disciplinary 45-minute coffee chats for a ~100-person organization.  
-**A thin app around one mind:** deterministic code owns persistence, `America/New_York` time arithmetic, notifications, and 7 formally specified invariants (`src/lib/domain.ts`); a headless Claude agent (**Tertius**, formed via Mindprinting v2 from 10 domain books + the system spec) makes every judgment call.
+**A thin app around one mind:** deterministic code owns persistence, `America/New_York` time arithmetic, notifications, and 8 formally specified invariants (`src/lib/domain.ts`, 31 Dafny verified); a headless Claude agent (**Tertius**, formed via Mindprinting v2 from 10 domain books + the system spec) makes every judgment call.
 
 ---
 
@@ -20,7 +20,7 @@ Curated cross-disciplinary 45-minute coffee chats for a ~100-person organization
 │   ├── bundles/            # 4 compressed runtime bundles
 │   ├── prompts/            # Shared Core (core, voice, rules) + split Modalities (interview, matching)
 │   ├── compiled/           # core-prompt.md + interview-prompt.md + matching-prompt.md + bundles/ + manifest
-│   └── evals/              # 2 modality-scoped eval suites: interview.yaml (6) + matching.yaml (8)
+│   └── evals/              # 2 modality-scoped eval suites (17 cases): interview.yaml (8) + matching.yaml (9)
 ├── src/
 │   ├── lib/
 │   │   ├── domain.ts       # Pure TS verified core + LemmaScript //@ contracts (+ .dfy)
@@ -34,7 +34,7 @@ Curated cross-disciplinary 45-minute coffee chats for a ~100-person organization
 │   │   └── agent/          # Split-modality mindprint loader, snapshot, 2-pass runner, interview, intros, proposals
 │   ├── db/                 # Drizzle schema (16 tables), Neon/pg Pool, Herald Square cafe + demo seeds
 │   ├── components/         # Lazy R3F vaporwave backdrop + NavBar + OnboardingSteps
-│   └── app/                # 9 mobile-first screens + 27 API routes (incl. 12 /api/diag/* & 3 /api/calendar/google/*)
+│   └── app/                # 9 mobile-first screens + 28 API routes (incl. 12 /api/diag/* & 3 /api/calendar/google/*)
 ├── scripts/                # Stdlib Python canon normalizer, mindprint compiler/linter, eval runner
 └── docs/                   # Process & architecture docs (MINDPRINT-PROCESS, TESTING-ARCHITECTURE, EVAL-PROCESS)
 ```
@@ -54,7 +54,7 @@ Curated cross-disciplinary 45-minute coffee chats for a ~100-person organization
    - 11 Gate-G2-verified canon sources → **601 atomic claims** (`agent/knowledge/claims/*.yaml`) → cross-source synthesis (`agent/canon/shared/canon-boundaries.md` preserving 9 `Author-Contested` disagreements) → 6-unit thematic textbook + 6 explicit YAML task methods (`M1`–`M6`) → 4 compressed runtime bundles → **Shared Core** (`core-prompt.md`, cached across both modalities) + **Interview Modality** (`interview-prompt.md`, isolated sandbox & dual-bio drafting) + **Matching Modality** (`matching-prompt.md`, whole-room curation & 4-week timing).
    - `pnpm mindprint:lint` verifies zero broken `CLM-*` links, zero banned-vocabulary hits, zero live-state leaks, and the 100 KB per-modality cap.
 2. **Verified Core (`src/lib/domain.ts` + LemmaScript)**
-   - Pure TypeScript with LemmaScript `//@` contracts (`lsc gen/check --backend=dafny`) proving all 7 invariants: window/exception containment, ≤1 live proposal & ≤2 chats/week, no overlapping bookings, team/prior-pair/trio rules, unanimous confirmation state machine, `shareable`-only intro visibility isolation, and notification rate limits.
+   - Pure TypeScript with LemmaScript `//@` contracts (`lsc gen/check --backend=dafny`, 31 verified) proving all 8 invariants: window/walk-buffer containment, ≤1 live proposal & ≤2 chats/week, no overlapping bookings, team/prior-pair/trio rules, unanimous confirmation state machine, `shareable`-only intro visibility isolation, notification rate limits & quote grounding, and Friday availability nudge eligibility.
    - Pre-push hook in `.githooks/pre-push` (full local checks); PR-only checks in `.github/workflows/checks.yml`.
 3. **Headless 2-Pass Matching Engine (`src/lib/agent/`)**
    - Redis debounced (`SET NX` 60s) → **Pass 1 (Shortlist)** on ordered whole-room snapshot (stable IDs only, never names) → code-computed shared slots & full profiles → **Pass 2 (Decide)** → Zod + verbatim quote check + `domain.ts` gate → `AgentRun` provenance for dry-run replay.
@@ -72,7 +72,7 @@ Curated cross-disciplinary 45-minute coffee chats for a ~100-person organization
 cp .env.example .env.local
 pnpm install
 pnpm db:push
-pnpm db:seed        # Seeds 10 Herald Square cafes + 6 demo participants (+12125550101..0106)
+pnpm db:seed        # Seeds 10 Herald Square cafes + 10 demo participants (+12125550101..0110)
 pnpm dev            # http://localhost:3000
 ```
 
