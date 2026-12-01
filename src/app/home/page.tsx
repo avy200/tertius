@@ -292,7 +292,7 @@ export default function HomePage() {
                 return (
                   <li
                     key={m.id}
-                    className="flex flex-col justify-between gap-3 border border-[#243154] bg-[#06080f]/80 p-4 sm:flex-row sm:items-center"
+                    className="flex flex-col gap-3 border border-[#243154] bg-[#06080f]/80 p-4"
                   >
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -314,7 +314,7 @@ export default function HomePage() {
                         {m.cafe ? `${m.cafe.name} (${m.cafe.address})` : "Herald Square"}
                       </p>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#1e2a4a]/70 pt-3">
                       <Link href={`/match/${m.id}`} className="pixel-btn-secondary px-4">
                         Intro
                       </Link>
