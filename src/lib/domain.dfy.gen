@@ -121,6 +121,8 @@ datatype ProposalStatus = active | confirmed | passed | expired | rescheduling
 
 datatype MeetingPhase = completed | upcoming | closed
 
+datatype InterviewState = chatting | ready_to_draft | drafted_unapproved | approved
+
 function canParticipateInNewProposal(liveProposalCount: int, chatsThisWeek: int): bool
   requires (liveProposalCount >= 0)
   requires (chatsThisWeek >= 0)
@@ -281,6 +283,51 @@ lemma getMeetingPhase_ensures(matchStatus: MatchStatus, nowMs: int, slotUtcMs: i
   ensures (matchStatus.confirmed? ==> (nowMs < slotUtcMs) ==> getMeetingPhase(matchStatus, nowMs, slotUtcMs).upcoming?)
   ensures ((matchStatus.confirmed? || matchStatus.completed?) ==> (nowMs >= slotUtcMs) ==> getMeetingPhase(matchStatus, nowMs, slotUtcMs).completed?)
   ensures (((matchStatus.failed? || matchStatus.proposed?) || matchStatus.scheduling?) ==> getMeetingPhase(matchStatus, nowMs, slotUtcMs).closed?)
+{
+}
+
+function getInterviewState(hasTurns: bool, readyToDraft: bool, hasDraftProfile: bool, hasApprovedProfile: bool): InterviewState
+{
+  if hasApprovedProfile then
+    InterviewState.approved
+  else
+    if hasDraftProfile then
+      InterviewState.drafted_unapproved
+    else
+      if (readyToDraft && hasTurns) then
+        InterviewState.ready_to_draft
+      else
+        InterviewState.chatting
+}
+
+lemma getInterviewState_ensures(hasTurns: bool, readyToDraft: bool, hasDraftProfile: bool, hasApprovedProfile: bool)
+  ensures (hasApprovedProfile ==> getInterviewState(hasTurns, readyToDraft, hasDraftProfile, hasApprovedProfile).approved?)
+  ensures (!(hasApprovedProfile) ==> hasDraftProfile ==> getInterviewState(hasTurns, readyToDraft, hasDraftProfile, hasApprovedProfile).drafted_unapproved?)
+  ensures (!(hasApprovedProfile) ==> !(hasDraftProfile) ==> readyToDraft ==> hasTurns ==> getInterviewState(hasTurns, readyToDraft, hasDraftProfile, hasApprovedProfile).ready_to_draft?)
+  ensures (!(hasApprovedProfile) ==> !(hasDraftProfile) ==> (!(readyToDraft) || !(hasTurns)) ==> getInterviewState(hasTurns, readyToDraft, hasDraftProfile, hasApprovedProfile).chatting?)
+{
+}
+
+function shouldClearInterviewTurnsOnProfileSave(approve: bool): bool
+{
+  approve
+}
+
+lemma shouldClearInterviewTurnsOnProfileSave_ensures(approve: bool)
+  ensures (shouldClearInterviewTurnsOnProfileSave(approve) == approve)
+  ensures (!(approve) ==> (shouldClearInterviewTurnsOnProfileSave(approve) == false))
+{
+}
+
+function canDraftBioFromInterview(userTurnCount: int): bool
+  requires (userTurnCount >= 0)
+{
+  (userTurnCount >= 1)
+}
+
+lemma canDraftBioFromInterview_ensures(userTurnCount: int)
+  requires (userTurnCount >= 0)
+  ensures (canDraftBioFromInterview(userTurnCount) == (userTurnCount >= 1))
 {
 }
 
