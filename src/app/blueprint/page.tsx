@@ -11,9 +11,9 @@ const SLIDES: Array<{ id: SlideId; num: string; label: string; title: string; su
     id: "story",
     num: "01",
     label: "Story",
-    title: "A thin app around one mind.",
+    title: "The goal: a genuinely great coffee chat.",
     subtitle:
-      "Tertius iungens — the third who joins. Curated 45-minute cross-disciplinary coffee chats out of office, with zero cold-start survey forms.",
+      "Tertius iungens — the third who joins. Pairing unstructured human signal with fluid live schedules, backed by formal proofs instead of mock-heavy unit-test sprawl.",
   },
   {
     id: "architecture",
@@ -336,38 +336,84 @@ export default function BlueprintPage() {
               ))}
             </div>
 
+            {/* The Core Challenge: Structured Fluid vs Unstructured Set */}
+            <div className="pixel-card p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-dos text-[16px] uppercase tracking-[0.14em] text-[#7aa2f7]">
+                  The Core Challenge · Bridging Two Opposite Data Shapes
+                </p>
+                <span className="text-[11.5px] text-[#8c9bb8]">
+                  Good coffee chats need both rich human signal and exact real-world timing
+                </span>
+              </div>
+              <div className="mt-3.5 grid grid-cols-1 gap-3.5 md:grid-cols-2">
+                <div className="border border-[#243154] bg-[#0b1020] p-4">
+                  <span className="pixel-chip pixel-chip-amber">Unstructured · Set Data</span>
+                  <h2 className="font-dos mt-2.5 text-[21px] text-[#e2eaf6]">
+                    Who you are (and what sparks you)
+                  </h2>
+                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
+                    Dropdown surveys flatten people into job titles. Great matches need real
+                    texture—craft, side obsessions, current questions, and private matching notes.
+                    That signal is mostly stable once captured, so{" "}
+                    <span className="text-[#e2eaf6]">interviewing</span> is the highest-signal way
+                    in—paired with <span className="text-[#e2eaf6]">write-your-own</span> and{" "}
+                    <span className="text-[#e2eaf6]">hybrid AI-edit</span> paths for anyone who
+                    prefers direct control.
+                  </p>
+                </div>
+                <div className="border border-[#243154] bg-[#0b1020] p-4">
+                  <span className="pixel-chip pixel-chip-mint">Structured · Fluid Data</span>
+                  <h2 className="font-dos mt-2.5 text-[21px] text-[#e2eaf6]">
+                    When 45 minutes actually opens up
+                  </h2>
+                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
+                    Calendars shift hourly: meetings move, DST shifts, walk buffers matter, and
+                    weekly caps must hold. Connect{" "}
+                    <span className="text-[#e2eaf6]">read-only Google Calendar free/busy</span>, or
+                    stay privacy-first with{" "}
+                    <span className="text-[#e2eaf6]">manual coffee windows</span> that Tertius
+                    automatically rolls forward each week (with a Friday nudge if next week is
+                    empty).
+                  </p>
+                </div>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
               <div className="pixel-card p-5">
-                <span className="pixel-chip pixel-chip-blue">01 · Meet</span>
-                <h2 className="font-dos mt-3 text-[22px] text-[#e2eaf6]">
-                  2-minute chat, zero surveys
+                <span className="pixel-chip pixel-chip-blue">01 · Parallel Modalities</span>
+                <h2 className="font-dos mt-3 text-[21px] text-[#e2eaf6]">
+                  Interview, self-write, or hybrid
                 </h2>
                 <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
-                  Instead of rigid dropdown forms, Tertius has a short dinner-party conversation
-                  (or lets you write your own bio verbatim) and drafts a human portrait plus a
-                  private matching brief you never have to share.
+                  Start with a 2-minute dinner-party chat so Tertius drafts your portrait, write
+                  your own bio verbatim (hooks extracted automatically), or edit the AI draft
+                  anytime. Private matching preferences stay strictly invisible to other members.
                 </p>
               </div>
               <div className="pixel-card p-5">
-                <span className="pixel-chip pixel-chip-mint">02 · Bridge</span>
-                <h2 className="font-dos mt-3 text-[22px] text-[#e2eaf6]">
-                  Real handles, real times
+                <span className="pixel-chip pixel-chip-mint">02 · Privacy &amp; Rolling Slots</span>
+                <h2 className="font-dos mt-3 text-[21px] text-[#e2eaf6]">
+                  Calendar optional, never nagged
                 </h2>
                 <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
-                  Tertius reads the whole room anonymously (IDs only, never names), spots
-                  cross-team offer-meets-ask bridges, intersects real 45-minute calendar slots with
-                  15-minute walk buffers, and texts both sides to confirm.
+                  Prefer not to link Google Calendar? Enter your own recurring windows and Tertius
+                  rolls them forward week-to-week automatically. Linked calendars use encrypted
+                  read-only free/busy only—event titles and attendees are never read.
                 </p>
               </div>
               <div className="pixel-card p-5">
-                <span className="pixel-chip pixel-chip-amber">03 · Gather</span>
-                <h2 className="font-dos mt-3 text-[22px] text-[#e2eaf6]">
-                  Intro, spot &amp; calendar
+                <span className="pixel-chip pixel-chip-amber">03 · Proofs Over Mock Sprawl</span>
+                <h2 className="font-dos mt-3 text-[21px] text-[#e2eaf6]">
+                  Edge cases proven, not patched
                 </h2>
                 <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
-                  Once everyone accepts, Tertius auto-assigns a Herald Square cafe, writes an
-                  individualized intro note (strictly stripping private fields), and hands you a
-                  one-tap calendar invite.
+                  Double-bookings, 48h expiry races, last-minute cancel rescues (2 → 3 trios), and
+                  privacy leaks aren&apos;t guarded by sprawling brittle mocks—they are enforced by{" "}
+                  <span className="text-[#e2eaf6]">40 Dafny proofs</span>,{" "}
+                  <span className="text-[#e2eaf6]">15 static architecture laws</span>, and real
+                  Postgres concurrency tests.
                 </p>
               </div>
             </div>
