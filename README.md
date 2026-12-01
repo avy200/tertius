@@ -31,7 +31,7 @@ Curated cross-disciplinary 45-minute coffee chats for a ~100-person organization
 │   │   ├── time.ts         # DST-safe America/New_York 15-min grid, 4-week lookahead & 15-min walk buffer
 │   │   ├── redis.ts        # Upstash Redis (debounce, holds, rate limits) + dev fallback
 │   │   ├── otp.ts          # Telnyx Verify API OTP, E.164 phone normalization & per-phone throttle
-│   │   ├── notifier.ts     # Outbound SMS transport (Textbelt primary, Telnyx fallback) + ConsoleNotifier dev fallback
+│   │   ├── notifier.ts     # Outbound SMS transport (Textbelt) + ConsoleNotifier dev fallback
 │   │   ├── auth.ts         # Signed sessions, expiring SMS links, Diagnostics auth
 │   │   ├── calendar.ts     # Client-safe Google, Outlook, Apple (.ics with incrementing SEQUENCE)
 │   │   ├── google-calendar.ts # Server-only AES-256-GCM Google Calendar OAuth (read-only free/busy)
@@ -121,7 +121,7 @@ Provision via Vercel Marketplace / Dashboard and set in `.env`:
 - **Neon Postgres** (`DATABASE_URL`)
 - **Upstash Redis** (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`)
 - **Claude via Anthropic / Vercel AI Gateway** (`ANTHROPIC_API_KEY`, or `AI_GATEWAY_BASE_URL` + `AI_GATEWAY_API_KEY`)
-- **SMS Stack:** **Telnyx Verify API** for OTP sign-in (`TELNYX_API_KEY`, `TELNYX_VERIFY_PROFILE_ID`) + **Textbelt** (`TEXTBELT_API_KEY`, with Telnyx `TELNYX_FROM_NUMBER` fallback) for outbound match/confirm/cancel SMS
+- **SMS Stack:** **Telnyx Verify API** for OTP sign-in (`TELNYX_API_KEY`, `TELNYX_VERIFY_PROFILE_ID`) + **Textbelt** (`TEXTBELT_API_KEY`) for outbound match/confirm/cancel SMS
 - **Google Calendar Free/Busy OAuth** (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, optional `CALENDAR_TOKEN_ENCRYPTION_KEY`)
 - **App & Diagnostics** (`APP_URL`, `SESSION_SECRET`, `DIAG_ENABLED=true`, `DIAG_TOKEN`, `CRON_SECRET`)
 

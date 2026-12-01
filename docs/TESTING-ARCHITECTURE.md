@@ -70,7 +70,7 @@ Tertius never mocks Drizzle or Postgres internals. Instead:
   - Default (`TERTIUS_MODEL_PROVIDER="anthropic"`): direct Anthropic API or Vercel AI Gateway.
   - Local testing (`TERTIUS_MODEL_PROVIDER="claude-cli"`): invokes the local Claude Code CLI (`claude -p --output-format json --tools "" --no-session-persistence --safe-mode`) behind the same `Model` interface.
   - Tests: injectable `FakeModel` (zero network).
-- **SMS & OTP fallbacks:** production uses **Telnyx Verify API** for OTP sign-in and **Textbelt** (`TEXTBELT_API_KEY`, with Telnyx fallback) for outbound match/confirm/cancel SMS. When unset locally, `src/lib/otp.ts` uses `LocalOtpVerifier` (DB-backed 6-digit codes logged to stdout) and `src/lib/notifier.ts` uses `ConsoleNotifier` (still enforces rate limits and writes `message_logs`).
+- **SMS & OTP fallbacks:** production uses **Telnyx Verify API** for OTP sign-in and **Textbelt** (`TEXTBELT_API_KEY`) for outbound match/confirm/cancel SMS. When unset locally, `src/lib/otp.ts` uses `LocalOtpVerifier` (DB-backed 6-digit codes logged to stdout) and `src/lib/notifier.ts` uses `ConsoleNotifier` (still enforces rate limits and writes `message_logs`).
 - **Redis fallback:** when `UPSTASH_REDIS_*` env vars are unset locally, `src/lib/redis.ts` uses an in-memory store.
 
 Run the live Postgres concurrency race test against local Postgres or a Neon dev branch:

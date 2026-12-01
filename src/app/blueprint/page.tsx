@@ -98,7 +98,7 @@ const DP_LAYERS: LayerInfo[] = [
     dp: "DP3",
     index: 2,
     name: "Identity, OTP & SMS Transport",
-    fr: "Scoped HMAC sessions, constant-time auth wrappers, Telnyx Verify OTP, Textbelt/Telnyx outbound SMS",
+    fr: "Scoped HMAC sessions, constant-time auth wrappers, Telnyx Verify OTP, Textbelt outbound SMS",
     files: ["src/lib/auth.ts", "src/lib/otp.ts", "src/lib/notifier.ts"],
     rule: "notifier.ts never owns OTP or auth state; withUserAuth / withDiagAuth enforced statically.",
     color: "#7aa2f7",

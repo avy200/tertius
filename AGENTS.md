@@ -28,7 +28,7 @@ agent/                  (Mindprinting v2 source-of-truth: Shared Core + Intervie
 | Environment configuration | `src/lib/env.ts` | **No other file in `src/` may read `process.env` directly.** |
 | Participant & Diagnostics auth | `withUserAuth` / `withDiagAuth` in `src/lib/auth.ts` | Every participant route (including `/api/ics/[matchId]`) must use `withUserAuth`; every `/api/diag/**` route must use `withDiagAuth`. |
 | OTP verification & phone normalization | `src/lib/otp.ts` | Owns Telnyx Verify API OTP (plus local `otp_codes` fallback), `normalizePhone()`, and per-phone OTP throttling. **Never merge OTP back into `src/lib/notifier.ts`.** |
-| SMS / outbound notifications | `src/lib/notifier.ts` | Pure outbound SMS transport (Textbelt primary, Telnyx fallback, `ConsoleNotifier` in dev) & rate-limited dispatch; zero auth/OTP state. |
+| SMS / outbound notifications | `src/lib/notifier.ts` | Pure outbound SMS transport (Textbelt in prod, `ConsoleNotifier` in dev) & rate-limited dispatch; zero auth/OTP state. |
 | Google Calendar OAuth (read-only free/busy) | `src/lib/google-calendar.ts` | Server-only AES-256-GCM encrypted OAuth (`calendar.freebusy` + `userinfo.email` only). Client-safe links/ICS live in `src/lib/calendar.ts`. |
 | Cafe auto-assignment & rotation | `src/lib/agent/cafes.ts` | Auto-assigns a shuffled Herald Square cafe on match confirmation (no cafe picker UI). **Never import `cafes.ts` or `intros.ts` from `proposals.ts`.** |
 | Onboarding interview & self-bio | `src/lib/agent/interview.ts` | Owns 2-beat conversational wrap-up, bio drafting, and self-authored bio hook extraction (`extractHooksFromSelfBio` preserves user bio verbatim and isolates `privateNote` strictly as `matching_only`). |

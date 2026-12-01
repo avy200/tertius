@@ -149,92 +149,10 @@ export class TextbeltNotifier implements Notifier {
   }
 }
 
-export class TelnyxNotifier implements Notifier {
-  constructor(
-    private apiKey: string,
-    private fromNumber: string,
-    private fetchImpl: typeof fetch = fetch
-  ) {}
-
-  async sendSms(personId: string, phone: string, template: string, text: string) {
-    const allowed = await checkSmsRateLimit(personId);
-    const db = getDb();
-    if (!allowed) {
-      await db.insert(schema.messageLogs).values({
-        personId,
-        channel: "sms",
-        template,
-        bodyPreview: text.slice(0, 160),
-        status: "rate_limited",
-      });
-      return { sent: false, reason: "rate_limited" };
-    }
-
-    // Never spend real Telnyx SMS credits on seeded 555 demo numbers
-    if (/^\+1\d{3}555\d{4}$/.test(phone)) {
-      console.log(`\n📱 [Telnyx Demo Skip -> ${phone} (${personId}) | ${template}]\n   ${text}\n`);
-      return { sent: true };
-    }
-
-    const { smsText, hasLocalhostUrl } = sanitizeSmsTextForCarrier(text);
-    if (hasLocalhostUrl) {
-      console.log(`\n📱 [Telnyx Dev SMS -> ${phone} (${personId}) | ${template}]\n   Sent: ${smsText}\n   Full: ${text}\n`);
-    }
-
-    let res: Response;
-    try {
-      res = await this.fetchImpl("https://api.telnyx.com/v2/messages", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${this.apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: this.fromNumber,
-          to: phone,
-          text: smsText,
-        }),
-        signal: AbortSignal.timeout(10_000),
-      });
-    } catch (err) {
-      console.warn(
-        `[TelnyxNotifier] Network error (${personId} / ${phone}):`,
-        err instanceof Error ? err.message : String(err)
-      );
-      await db.insert(schema.messageLogs).values({
-        personId,
-        channel: "sms",
-        template,
-        bodyPreview: smsText.slice(0, 160),
-        status: "failed",
-      });
-      return { sent: false, reason: "network_error" };
-    }
-
-    const ok = res.ok;
-    if (!ok) {
-      const errBody = await res.text().catch(() => "");
-      console.warn(`[TelnyxNotifier] HTTP ${res.status} (${personId} / ${phone}): ${errBody.slice(0, 300)}`);
-    }
-    await db.insert(schema.messageLogs).values({
-      personId,
-      channel: "sms",
-      template,
-      bodyPreview: smsText.slice(0, 160),
-      status: ok ? "sent" : "failed",
-    });
-
-    return { sent: ok, reason: ok ? undefined : `telnyx_${res.status}` };
-  }
-}
-
 export function getNotifier(): Notifier {
-  const { textbeltApiKey, telnyxApiKey, telnyxFromNumber } = getEnv();
+  const { textbeltApiKey } = getEnv();
   if (textbeltApiKey) {
     return new TextbeltNotifier(textbeltApiKey);
-  }
-  if (telnyxApiKey && telnyxFromNumber) {
-    return new TelnyxNotifier(telnyxApiKey, telnyxFromNumber);
   }
   return new ConsoleNotifier();
 }

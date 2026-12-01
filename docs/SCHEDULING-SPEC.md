@@ -29,7 +29,7 @@ Authoritative specification for how Tertius reads availability, computes 45-minu
    - **Friday empty-window nudge (`sweepAvailabilityNudges` in `/api/cron/daily-sweep`, Vercel Cron `0 13 * * *`):**
      - Runs on **Fridays in `America/New_York`** (`isNyFriday`).
      - Targets **only** members where `shouldSendAvailabilityNudge()` is `true`: `isFriday && status === "active" && optedIn && hasApprovedProfile && !hasConnectedCalendar && manualRuleCount === 0`.
-     - Sends one rate-limited SMS (via Textbelt with Telnyx fallback) with a signed `/availability` link (*"add a window or pause anytime"*).
+     - Sends one rate-limited SMS (via Textbelt) with a signed `/availability` link (*"add a window or pause anytime"*).
      - **Paused / opted-out members** (`status !== "active"`) are strictly excluded from both matching and nudges.
 
 ---

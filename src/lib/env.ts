@@ -27,7 +27,6 @@ export interface EnvConfig {
   tertiusFastEffort: string | undefined;
   telnyxApiKey: string | undefined;
   telnyxVerifyProfileId: string | undefined;
-  telnyxFromNumber: string | undefined;
   textbeltApiKey: string | undefined;
   googleClientId: string | undefined;
   googleClientSecret: string | undefined;
@@ -79,7 +78,6 @@ export function getEnv(): EnvConfig {
     tertiusFastEffort: process.env.TERTIUS_FAST_EFFORT || undefined,
     telnyxApiKey: process.env.TELNYX_API_KEY || undefined,
     telnyxVerifyProfileId: process.env.TELNYX_VERIFY_PROFILE_ID || undefined,
-    telnyxFromNumber: process.env.TELNYX_FROM_NUMBER || undefined,
     textbeltApiKey: process.env.TEXTBELT_API_KEY || undefined,
     googleClientId: process.env.GOOGLE_CLIENT_ID || undefined,
     googleClientSecret: process.env.GOOGLE_CLIENT_SECRET || undefined,
