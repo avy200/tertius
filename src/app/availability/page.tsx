@@ -212,55 +212,49 @@ export default function AvailabilityPage() {
         </div>
       }
       footer={
-        <div className="relative">
-          {toast && (
-            <button
-              type="button"
-              role="alert"
-              onClick={() => setToast(null)}
-              className={`absolute bottom-full left-0 right-0 mb-3 flex items-center justify-between gap-2 border px-3.5 py-2 text-left text-[12px] shadow-lg backdrop-blur-md ${
-                toast.kind === "error"
-                  ? "border-[#e08289]/55 bg-[#160b0f]/95 text-[#f2b8bd]"
-                  : "border-[#73daca]/50 bg-[#081416]/95 text-[#b4efe4]"
-              }`}
-            >
-              <span>{toast.text}</span>
-              <span className="font-dos text-[14px] uppercase opacity-70">×</span>
-            </button>
-          )}
+        mode === "google" && !calendar?.connected && !toast ? undefined : (
+          <div className="relative">
+            {toast && (
+              <button
+                type="button"
+                role="alert"
+                onClick={() => setToast(null)}
+                className={`absolute bottom-full left-0 right-0 mb-3 flex items-center justify-between gap-2 border px-3.5 py-2 text-left text-[12px] shadow-lg backdrop-blur-md ${
+                  toast.kind === "error"
+                    ? "border-[#e08289]/55 bg-[#160b0f]/95 text-[#f2b8bd]"
+                    : "border-[#73daca]/50 bg-[#081416]/95 text-[#b4efe4]"
+                }`}
+              >
+                <span>{toast.text}</span>
+                <span className="font-dos text-[14px] uppercase opacity-70">×</span>
+              </button>
+            )}
 
-          {mode === "google" ? (
-            calendar?.connected ? (
-              <Link href="/home" className="pixel-btn inline-flex items-center justify-center px-4">
-                Done — go to Home
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setMode("manual")}
-                className="pixel-btn-secondary w-full px-4"
-              >
-                Or pick hours manually →
-              </button>
-            )
-          ) : (
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={saveManualHours}
-                disabled={saving}
-                className="pixel-btn flex-1 px-4"
-              >
-                {saving ? "Saving…" : saved ? "Saved" : "Save coffee hours"}
-              </button>
-              {saved && (
-                <Link href="/home" className="pixel-btn-secondary shrink-0 px-4 text-[#73daca]">
-                  Home →
+            {mode === "google" ? (
+              calendar?.connected ? (
+                <Link href="/home" className="pixel-btn inline-flex items-center justify-center px-4">
+                  Done — go to Home
                 </Link>
-              )}
-            </div>
-          )}
-        </div>
+              ) : null
+            ) : (
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={saveManualHours}
+                  disabled={saving}
+                  className="pixel-btn flex-1 px-4"
+                >
+                  {saving ? "Saving…" : saved ? "Saved" : "Save coffee hours"}
+                </button>
+                {saved && (
+                  <Link href="/home" className="pixel-btn-secondary shrink-0 px-4 text-[#73daca]">
+                    Home →
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
+        )
       }
     >
       {mode === "google" ? (
