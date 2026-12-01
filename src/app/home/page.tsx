@@ -66,14 +66,15 @@ export default function HomePage() {
     return () => window.clearInterval(id);
   }, [runningMatch]);
 
-  async function loadMe() {
+  async function loadMe(): Promise<MeData | null> {
     const r = await fetch("/api/me");
     if (r.status === 401) {
       router.push("/");
-      return;
+      return null;
     }
-    const d = await r.json();
+    const d = (await r.json()) as MeData | null;
     if (d) setData(d);
+    return d;
   }
 
   useEffect(() => {
@@ -84,6 +85,7 @@ export default function HomePage() {
   async function triggerDemoMatch() {
     setRunningMatch(true);
     setMatchRunMsg(null);
+    const hadProposalBefore = Boolean(data?.activeProposal);
     try {
       const res = await fetch("/api/demo/run-match", { method: "POST" });
       if (!res.ok) {
@@ -120,7 +122,12 @@ export default function HomePage() {
       await loadMe();
       setMatchRunMsg(`Match run complete (${finalPayload.executedCount ?? 0} actions).`);
     } catch (err) {
-      setMatchRunMsg(err instanceof Error ? err.message : "Matching run failed");
+      const refreshed = await loadMe().catch(() => null);
+      if (refreshed?.activeProposal && !hadProposalBefore) {
+        setMatchRunMsg("Match run complete — your new invite is ready below.");
+      } else {
+        setMatchRunMsg(err instanceof Error ? err.message : "Matching run failed");
+      }
     } finally {
       setRunningMatch(false);
     }

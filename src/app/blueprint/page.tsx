@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 
-type SlideId = "story" | "architecture" | "mind" | "proofs" | "lifecycle";
+type SlideId = "story" | "architecture" | "mind" | "proofs" | "lifecycle" | "cron";
 
 const SLIDES: Array<{ id: SlideId; num: string; label: string; title: string; subtitle: string }> = [
   {
@@ -46,6 +46,14 @@ const SLIDES: Array<{ id: SlideId; num: string; label: string; title: string; su
     title: "State Machines, Privacy & Same-Slot Rescue",
     subtitle:
       "Total, terminating state transitions with Postgres FOR UPDATE serialization, automatic cafe assignment, and 2 → 3 rescue trios.",
+  },
+  {
+    id: "cron",
+    num: "06",
+    label: "Cron",
+    title: "Daily Matching Cron & Autonomous Sweeps",
+    subtitle:
+      "One daily Vercel Cron sweep at 13:00 UTC (8 AM EST / 9 AM EDT) drives timer expirations, Friday availability nudges, and the whole-room matching pass.",
   },
 ];
 
@@ -851,6 +859,153 @@ export default function BlueprintPage() {
                 <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
                   Head back to the sign-in screen, verify with your mobile number, do a 2-minute
                   chat (or write your own bio), and let Tertius find your next coffee.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* SLIDE 06: DAILY MATCHING CRON */}
+        {slide.id === "cron" && (
+          <div className="space-y-4">
+            <div className="pixel-card overflow-x-auto p-4 sm:p-5">
+              <p className="font-dos text-[16px] tracking-[0.14em] text-[#7aa2f7]">
+                VERCEL CRON PIPELINE · GET /API/CRON/DAILY-SWEEP
+              </p>
+              <svg
+                viewBox="0 0 880 290"
+                className="mt-4 w-full min-w-[640px]"
+                role="img"
+                aria-label="Daily matching cron pipeline diagram"
+              >
+                <defs>
+                  <marker id="arrCM" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 Z" fill="#73daca" />
+                  </marker>
+                  <marker id="arrCB" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 Z" fill="#7aa2f7" />
+                  </marker>
+                  <marker id="arrCA" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 Z" fill="#e0af68" />
+                  </marker>
+                </defs>
+
+                {/* Step 0: Vercel Cron Trigger */}
+                <rect x="16" y="42" width="188" height="92" fill="#0d1323" stroke="#7aa2f7" strokeWidth="2" />
+                <text x="30" y="67" fill="#7aa2f7" fontSize="13" fontFamily="monospace" fontWeight="bold">
+                  01 · VERCEL CRON
+                </text>
+                <text x="30" y="88" fill="#e2eaf6" fontSize="11.5" fontFamily="monospace">
+                  vercel.json: 0 13 * * *
+                </text>
+                <text x="30" y="105" fill="#8c9bb8" fontSize="10.5" fontFamily="monospace">
+                  Daily 8am EST / 9am EDT
+                </text>
+                <text x="30" y="122" fill="#73daca" fontSize="10" fontFamily="monospace">
+                  Bearer CRON_SECRET (CT)
+                </text>
+
+                {/* Arrow 1 -> 2 (split into parallel sweeps) */}
+                <line x1="204" y1="74" x2="258" y2="56" stroke="#7aa2f7" strokeWidth="2" markerEnd="url(#arrCB)" />
+                <line x1="204" y1="102" x2="258" y2="124" stroke="#7aa2f7" strokeWidth="2" markerEnd="url(#arrCB)" />
+
+                {/* Step 2A: sweepProposalTimers */}
+                <rect x="262" y="18" width="236" height="66" fill="#0d1323" stroke="#e0af68" strokeWidth="2" />
+                <text x="276" y="40" fill="#e0af68" fontSize="12.5" fontFamily="monospace" fontWeight="bold">
+                  02A · PROPOSAL TIMERS
+                </text>
+                <text x="276" y="58" fill="#e2eaf6" fontSize="10.5" fontFamily="monospace">
+                  24h SMS nudge · 48h FOR UPDATE
+                </text>
+                <text x="276" y="73" fill="#8c9bb8" fontSize="10" fontFamily="monospace">
+                  Expire + release Redis holds
+                </text>
+
+                {/* Step 2B: sweepAvailabilityNudges */}
+                <rect x="262" y="96" width="236" height="66" fill="#0d1323" stroke="#7aa2f7" strokeWidth="2" />
+                <text x="276" y="118" fill="#7aa2f7" fontSize="12.5" fontFamily="monospace" fontWeight="bold">
+                  02B · FRIDAY NUDGES
+                </text>
+                <text x="276" y="136" fill="#e2eaf6" fontSize="10.5" fontFamily="monospace">
+                  Dafny Invariant 8 check
+                </text>
+                <text x="276" y="151" fill="#8c9bb8" fontSize="10" fontFamily="monospace">
+                  Zero next-week slots → 1 SMS
+                </text>
+
+                {/* Arrows 2A/2B -> 3 */}
+                <line x1="498" y1="56" x2="554" y2="82" stroke="#73daca" strokeWidth="2" markerEnd="url(#arrCM)" />
+                <line x1="498" y1="124" x2="554" y2="98" stroke="#73daca" strokeWidth="2" markerEnd="url(#arrCM)" />
+
+                {/* Step 3: runTertiusMatching */}
+                <rect x="558" y="34" width="306" height="110" fill="#0d1323" stroke="#73daca" strokeWidth="2" />
+                <text x="574" y="59" fill="#73daca" fontSize="13" fontFamily="monospace" fontWeight="bold">
+                  03 · RUN TERTIUS MATCHING
+                </text>
+                <text x="574" y="79" fill="#e2eaf6" fontSize="11" fontFamily="monospace">
+                  trigger: daily_cron (bypassDebounce)
+                </text>
+                <text x="574" y="97" fill="#8c9bb8" fontSize="10.5" fontFamily="monospace">
+                  Snapshot → Pass 1 → Slot Bridge → Pass 2
+                </text>
+                <text x="574" y="114" fill="#8c9bb8" fontSize="10.5" fontFamily="monospace">
+                  Verified gate + verbatim quote grounding
+                </text>
+                <text x="574" y="131" fill="#73daca" fontSize="10.5" fontFamily="monospace">
+                  DB commit → Redis holds → Textbelt SMS
+                </text>
+
+                {/* Arrow down from 03 to Notebook & On-Demand bar */}
+                <line x1="711" y1="144" x2="711" y2="192" stroke="#e0af68" strokeWidth="2" markerEnd="url(#arrCA)" />
+                <text x="722" y="173" fill="#e0af68" fontSize="10.5" fontFamily="monospace">
+                  memory + triggers
+                </text>
+
+                {/* Bottom Bar: Notebook & On-Demand Triggers */}
+                <rect x="16" y="196" width="848" height="76" fill="#0b1020" stroke="#2c3e68" strokeWidth="2" />
+                <text x="32" y="220" fill="#e0af68" fontSize="12.5" fontFamily="monospace" fontWeight="bold">
+                  MEMORY &amp; ON-DEMAND TRIGGERS (SAME VERIFIED ENGINE)
+                </text>
+                <text x="32" y="240" fill="#e2eaf6" fontSize="11" fontFamily="monospace">
+                  • Notebook &amp; wake_me: Tertius persists hypotheses &amp; future check-in dates between daily runs
+                </text>
+                <text x="32" y="258" fill="#8c9bb8" fontSize="11" fontFamily="monospace">
+                  • Also callable via POST /api/diag/runs (ops/replay) and /home demo trigger (SSE heartbeat, 300s ceiling)
+                </text>
+              </svg>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              <div className="pixel-card p-4">
+                <p className="font-dos text-[18px] text-[#7aa2f7]">Daily schedule &amp; auth</p>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
+                  Scheduled in <span className="font-mono text-[#e2eaf6]">vercel.json</span> at{" "}
+                  <span className="font-mono text-[#73daca]">0 13 * * *</span> (8:00 AM EST / 9:00
+                  AM EDT) with a 300-second serverless ceiling. Every request is verified with a
+                  length-checked constant-time{" "}
+                  <span className="font-mono text-[#e2eaf6]">CRON_SECRET</span> check.
+                </p>
+              </div>
+              <div className="pixel-card p-4">
+                <p className="font-dos text-[18px] text-[#e0af68]">Parallel safety sweeps</p>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
+                  Before matching starts,{" "}
+                  <span className="font-mono text-[#e2eaf6]">sweepProposalTimers()</span> sends 24h
+                  nudges and atomically expires 48h stale invites under{" "}
+                  <span className="font-mono text-[#e2eaf6]">FOR UPDATE</span> (freeing Redis slot
+                  holds). In parallel,{" "}
+                  <span className="font-mono text-[#e2eaf6]">sweepAvailabilityNudges()</span> runs
+                  Dafny Invariant 8 on Fridays.
+                </p>
+              </div>
+              <div className="pixel-card p-4">
+                <p className="font-dos text-[18px] text-[#73daca]">Cadence &amp; notebook</p>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
+                  The daily cron bypasses the short-window debounce so the room is always evaluated
+                  fresh once per morning. If no strong match exists yet, Tertius chooses{" "}
+                  <span className="font-mono text-[#e2eaf6]">wait</span> or{" "}
+                  <span className="font-mono text-[#e2eaf6]">wake_me</span> and writes a note to its
+                  persistent notebook for tomorrow&apos;s run.
                 </p>
               </div>
             </div>
