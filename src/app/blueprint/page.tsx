@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 
-type SlideId = "story" | "architecture" | "mind" | "proofs" | "lifecycle" | "matching";
+type SlideId = "story" | "architecture" | "mind" | "proofs" | "lifecycle" | "matching" | "admin";
 
 const SLIDES: Array<{ id: SlideId; num: string; label: string; title: string; subtitle: string }> = [
   {
@@ -54,6 +54,14 @@ const SLIDES: Array<{ id: SlideId; num: string; label: string; title: string; su
     title: "Fuzzy Relational Matching Meets Deterministic Code",
     subtitle:
       "Human chemistry is non-linear; calendar math is rigid. Tertius lets an LLM make the fuzzy relational leap, then locks every slot, cap, and quote in verified TypeScript.",
+  },
+  {
+    id: "admin",
+    num: "07",
+    label: "Admin API",
+    title: "Diagnostics & Ops Admin API (/api/diag/**)",
+    subtitle:
+      "12 bearer-authenticated endpoints for live health, room snapshots, dry-run validation, run provenance & replay, and match analytics — statically barred from reading private interview transcripts.",
   },
 ];
 
@@ -1086,6 +1094,139 @@ export default function BlueprintPage() {
                   nothing falls through the cracks.
                 </p>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* SLIDE 07: ADMIN / DIAGNOSTICS API */}
+        {slide.id === "admin" && (
+          <div className="space-y-4">
+            {/* Auth & Privacy Guarantees */}
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              <div className="pixel-card p-4">
+                <span className="pixel-chip pixel-chip-mint">Constant-Time Bearer Auth</span>
+                <p className="font-dos mt-2.5 text-[18px] text-[#e2eaf6]">withDiagAuth wrapper</p>
+                <p className="mt-1 text-[12px] leading-relaxed text-[#8c9bb8]">
+                  Every <span className="font-mono text-[#e2eaf6]">/api/diag/**</span> route is
+                  wrapped in <span className="font-mono text-[#73daca]">withDiagAuth</span>{" "}
+                  (statically enforced by <span className="font-mono text-[#e2eaf6]">architecture.spec.ts</span>).
+                  Validates <span className="font-mono text-[#e2eaf6]">Authorization: Bearer &lt;DIAG_TOKEN&gt;</span>{" "}
+                  with length-checked constant-time equality; fails closed with{" "}
+                  <span className="font-mono text-[#e2eaf6]">404</span> if{" "}
+                  <span className="font-mono text-[#e2eaf6]">DIAG_ENABLED</span> is off.
+                </p>
+              </div>
+              <div className="pixel-card p-4">
+                <span className="pixel-chip pixel-chip-amber">Transcript Firewall</span>
+                <p className="font-dos mt-2.5 text-[18px] text-[#e2eaf6]">Zero raw chat access</p>
+                <p className="mt-1 text-[12px] leading-relaxed text-[#8c9bb8]">
+                  A static architecture law guarantees no route under{" "}
+                  <span className="font-mono text-[#e2eaf6]">/api/diag/**</span> can ever query or
+                  return <span className="font-mono text-[#e0af68]">interview_turns</span>. Ops can
+                  inspect approved profiles, slots, and run provenance without ever reading private
+                  onboarding conversations.
+                </p>
+              </div>
+              <div className="pixel-card p-4">
+                <span className="pixel-chip pixel-chip-blue">Quick Start (curl)</span>
+                <pre className="mt-2.5 overflow-x-auto border border-[#243154] bg-[#06080f] p-2.5 font-mono text-[11px] leading-relaxed text-[#73daca]">
+{`curl -s https://tertius-one.vercel.app/api/diag/health \\
+  -H "Authorization: Bearer $DIAG_TOKEN"`}
+                </pre>
+                <p className="mt-1.5 text-[11.5px] text-[#8c9bb8]">
+                  Same bearer header works across all 12 endpoints below.
+                </p>
+              </div>
+            </div>
+
+            {/* 12 Endpoints Reference Table */}
+            <div className="pixel-card overflow-x-auto p-4 sm:p-5">
+              <p className="font-dos text-[16px] uppercase tracking-[0.14em] text-[#7aa2f7]">
+                All 12 Admin / Diagnostics Endpoints
+              </p>
+              <table className="mt-3 w-full min-w-[640px] border-collapse text-left text-[12px]">
+                <thead>
+                  <tr className="border-b border-[#243154] font-dos text-[14px] uppercase tracking-[0.08em] text-[#8c9bb8]">
+                    <th className="py-2 pr-3">Method</th>
+                    <th className="py-2 pr-3">Endpoint</th>
+                    <th className="py-2">What It Returns / Does</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#1e2a4a]/80">
+                  {[
+                    {
+                      m: "GET",
+                      p: "/api/diag/health",
+                      d: "Postgres + Redis ping, missing env summary, git commit SHA, compiled mindprint version & timestamp.",
+                    },
+                    {
+                      m: "GET",
+                      p: "/api/diag/snapshot",
+                      d: "Exact anonymized whole-room snapshot + deterministic snapshotHash that Tertius Pass 1 sees.",
+                    },
+                    {
+                      m: "GET",
+                      p: "/api/diag/slots",
+                      d: "Computed 45-min free slots (with 15-min walk buffers & 4-week caps) for any ?members=id1,id2.",
+                    },
+                    {
+                      m: "POST",
+                      p: "/api/diag/validate",
+                      d: "Dry-runs candidate DecideOutput JSON through Zod + domain.ts + verbatim quote verification without writing.",
+                    },
+                    {
+                      m: "GET / POST",
+                      p: "/api/diag/runs",
+                      d: "GET lists latest 25 agent_runs (cost, model, counts). POST triggers a live or dryRun matching pass.",
+                    },
+                    {
+                      m: "GET",
+                      p: "/api/diag/runs/[id]",
+                      d: "Full provenance artifact for one run: input snapshot, Pass 1 shortlist, computed slots, Pass 2 output, rejections.",
+                    },
+                    {
+                      m: "POST",
+                      p: "/api/diag/runs/[id]/replay",
+                      d: "Replays a historical run against its exact frozen snapshot (optionally with an override model) in dry-run mode.",
+                    },
+                    {
+                      m: "GET",
+                      p: "/api/diag/users",
+                      d: "Directory of all participants (status, team, bio approval, calendar sync, weekly chat counts — zero raw transcripts).",
+                    },
+                    {
+                      m: "GET",
+                      p: "/api/diag/users/[id]",
+                      d: "Single participant inspect: approved profile fields, availability rules, bookings, and recent notifications.",
+                    },
+                    {
+                      m: "GET",
+                      p: "/api/diag/matches",
+                      d: "All matches with member IDs, status, slot, assigned cafe, rationale quotes, and proposal state.",
+                    },
+                    {
+                      m: "GET",
+                      p: "/api/diag/reports/matches",
+                      d: "Aggregated funnel analytics (?from=&to=): status counts, acceptance rate, avg hours to confirm, pair vs trio, spark score.",
+                    },
+                    {
+                      m: "GET",
+                      p: "/api/diag/logs/matching",
+                      d: "Chronological matching audit log combining recent agent_runs, notebook entries, and outbound SMS delivery logs.",
+                    },
+                  ].map((row) => (
+                    <tr key={row.p} className="align-top">
+                      <td className="py-2 pr-3 font-mono text-[11px] font-semibold text-[#73daca] whitespace-nowrap">
+                        {row.m}
+                      </td>
+                      <td className="py-2 pr-3 font-mono text-[11.5px] text-[#e2eaf6] whitespace-nowrap">
+                        {row.p}
+                      </td>
+                      <td className="py-2 text-[#8c9bb8] leading-relaxed">{row.d}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         )}
