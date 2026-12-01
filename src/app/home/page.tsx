@@ -172,6 +172,9 @@ export default function HomePage() {
   const hasManualHours = data.availabilityRules.length > 0;
   const needsHours = !hasCalendar && !hasManualHours;
   const isPaused = data.person.status === "paused";
+  const hasUpcomingMatch = data.matches.some(
+    (m) => getMeetingPhase(m.status, Date.now(), m.slotUtc ? Date.parse(m.slotUtc) : 0) === "upcoming"
+  );
   const isReadyAndQuiet =
     !isPaused && !needsProfile && !needsHours && !data.activeProposal && data.matches.length === 0;
 
@@ -231,7 +234,10 @@ export default function HomePage() {
             </div>
           )}
 
-          {!isPaused && !needsProfile && !needsHours && (!data.activeProposal || runningMatch) && (
+          {!isPaused &&
+            !needsProfile &&
+            !needsHours &&
+            ((!data.activeProposal && !hasUpcomingMatch) || runningMatch) && (
             <div className="mt-4 border-t border-[#1e2a4a]/80 pt-3.5">
               <button
                 type="button"
