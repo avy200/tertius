@@ -4,6 +4,8 @@ import { eq } from "drizzle-orm";
 import { withUserAuth } from "@/lib/auth";
 import { runTertiusMatching } from "@/lib/agent/runner";
 
+export const maxDuration = 300;
+
 const DEMO_ALLOWED_PHONE = "+16464152245";
 
 export const POST = withUserAuth(async (_req: Request, personId: string) => {

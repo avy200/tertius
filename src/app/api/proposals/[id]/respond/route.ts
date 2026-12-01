@@ -8,6 +8,8 @@ import { getNotifier } from "@/lib/notifier";
 import { formatSlot } from "@/lib/time";
 import { z } from "zod";
 
+export const maxDuration = 120;
+
 const BodySchema = z.object({
   action: z.enum(["accept", "other_time", "pass"]),
 });

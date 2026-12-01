@@ -3,6 +3,8 @@ import { withUserAuth } from "@/lib/auth";
 import { cancelConfirmedMatch } from "@/lib/agent/proposals";
 import { rescueCancelledSlot } from "@/lib/agent/runner";
 
+export const maxDuration = 120;
+
 export const POST = withUserAuth(
   async (_req: Request, personId: string, context: { params: Promise<{ id: string }> }) => {
     try {

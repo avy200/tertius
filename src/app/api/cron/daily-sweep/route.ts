@@ -4,6 +4,8 @@ import { sweepProposalTimers } from "@/lib/agent/proposals";
 import { runTertiusMatching, sweepAvailabilityNudges } from "@/lib/agent/runner";
 import { getEnv, hasLlmCredentials } from "@/lib/env";
 
+export const maxDuration = 300;
+
 export async function GET(req: Request) {
   const { cronSecret, appUrl } = getEnv();
   const auth = req.headers.get("authorization") ?? "";

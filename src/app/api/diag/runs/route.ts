@@ -4,6 +4,8 @@ import { getDb, schema } from "@/db";
 import { desc } from "drizzle-orm";
 import { runTertiusMatching } from "@/lib/agent/runner";
 
+export const maxDuration = 300;
+
 export const GET = withDiagAuth(async () => {
   const db = getDb();
   const runs = await db
