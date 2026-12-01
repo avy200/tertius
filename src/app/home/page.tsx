@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 
 interface MeData {
-  person: { id: string; name: string; role: string; team: string; status: string };
+  person: { id: string; name: string; role: string; team: string; phone?: string; status: string };
   profile: { version: number; approvedAt: string | null } | null;
   availabilityRules: Array<{ weekday: number; startLocal: string; endLocal: string }>;
   calendar?: {
@@ -40,21 +40,39 @@ export default function HomePage() {
   const router = useRouter();
   const [data, setData] = useState<MeData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [runningMatch, setRunningMatch] = useState(false);
+  const [matchRunMsg, setMatchRunMsg] = useState<string | null>(null);
+
+  async function loadMe() {
+    const r = await fetch("/api/me");
+    if (r.status === 401) {
+      router.push("/");
+      return;
+    }
+    const d = await r.json();
+    if (d) setData(d);
+  }
 
   useEffect(() => {
-    fetch("/api/me")
-      .then((r) => {
-        if (r.status === 401) {
-          router.push("/");
-          return null;
-        }
-        return r.json();
-      })
-      .then((d) => {
-        if (d) setData(d);
-      })
-      .finally(() => setLoading(false));
+    loadMe().finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
+
+  async function triggerDemoMatch() {
+    setRunningMatch(true);
+    setMatchRunMsg(null);
+    try {
+      const res = await fetch("/api/demo/run-match", { method: "POST" });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error ?? "Matching run failed");
+      await loadMe();
+      setMatchRunMsg(`Match run complete (${body.executedCount ?? 0} actions).`);
+    } catch (err) {
+      setMatchRunMsg(err instanceof Error ? err.message : "Matching run failed");
+    } finally {
+      setRunningMatch(false);
+    }
+  }
 
   if (loading || !data) {
     return (
@@ -128,6 +146,22 @@ export default function HomePage() {
                 {hasCalendar ? "Calendar live" : "Coffee hours set"}
               </span>
               <span>Nothing on the books yet</span>
+            </div>
+          )}
+
+          {data.person.phone === "+16464152245" && !needsProfile && !needsHours && (
+            <div className="mt-4 border-t border-[#1e2a4a]/80 pt-3.5">
+              <button
+                type="button"
+                onClick={triggerDemoMatch}
+                disabled={runningMatch}
+                className="pixel-btn-secondary w-full px-4 text-[#73daca] sm:w-auto"
+              >
+                {runningMatch ? "Running matching…" : "Run matching now (demo)"}
+              </button>
+              {matchRunMsg && (
+                <p className="mt-2 text-[12px] text-[#8c9bb8]">{matchRunMsg}</p>
+              )}
             </div>
           )}
         </section>
