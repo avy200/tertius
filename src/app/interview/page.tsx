@@ -290,13 +290,13 @@ export default function InterviewPage() {
       }
 
       setStreamingReply("");
-      if (finalReply) {
-        setTurns((prev) => [...prev, { role: "assistant", content: finalReply }]);
-      }
       if (isDone) {
         setSending(false);
         setShowWrapUpModal(true);
         return;
+      }
+      if (finalReply) {
+        setTurns((prev) => [...prev, { role: "assistant", content: finalReply }]);
       }
     } catch (err) {
       setStreamingReply("");

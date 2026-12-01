@@ -107,11 +107,13 @@ export const POST = withUserAuth(async (req, personId) => {
               undefined,
               { roomThemes }
             );
-            await db.insert(schema.interviewTurns).values({
-              personId,
-              role: "assistant",
-              content: turnResult.reply,
-            });
+            if (!turnResult.done) {
+              await db.insert(schema.interviewTurns).values({
+                personId,
+                role: "assistant",
+                content: turnResult.reply,
+              });
+            }
             send({
               type: "done",
               reply: turnResult.reply,
@@ -140,11 +142,13 @@ export const POST = withUserAuth(async (req, personId) => {
     }
 
     const turnResult = await generateInterviewReply(person, turns, undefined, { roomThemes });
-    await db.insert(schema.interviewTurns).values({
-      personId,
-      role: "assistant",
-      content: turnResult.reply,
-    });
+    if (!turnResult.done) {
+      await db.insert(schema.interviewTurns).values({
+        personId,
+        role: "assistant",
+        content: turnResult.reply,
+      });
+    }
 
     return NextResponse.json({
       reply: turnResult.reply,
