@@ -17,14 +17,14 @@ const ProfileSaveSchema = z.object({
     .array(
       z.object({
         key: z.string().min(1),
-        value: z.string().min(1).max(600),
+        value: z.string().trim().min(1).max(2000),
         visibility: z.enum(["shareable", "matching_only"]),
       })
     )
     .optional(),
   selfAuthored: z.boolean().optional(),
   reextractHooks: z.boolean().optional(),
-  privateNote: z.string().trim().max(600).optional(),
+  privateNote: z.string().trim().max(1500).optional(),
   approve: z.boolean().default(true),
 });
 
