@@ -349,73 +349,52 @@ export default function BlueprintPage() {
 
         {/* SLIDE 02: INTERACTIVE ARCHITECTURE & MIT AXIOMATIC DESIGN MATRIX */}
         {slide.id === "architecture" && (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            {/* Interactive 7-Layer Stack + 7x7 Lower-Triangular Matrix */}
-            <div className="pixel-card p-4 sm:p-5 lg:col-span-7">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-dos text-[19px] uppercase tracking-[0.1em] text-[#73daca]">
-                  Click any layer to inspect
-                </h2>
-                <span className="text-[11px] text-[#8c9bb8]">∀ i &lt; j, M[i][j] = 0</span>
-              </div>
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+              {/* Left: 7x7 Lower-Triangular Matrix */}
+              <div className="pixel-card flex flex-col justify-between p-4 sm:p-5 lg:col-span-5">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="font-dos text-[19px] uppercase tracking-[0.1em] text-[#73daca]">
+                      7×7 Adjacency Matrix
+                    </h2>
+                    <span className="text-[11px] text-[#8c9bb8]">∀ i &lt; j, M[i][j] = 0</span>
+                  </div>
+                  <p className="mt-1 text-[11.5px] text-[#8c9bb8]">
+                    Strictly lower-triangular proof — click any row to inspect.
+                  </p>
+                </div>
 
-              <div className="mt-3 space-y-1.5">
-                {DP_LAYERS.map((layer) => {
-                  const isSelected = layer.index === selectedDp;
-                  const canDepend = layer.index < selectedDp;
-                  return (
-                    <button
-                      key={layer.dp}
-                      type="button"
-                      onClick={() => setSelectedDp(layer.index)}
-                      className={`flex w-full items-center justify-between gap-3 border px-3.5 py-2.5 text-left transition ${
-                        isSelected
-                          ? "border-[#73daca] bg-[#73daca]/15"
-                          : canDepend
-                            ? "border-[#7aa2f7]/50 bg-[#7aa2f7]/8"
-                            : "border-[#243154] bg-[#06080f]/80 hover:border-[#7aa2f7]/60"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span
-                          className="font-dos text-[18px] font-bold"
-                          style={{ color: layer.color }}
-                        >
-                          {layer.dp}
-                        </span>
-                        <span className="text-[13px] text-[#e2eaf6]">{layer.name}</span>
-                      </div>
-                      <span className="font-dos text-[14px] uppercase tracking-[0.08em] text-[#8c9bb8]">
-                        {isSelected ? "selected" : canDepend ? "allowed dep" : "blocked ↑"}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Compact 7x7 Matrix Visual */}
-              <div className="mt-4 border-t border-[#243154] pt-3">
-                <p className="font-dos text-[15px] uppercase tracking-[0.1em] text-[#8c9bb8]">
-                  7×7 Adjacency Matrix (Lower-Triangular Proof)
-                </p>
-                <div className="mt-2 grid grid-cols-8 gap-1 text-center font-dos text-[13px]">
+                <div className="mt-4 grid grid-cols-8 gap-1 text-center font-dos text-[14px]">
                   <div />
                   {DP_LAYERS.map((l) => (
-                    <div key={`h-${l.dp}`} className="text-[#8c9bb8]">
+                    <div key={`h-${l.dp}`} className="py-1 text-[#8c9bb8]">
                       {l.dp}
                     </div>
                   ))}
                   {DP_LAYERS.map((row) => (
                     <div key={`r-${row.dp}`} className="contents">
-                      <div className="text-left text-[#8c9bb8]">{row.dp}</div>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDp(row.index)}
+                        className={`py-1.5 text-left transition ${
+                          row.index === selectedDp
+                            ? "text-[#73daca]"
+                            : "text-[#8c9bb8] hover:text-[#e2eaf6]"
+                        }`}
+                      >
+                        {row.dp}
+                      </button>
                       {DP_LAYERS.map((col) => {
                         const upper = col.index > row.index;
                         const diag = col.index === row.index;
                         const hi = row.index === selectedDp;
                         return (
-                          <div
+                          <button
                             key={`${row.dp}-${col.dp}`}
-                            className={`py-0.5 ${
+                            type="button"
+                            onClick={() => setSelectedDp(row.index)}
+                            className={`py-1.5 transition ${
                               upper
                                 ? "bg-[#06080f] text-[#3a486b]"
                                 : diag
@@ -428,27 +407,81 @@ export default function BlueprintPage() {
                             }`}
                           >
                             {upper ? "0" : diag ? "■" : "✓"}
-                          </div>
+                          </button>
                         );
                       })}
                     </div>
                   ))}
                 </div>
               </div>
+
+              {/* Right: Interactive 7-Layer Stack */}
+              <div className="pixel-card p-4 sm:p-5 lg:col-span-7">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-dos text-[19px] uppercase tracking-[0.1em] text-[#73daca]">
+                    Layers (DP1–DP7)
+                  </h2>
+                  <span className="text-[11px] text-[#8c9bb8]">Click any layer to inspect</span>
+                </div>
+
+                <div className="mt-3 space-y-1.5">
+                  {DP_LAYERS.map((layer) => {
+                    const isSelected = layer.index === selectedDp;
+                    const canDepend = layer.index < selectedDp;
+                    return (
+                      <button
+                        key={layer.dp}
+                        type="button"
+                        onClick={() => setSelectedDp(layer.index)}
+                        className={`flex w-full items-center justify-between gap-3 border px-3.5 py-2 text-left transition ${
+                          isSelected
+                            ? "border-[#73daca] bg-[#73daca]/15"
+                            : canDepend
+                              ? "border-[#7aa2f7]/50 bg-[#7aa2f7]/8"
+                              : "border-[#243154] bg-[#06080f]/80 hover:border-[#7aa2f7]/60"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span
+                            className="font-dos text-[18px] font-bold"
+                            style={{ color: layer.color }}
+                          >
+                            {layer.dp}
+                          </span>
+                          <span className="text-[13px] text-[#e2eaf6]">{layer.name}</span>
+                        </div>
+                        <span className="font-dos text-[14px] uppercase tracking-[0.08em] text-[#8c9bb8]">
+                          {isSelected ? "selected" : canDepend ? "allowed dep" : "blocked ↑"}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
 
-            {/* Selected Layer Inspector */}
-            <div className="pixel-panel flex flex-col justify-between p-5 lg:col-span-5">
-              <div>
-                <span className="pixel-chip pixel-chip-mint">{activeLayer.dp} Inspector</span>
-                <h3 className="phosphor font-dos mt-3 text-[26px] leading-tight text-[#e2eaf6]">
-                  {activeLayer.name}
-                </h3>
-                <p className="mt-2 text-[12.5px] leading-relaxed text-[#e2eaf6]/90">
-                  {activeLayer.fr}
-                </p>
+            {/* Bottom: Full-Width Selected Layer Inspector */}
+            <div className="pixel-panel p-5">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
+                <div className="md:col-span-7">
+                  <span className="pixel-chip pixel-chip-mint">{activeLayer.dp} Inspector</span>
+                  <h3 className="phosphor font-dos mt-2.5 text-[26px] leading-tight text-[#e2eaf6]">
+                    {activeLayer.name}
+                  </h3>
+                  <p className="mt-2 text-[12.5px] leading-relaxed text-[#e2eaf6]/90">
+                    {activeLayer.fr}
+                  </p>
+                  <div className="mt-3.5 border-t border-[#243154] pt-3">
+                    <p className="font-dos text-[15px] uppercase tracking-[0.1em] text-[#e0af68]">
+                      Computed Constraint
+                    </p>
+                    <p className="mt-1 text-[12px] leading-relaxed text-[#8c9bb8]">
+                      {activeLayer.rule}
+                    </p>
+                  </div>
+                </div>
 
-                <div className="mt-4 border-t border-[#243154] pt-3">
+                <div className="md:col-span-5 md:border-l md:border-[#243154] md:pl-5">
                   <p className="font-dos text-[15px] uppercase tracking-[0.1em] text-[#7aa2f7]">
                     Authoritative Files
                   </p>
@@ -462,15 +495,6 @@ export default function BlueprintPage() {
                       </li>
                     ))}
                   </ul>
-                </div>
-
-                <div className="mt-4 border-t border-[#243154] pt-3">
-                  <p className="font-dos text-[15px] uppercase tracking-[0.1em] text-[#e0af68]">
-                    Computed Constraint
-                  </p>
-                  <p className="mt-1.5 text-[12px] leading-relaxed text-[#8c9bb8]">
-                    {activeLayer.rule}
-                  </p>
                 </div>
               </div>
             </div>
@@ -598,8 +622,9 @@ export default function BlueprintPage() {
                 <p className="font-dos text-[18px] text-[#e0af68]">Why split modalities?</p>
                 <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
                   Structural noninterference: the Interview Modality physically cannot query
-                  snapshots, proposals, or other people&apos;s profiles — making accidental
-                  cross-user leakage impossible by construction.
+                  snapshots, proposals, names, or individual profiles — it only receives a flat
+                  list of anonymized topic tags (the room theme cloud) as a subtle compass, making
+                  accidental cross-user leakage impossible by construction.
                 </p>
               </div>
             </div>
