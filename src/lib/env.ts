@@ -28,6 +28,7 @@ export interface EnvConfig {
   telnyxApiKey: string | undefined;
   telnyxVerifyProfileId: string | undefined;
   telnyxFromNumber: string | undefined;
+  textbeltApiKey: string | undefined;
   googleClientId: string | undefined;
   googleClientSecret: string | undefined;
   googleRedirectUri: string;
@@ -79,6 +80,7 @@ export function getEnv(): EnvConfig {
     telnyxApiKey: process.env.TELNYX_API_KEY || undefined,
     telnyxVerifyProfileId: process.env.TELNYX_VERIFY_PROFILE_ID || undefined,
     telnyxFromNumber: process.env.TELNYX_FROM_NUMBER || undefined,
+    textbeltApiKey: process.env.TEXTBELT_API_KEY || undefined,
     googleClientId: process.env.GOOGLE_CLIENT_ID || undefined,
     googleClientSecret: process.env.GOOGLE_CLIENT_SECRET || undefined,
     googleRedirectUri:

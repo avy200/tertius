@@ -16,7 +16,8 @@ import {
 import { extractJsonFromText } from "@/lib/model";
 import { validateActionAgainstSnapshot } from "@/lib/agent/validate";
 import { signToken, verifyToken } from "@/lib/auth";
-import { normalizePhone } from "@/lib/otp";
+import { normalizePhone, TelnyxOtpVerifier } from "@/lib/otp";
+import { sanitizeSmsTextForCarrier } from "@/lib/notifier";
 import type { RoomSnapshot } from "@/lib/agent/snapshot";
 
 const BASE_SNAPSHOT: RoomSnapshot = {
@@ -269,5 +270,46 @@ describe("I/O Boundary Contract Tests (Tertius JSON Schemas)", () => {
     expect(normalizePhone("1234567890")).toBeNull();
     expect(normalizePhone("(646)111-2222")).toBeNull();
     expect(normalizePhone("555-0100")).toBeNull();
+  });
+
+  it("TelnyxOtpVerifier sends and verifies codes against the Telnyx Verify API contract", async () => {
+    const calls: Array<{ url: string; body: Record<string, unknown> }> = [];
+    const fakeFetch: typeof fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      calls.push({ url, body: JSON.parse(String(init?.body ?? "{}")) });
+      if (url.endsWith("/actions/verify")) {
+        return new Response(JSON.stringify({ data: { response_code: "accepted" } }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ data: { id: "ver_123" } }), { status: 200 });
+    }) as typeof fetch;
+
+    const verifier = new TelnyxOtpVerifier("KEY_TEST", "PROF_TEST", fakeFetch);
+    const sendRes = await verifier.sendVerificationCode("+16464152245");
+    expect(sendRes.sent).toBe(true);
+    expect(calls[0].url).toBe("https://api.telnyx.com/v2/verifications/sms");
+    expect(calls[0].body).toEqual({
+      phone_number: "+16464152245",
+      verify_profile_id: "PROF_TEST",
+    });
+
+    const ok = await verifier.verifyCode("+16464152245", "123456");
+    expect(ok).toBe(true);
+    expect(calls[1].url).toContain("%2B16464152245/actions/verify");
+    expect(calls[1].body).toEqual({ code: "123456", verify_profile_id: "PROF_TEST" });
+  });
+
+  it("sanitizeSmsTextForCarrier strips localhost URLs in dev while preserving HTTPS prod links", () => {
+    const dev = sanitizeSmsTextForCarrier(
+      "Tertius found you a match. Accept: http://localhost:3000/proposal/p_1?t=abc"
+    );
+    expect(dev.hasLocalhostUrl).toBe(true);
+    expect(dev.smsText).not.toContain("localhost");
+    expect(dev.smsText).toContain("open Tertius to view");
+
+    const prod = sanitizeSmsTextForCarrier(
+      "Tertius found you a match. Accept: https://tertius.app/proposal/p_1?t=abc"
+    );
+    expect(prod.hasLocalhostUrl).toBe(false);
+    expect(prod.smsText).toContain("https://tertius.app/proposal/p_1?t=abc");
   });
 });

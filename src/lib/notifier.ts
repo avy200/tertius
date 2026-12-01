@@ -46,10 +46,30 @@ class ConsoleNotifier implements Notifier {
   }
 }
 
-class TelnyxNotifier implements Notifier {
+/**
+ * US mobile carriers silently drop SMS containing http://localhost links.
+ * In local dev, keep the real SMS carrier-safe while logging the full local link.
+ */
+export function sanitizeSmsTextForCarrier(text: string): {
+  smsText: string;
+  hasLocalhostUrl: boolean;
+} {
+  const hasLocalhostUrl = /https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\S*/i.test(text);
+  const smsText = hasLocalhostUrl
+    ? text
+        .replace(
+          /\s*:?\s*https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\S*/gi,
+          " — open Tertius to view."
+        )
+        .trim()
+    : text;
+  return { smsText, hasLocalhostUrl };
+}
+
+export class TextbeltNotifier implements Notifier {
   constructor(
     private apiKey: string,
-    private fromNumber: string
+    private fetchImpl: typeof fetch = fetch
   ) {}
 
   async sendSms(personId: string, phone: string, template: string, text: string) {
@@ -66,25 +86,92 @@ class TelnyxNotifier implements Notifier {
       return { sent: false, reason: "rate_limited" };
     }
 
-    // US mobile carriers silently drop SMS containing http://localhost links even when Telnyx returns 200.
-    // In local dev, keep the real SMS carrier-safe and print the clickable local link to server logs.
-    const hasLocalhostUrl = /https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\S*/i.test(text);
-    const smsText = hasLocalhostUrl
-      ? text
-          .replace(
-            /\s*:?\s*https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\S*/gi,
-            " — open Tertius to view."
-          )
-          .trim()
-      : text;
+    const { smsText, hasLocalhostUrl } = sanitizeSmsTextForCarrier(text);
+    if (hasLocalhostUrl) {
+      console.log(`\n📱 [Textbelt Dev SMS -> ${phone} (${personId}) | ${template}]\n   Sent: ${smsText}\n   Full: ${text}\n`);
+    }
 
+    let res: Response;
+    try {
+      res = await this.fetchImpl("https://textbelt.com/text", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone,
+          message: smsText,
+          key: this.apiKey,
+        }),
+        signal: AbortSignal.timeout(10_000),
+      });
+    } catch (err) {
+      console.warn(
+        `[TextbeltNotifier] Network error (${personId} / ${phone}):`,
+        err instanceof Error ? err.message : String(err)
+      );
+      await db.insert(schema.messageLogs).values({
+        personId,
+        channel: "sms",
+        template,
+        bodyPreview: smsText.slice(0, 160),
+        status: "failed",
+      });
+      return { sent: false, reason: "network_error" };
+    }
+
+    let parsed: { success?: boolean; error?: string; quotaRemaining?: number } = {};
+    try {
+      parsed = (await res.json()) as { success?: boolean; error?: string; quotaRemaining?: number };
+    } catch {
+      // ignore non-JSON body
+    }
+
+    const ok = res.ok && parsed.success === true;
+    if (!ok) {
+      console.warn(
+        `[TextbeltNotifier] Failed (${personId} / ${phone}): HTTP ${res.status} ${parsed.error ?? ""}`
+      );
+    }
+    await db.insert(schema.messageLogs).values({
+      personId,
+      channel: "sms",
+      template,
+      bodyPreview: smsText.slice(0, 160),
+      status: ok ? "sent" : "failed",
+    });
+
+    return { sent: ok, reason: ok ? undefined : (parsed.error ?? `textbelt_${res.status}`) };
+  }
+}
+
+export class TelnyxNotifier implements Notifier {
+  constructor(
+    private apiKey: string,
+    private fromNumber: string,
+    private fetchImpl: typeof fetch = fetch
+  ) {}
+
+  async sendSms(personId: string, phone: string, template: string, text: string) {
+    const allowed = await checkSmsRateLimit(personId);
+    const db = getDb();
+    if (!allowed) {
+      await db.insert(schema.messageLogs).values({
+        personId,
+        channel: "sms",
+        template,
+        bodyPreview: text.slice(0, 160),
+        status: "rate_limited",
+      });
+      return { sent: false, reason: "rate_limited" };
+    }
+
+    const { smsText, hasLocalhostUrl } = sanitizeSmsTextForCarrier(text);
     if (hasLocalhostUrl) {
       console.log(`\n📱 [Telnyx Dev SMS -> ${phone} (${personId}) | ${template}]\n   Sent: ${smsText}\n   Full: ${text}\n`);
     }
 
     let res: Response;
     try {
-      res = await fetch("https://api.telnyx.com/v2/messages", {
+      res = await this.fetchImpl("https://api.telnyx.com/v2/messages", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${this.apiKey}`,
@@ -130,7 +217,10 @@ class TelnyxNotifier implements Notifier {
 }
 
 export function getNotifier(): Notifier {
-  const { telnyxApiKey, telnyxFromNumber } = getEnv();
+  const { textbeltApiKey, telnyxApiKey, telnyxFromNumber } = getEnv();
+  if (textbeltApiKey) {
+    return new TextbeltNotifier(textbeltApiKey);
+  }
   if (telnyxApiKey && telnyxFromNumber) {
     return new TelnyxNotifier(telnyxApiKey, telnyxFromNumber);
   }

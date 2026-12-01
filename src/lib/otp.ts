@@ -94,14 +94,15 @@ class LocalOtpVerifier implements OtpVerifier {
   }
 }
 
-class TelnyxOtpVerifier implements OtpVerifier {
+export class TelnyxOtpVerifier implements OtpVerifier {
   constructor(
     private apiKey: string,
-    private verifyProfileId: string
+    private verifyProfileId: string,
+    private fetchImpl: typeof fetch = fetch
   ) {}
 
   async sendVerificationCode(phone: string) {
-    const res = await fetch("https://api.telnyx.com/v2/verifications/sms", {
+    const res = await this.fetchImpl("https://api.telnyx.com/v2/verifications/sms", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${this.apiKey}`,
@@ -111,12 +112,13 @@ class TelnyxOtpVerifier implements OtpVerifier {
         phone_number: phone,
         verify_profile_id: this.verifyProfileId,
       }),
+      signal: AbortSignal.timeout(10_000),
     });
     return { sent: res.ok };
   }
 
   async verifyCode(phone: string, code: string) {
-    const res = await fetch(
+    const res = await this.fetchImpl(
       `https://api.telnyx.com/v2/verifications/by_phone_number/${encodeURIComponent(phone)}/actions/verify`,
       {
         method: "POST",
@@ -128,6 +130,7 @@ class TelnyxOtpVerifier implements OtpVerifier {
           code,
           verify_profile_id: this.verifyProfileId,
         }),
+        signal: AbortSignal.timeout(10_000),
       }
     );
     if (!res.ok) return false;
