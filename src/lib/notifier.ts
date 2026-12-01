@@ -131,7 +131,34 @@ export class TextbeltNotifier implements Notifier {
       // ignore non-JSON body
     }
 
-    const ok = res.ok && parsed.success === true;
+    let ok = res.ok && parsed.success === true;
+
+    // If Textbelt rejects URLs on an unverified key, immediately retry once with the URL stripped
+    // so the real SMS still lands on the user's phone until Textbelt URL whitelisting is approved.
+    if (!ok && typeof parsed.error === "string" && /url/i.test(parsed.error) && /https?:\/\//i.test(smsText)) {
+      const noUrlText = smsText
+        .replace(/\s*:?\s*https?:\/\/\S+/gi, " — open Tertius to view.")
+        .trim();
+      try {
+        const retryRes = await this.fetchImpl("https://textbelt.com/text", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone, message: noUrlText, key: this.apiKey }),
+          signal: AbortSignal.timeout(10_000),
+        });
+        const retryParsed = (await retryRes.json().catch(() => ({}))) as {
+          success?: boolean;
+          error?: string;
+        };
+        if (retryRes.ok && retryParsed.success === true) {
+          ok = true;
+          parsed = retryParsed;
+        }
+      } catch {
+        // fall through to failure log
+      }
+    }
+
     if (!ok) {
       console.warn(
         `[TextbeltNotifier] Failed (${personId} / ${phone}): HTTP ${res.status} ${parsed.error ?? ""}`
