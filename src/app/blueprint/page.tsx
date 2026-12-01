@@ -290,7 +290,7 @@ export default function BlueprintPage() {
                 href="/"
                 className="font-dos text-[16px] uppercase tracking-[0.1em] text-[#7aa2f7] hover:text-[#73daca]"
               >
-                ← Try the app
+                Try the app →
               </Link>
             </div>
           </div>
