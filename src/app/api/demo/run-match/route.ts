@@ -64,6 +64,7 @@ export const POST = withUserAuth(async (_req: Request, personId: string) => {
       try {
         await runTertiusMatching({
           runId,
+          priorityPersonId: personId,
           trigger: "demo_home_button",
           bypassDebounce: true,
         });

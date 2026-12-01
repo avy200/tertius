@@ -102,8 +102,14 @@ export default function HomePage() {
 
         if (run.status === "completed") {
           setActiveRunId(null);
-          await loadMe();
-          setMatchRunMsg(`Match run complete (${run.executedCount ?? 0} actions).`);
+          const refreshed = await loadMe();
+          if (refreshed?.activeProposal) {
+            setMatchRunMsg("Match found — your invite is ready below.");
+          } else {
+            setMatchRunMsg(
+              "Tertius read the room and held your spot for now — add a few more coffee windows or a curiosity in Bio and try again."
+            );
+          }
         } else if (run.status === "failed") {
           setActiveRunId(null);
           setMatchRunMsg(run.error ?? "Matching run failed");

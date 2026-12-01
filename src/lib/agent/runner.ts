@@ -167,6 +167,7 @@ export interface RunResult {
 export async function runTertiusMatching(opts: {
   trigger: string;
   runId?: string;
+  priorityPersonId?: string;
   bypassDebounce?: boolean;
   dryRun?: boolean;
   overrideModel?: string;
@@ -261,7 +262,11 @@ export async function runTertiusMatching(opts: {
         {
           role: "user",
           content: `Execute method M2-whole-room-shortlist (Pass 1: Shortlist).
-Use STABLE IDs ONLY (never names). Place scarce-availability and longest-waiting people first. Aim for one handle + one gap (preferring offer-meets-ask). Hold honestly if no strong match exists.
+Use STABLE IDs ONLY (never names). Place scarce-availability and longest-waiting people first. Aim for one handle + one gap (preferring offer-meets-ask). Hold honestly if no strong match exists.${
+            opts.priorityPersonId
+              ? `\nInteractive demo priority: ${opts.priorityPersonId} just triggered this run—include ${opts.priorityPersonId} in your shortlist with the strongest genuine cross-team bridge available (look for oblique craft, temperament, or curiosity connections rather than holding ${opts.priorityPersonId}).`
+              : ""
+          }
 
 ROOM SNAPSHOT:
 ${JSON.stringify(activeSnapshot, null, 2)}
@@ -356,7 +361,11 @@ Rules:
 - Choose slotsUtc ONLY from each candidate's code-computed \`sharedSlots\` (2-3 earliest comparable slots).
 - Every \`propose_match\` MUST include \`rationaleQuotes\` quoting exact verbatim substrings from the approved profile fields below.
 - Use STABLE IDs ONLY (never names).
-- Drop any candidate with 0 shared slots (emit \`hold\` or \`note\` instead).
+- Drop any candidate with 0 shared slots (emit \`hold\` or \`note\` instead).${
+            opts.priorityPersonId
+              ? `\n- Interactive demo priority: if a candidate including ${opts.priorityPersonId} has >= 1 shared slot and grounded profile quotes, emit \`propose_match\` for them rather than \`hold\`.`
+              : ""
+          }
 
 CANDIDATES WITH CODE-COMPUTED SHARED SLOTS:
 ${JSON.stringify(computedCandidates, null, 2)}
