@@ -261,16 +261,19 @@ export function validateMatchGroup(
 // ---------------------------------------------------------------------------
 
 //@ contract Enforces allowed match state transitions and requires unanimous acceptance for confirmation.
-//@ requires memberCount >= 2 && memberCount <= 3
 //@ requires acceptedForSlotCount >= 0
+//@ ensures (memberCount < 2 || memberCount > 3) ==> \result === false
 //@ ensures (from === "completed" || from === "failed") ==> \result === false
-//@ ensures (from === "scheduling" && to === "confirmed") ==> \result === (acceptedForSlotCount === memberCount)
+//@ ensures (memberCount >= 2 && memberCount <= 3 && from === "scheduling" && to === "confirmed") ==> \result === (acceptedForSlotCount === memberCount)
 export function isValidMatchTransition(
   from: MatchStatus,
   to: MatchStatus,
   memberCount: number,
   acceptedForSlotCount: number
 ): boolean {
+  if (memberCount < 2 || memberCount > 3) {
+    return false;
+  }
   if (from === "proposed") {
     return to === "scheduling" || to === "failed";
   }
@@ -465,4 +468,79 @@ export function shouldSendAvailabilityNudge(
     !hasConnectedCalendar &&
     manualRuleCount === 0
   );
+}
+
+// ---------------------------------------------------------------------------
+// Invariant 9: Protocol Transition Safety (Expiry Mutual Exclusion, Future-Only
+//              Cancel, and Bounded 2 -> 3 Rescue Trio Guard)
+// ---------------------------------------------------------------------------
+
+export type ProposalStatus = "active" | "confirmed" | "passed" | "expired" | "rescheduling";
+
+//@ contract A participant may respond to a proposal iff it is active and strictly before expiresAtMs.
+//@ ensures proposalStatus !== "active" ==> \result === false
+//@ ensures nowMs >= expiresAtMs ==> \result === false
+export function canRespondToProposal(
+  proposalStatus: ProposalStatus,
+  nowMs: number,
+  expiresAtMs: number
+): boolean {
+  return proposalStatus === "active" && nowMs < expiresAtMs;
+}
+
+//@ contract A timer sweep may expire a proposal iff it is active and at or past expiresAtMs (mutually exclusive with canRespondToProposal).
+//@ ensures proposalStatus !== "active" ==> \result === false
+//@ ensures nowMs < expiresAtMs ==> \result === false
+export function canExpireProposal(
+  proposalStatus: ProposalStatus,
+  nowMs: number,
+  expiresAtMs: number
+): boolean {
+  return proposalStatus === "active" && nowMs >= expiresAtMs;
+}
+
+//@ contract A confirmed match may be cancelled iff it is confirmed and strictly before its scheduled slotUtcMs.
+//@ ensures matchStatus !== "confirmed" ==> \result === false
+//@ ensures nowMs >= slotUtcMs ==> \result === false
+export function canCancelConfirmedMatch(
+  matchStatus: MatchStatus,
+  nowMs: number,
+  slotUtcMs: number
+): boolean {
+  return matchStatus === "confirmed" && nowMs < slotUtcMs;
+}
+
+//@ contract Folding a stood-up member into an existing confirmed pair is valid iff the match is confirmed, currently size 2 (yielding a 3-person trio), at the exact same slot, and the rescue member is active, opted-in, and not already in the match.
+//@ requires existingMemberCount >= 0
+//@ ensures matchStatus !== "confirmed" ==> \result === false
+//@ ensures existingMemberCount !== 2 ==> \result === false
+//@ ensures matchSlotUtcMs !== rescueSlotUtcMs ==> \result === false
+//@ ensures rescuePersonStatus !== "active" ==> \result === false
+//@ ensures !rescueOptedIn ==> \result === false
+//@ ensures alreadyMember ==> \result === false
+export function canRescueIntoConfirmedPair(
+  matchStatus: MatchStatus,
+  existingMemberCount: number,
+  matchSlotUtcMs: number,
+  rescueSlotUtcMs: number,
+  rescuePersonStatus: PersonStatus,
+  rescueOptedIn: boolean,
+  alreadyMember: boolean
+): boolean {
+  return (
+    matchStatus === "confirmed" &&
+    existingMemberCount === 2 &&
+    matchSlotUtcMs === rescueSlotUtcMs &&
+    rescuePersonStatus === "active" &&
+    rescueOptedIn &&
+    !alreadyMember
+  );
+}
+
+//@ contract Calendar invite sequence numbers strictly increase on match mutations (e.g. trio rescue).
+//@ requires currentSequence >= 1
+//@ ensures \result > currentSequence
+//@ ensures \result === currentSequence + 1
+export function nextIcsSequence(currentSequence: number): number {
+  return currentSequence + 1;
 }

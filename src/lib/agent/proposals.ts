@@ -12,9 +12,14 @@ import crypto from "crypto";
 import { getDb, schema } from "@/db";
 import { asc, eq, inArray, sql } from "drizzle-orm";
 import {
+  canCancelConfirmedMatch,
+  canExpireProposal,
+  canRescueIntoConfirmedPair,
+  canRespondToProposal,
   hasNoOverlappingBooking,
   isValidMatchTransition,
   MAX_OTHER_TIME_RETRIES,
+  nextIcsSequence,
 } from "@/lib/domain";
 import { CHAT_MS, formatSlot } from "@/lib/time";
 import { setSlotHold, releaseSlotHold } from "@/lib/redis";
@@ -150,18 +155,17 @@ export async function respondToProposal(opts: {
       .for("update");
     const prop = propRows[0];
     if (!prop) throw new Error("Proposal not found");
-    if (prop.status !== "active") {
-      return { status: prop.status, matchId: prop.matchId };
+    const now = new Date();
+    if (!canRespondToProposal(prop.status, now.getTime(), prop.expiresAt.getTime())) {
+      return {
+        status: prop.status === "active" ? "expired" : prop.status,
+        matchId: prop.matchId,
+      };
     }
 
     const memberIds = Object.keys(prop.responses).sort();
     if (!memberIds.includes(opts.personId)) {
       throw new Error("Person is not part of this proposal");
-    }
-
-    const now = new Date();
-    if (now >= prop.expiresAt) {
-      return { status: "expired", matchId: prop.matchId };
     }
     const currentSlotUtc = prop.slotOptionsUtc[prop.currentSlotIndex];
     const responses = { ...prop.responses };
@@ -389,7 +393,7 @@ export async function sweepProposalTimers(now: Date = new Date()): Promise<{
       .filter(([, r]) => r.decision === "pending")
       .map(([pid]) => pid);
 
-    if (now >= prop.expiresAt) {
+    if (canExpireProposal(prop.status, now.getTime(), prop.expiresAt.getTime())) {
       if (isValidMatchTransition("scheduling", "failed", memberIds.length, 0)) {
         const didExpire = await db.transaction(async (tx) => {
           const [freshProp] = await tx
@@ -397,7 +401,10 @@ export async function sweepProposalTimers(now: Date = new Date()): Promise<{
             .from(schema.proposals)
             .where(eq(schema.proposals.id, prop.id))
             .for("update");
-          if (!freshProp || freshProp.status !== "active" || now < freshProp.expiresAt) {
+          if (
+            !freshProp ||
+            !canExpireProposal(freshProp.status, now.getTime(), freshProp.expiresAt.getTime())
+          ) {
             return false;
           }
           const freshPendingIds = Object.entries(freshProp.responses)
@@ -491,11 +498,10 @@ export async function cancelConfirmedMatch(
       .from(schema.bookings)
       .where(eq(schema.bookings.matchId, matchId));
     const slotUtc = bookingRows[0]?.slotUtc.toISOString() ?? null;
-    if (!slotUtc || Date.parse(slotUtc) <= Date.now()) {
+    const now = new Date();
+    if (!slotUtc || !canCancelConfirmedMatch(match.status, now.getTime(), Date.parse(slotUtc))) {
       throw new Error("Past coffee chats cannot be cancelled");
     }
-
-    const now = new Date();
     await tx
       .update(schema.matches)
       .set({ status: "failed", updatedAt: now })
@@ -558,8 +564,19 @@ export async function addRescueMemberToConfirmedPair(opts: {
     const targetBooking = matchBookings[0];
     const slotDate = new Date(opts.slotUtc);
     const slotStartMs = slotDate.getTime();
-    if (!targetBooking || targetBooking.slotUtc.getTime() !== slotStartMs) {
-      throw new Error("Target match slot does not match rescue slot");
+    if (
+      !targetBooking ||
+      !canRescueIntoConfirmedPair(
+        match.status,
+        match.members.length,
+        targetBooking.slotUtc.getTime(),
+        slotStartMs,
+        rescuePerson.status,
+        rescuePerson.optedIn,
+        match.members.includes(opts.rescuePersonId)
+      )
+    ) {
+      throw new Error("Target match cannot accept this rescue member for the requested slot");
     }
 
     const slotEndMs = slotStartMs + CHAT_MS;
@@ -585,7 +602,7 @@ export async function addRescueMemberToConfirmedPair(opts: {
       })
       .where(eq(schema.matches.id, opts.existingMatchId));
 
-    const nextIcsSequence = Math.max(...matchBookings.map((b) => b.icsSequence)) + 1;
+    const nextSeq = nextIcsSequence(Math.max(...matchBookings.map((b) => b.icsSequence)));
     await tx
       .update(schema.bookings)
       .set({ icsSequence: sql`${schema.bookings.icsSequence} + 1` })
@@ -596,7 +613,7 @@ export async function addRescueMemberToConfirmedPair(opts: {
       personId: opts.rescuePersonId,
       slotUtc: slotDate,
       icsUid: targetBooking.icsUid,
-      icsSequence: nextIcsSequence,
+      icsSequence: nextSeq,
     });
 
     await tx

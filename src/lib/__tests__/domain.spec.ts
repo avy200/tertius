@@ -11,6 +11,11 @@ import {
   isWithinNotificationLimit,
   verifyRationaleQuotes,
   shouldSendAvailabilityNudge,
+  canRespondToProposal,
+  canExpireProposal,
+  canCancelConfirmedMatch,
+  canRescueIntoConfirmedPair,
+  nextIcsSequence,
   MemberEligibility,
   ProfileField,
 } from "../domain";
@@ -294,5 +299,38 @@ describe("time.ts — DST-safe America/New_York 15-min Grid & Intersection", () 
     expect(shouldSendAvailabilityNudge(true, "active", true, false, false, 0)).toBe(false);
     expect(shouldSendAvailabilityNudge(true, "active", true, true, true, 0)).toBe(false);
     expect(shouldSendAvailabilityNudge(true, "active", true, true, false, 3)).toBe(false);
+  });
+
+  it("Invariant 9: Protocol transition safety (expiry mutual exclusion, future-only cancel, 2->3 rescue trio, monotonic ICS)", () => {
+    const t0 = 1_700_000_000_000;
+    const exp = t0 + 3600_000;
+
+    // Mutual exclusion between respond & expire at every timestamp
+    expect(canRespondToProposal("active", t0, exp)).toBe(true);
+    expect(canExpireProposal("active", t0, exp)).toBe(false);
+    expect(canRespondToProposal("active", exp, exp)).toBe(false);
+    expect(canExpireProposal("active", exp, exp)).toBe(true);
+    expect(canRespondToProposal("confirmed", t0, exp)).toBe(false);
+    expect(canExpireProposal("confirmed", exp, exp)).toBe(false);
+
+    // Future-only cancel
+    expect(canCancelConfirmedMatch("confirmed", t0, exp)).toBe(true);
+    expect(canCancelConfirmedMatch("confirmed", exp, exp)).toBe(false);
+    expect(canCancelConfirmedMatch("failed", t0, exp)).toBe(false);
+
+    // Rescue strictly 2 -> 3 on exact same slot for active opted-in non-member
+    expect(canRescueIntoConfirmedPair("confirmed", 2, exp, exp, "active", true, false)).toBe(true);
+    expect(canRescueIntoConfirmedPair("confirmed", 3, exp, exp, "active", true, false)).toBe(false); // never 4
+    expect(canRescueIntoConfirmedPair("confirmed", 2, exp, exp + 1, "active", true, false)).toBe(false); // slot mismatch
+    expect(canRescueIntoConfirmedPair("confirmed", 2, exp, exp, "paused", true, false)).toBe(false);
+    expect(canRescueIntoConfirmedPair("confirmed", 2, exp, exp, "active", true, true)).toBe(false); // already member
+
+    // Runtime memberCount guard on isValidMatchTransition
+    expect(isValidMatchTransition("scheduling", "confirmed", 0, 0)).toBe(false);
+    expect(isValidMatchTransition("scheduling", "confirmed", 4, 4)).toBe(false);
+
+    // Monotonic ICS sequence
+    expect(nextIcsSequence(1)).toBe(2);
+    expect(nextIcsSequence(2)).toBe(3);
   });
 });

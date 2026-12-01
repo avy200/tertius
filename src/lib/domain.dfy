@@ -117,6 +117,8 @@ datatype AssembledIntroContext = AssembledIntroContext(recipient: IntroMemberInp
 
 datatype RationaleQuoteCheck = RationaleQuoteCheck(personId: string, fieldKey: string, quote: string)
 
+datatype ProposalStatus = active | confirmed | passed | expired | rescheduling
+
 function canParticipateInNewProposal(liveProposalCount: int, chatsThisWeek: int): bool
   requires (liveProposalCount >= 0)
   requires (chatsThisWeek >= 0)
@@ -132,28 +134,28 @@ lemma canParticipateInNewProposal_ensures(liveProposalCount: int, chatsThisWeek:
 }
 
 function isValidMatchTransition(from: MatchStatus, to: MatchStatus, memberCount: int, acceptedForSlotCount: int): bool
-  requires (memberCount >= 2)
-  requires (memberCount <= 3)
   requires (acceptedForSlotCount >= 0)
 {
-  if from.proposed? then
-    (to.scheduling? || to.failed?)
+  if ((memberCount < 2) || (memberCount > 3)) then
+    false
   else
-    if from.scheduling? then
-      if to.confirmed? then
-        (acceptedForSlotCount == memberCount)
-      else
-        to.failed?
+    if from.proposed? then
+      (to.scheduling? || to.failed?)
     else
-      (from.confirmed? && ((to.completed? || to.failed?) || to.scheduling?))
+      if from.scheduling? then
+        if to.confirmed? then
+          (acceptedForSlotCount == memberCount)
+        else
+          to.failed?
+      else
+        (from.confirmed? && ((to.completed? || to.failed?) || to.scheduling?))
 }
 
 lemma isValidMatchTransition_ensures(from: MatchStatus, to: MatchStatus, memberCount: int, acceptedForSlotCount: int)
-  requires (memberCount >= 2)
-  requires (memberCount <= 3)
   requires (acceptedForSlotCount >= 0)
+  ensures (((memberCount < 2) || (memberCount > 3)) ==> (isValidMatchTransition(from, to, memberCount, acceptedForSlotCount) == false))
   ensures ((from.completed? || from.failed?) ==> (isValidMatchTransition(from, to, memberCount, acceptedForSlotCount) == false))
-  ensures (from.scheduling? ==> to.confirmed? ==> (isValidMatchTransition(from, to, memberCount, acceptedForSlotCount) == (acceptedForSlotCount == memberCount)))
+  ensures ((memberCount >= 2) ==> (memberCount <= 3) ==> from.scheduling? ==> to.confirmed? ==> (isValidMatchTransition(from, to, memberCount, acceptedForSlotCount) == (acceptedForSlotCount == memberCount)))
 {
 }
 
@@ -185,6 +187,69 @@ lemma shouldSendAvailabilityNudge_ensures(isFriday: bool, status: PersonStatus, 
   ensures (!(hasApprovedProfile) ==> (shouldSendAvailabilityNudge(isFriday, status, optedIn, hasApprovedProfile, hasConnectedCalendar, manualRuleCount) == false))
   ensures (hasConnectedCalendar ==> (shouldSendAvailabilityNudge(isFriday, status, optedIn, hasApprovedProfile, hasConnectedCalendar, manualRuleCount) == false))
   ensures ((manualRuleCount > 0) ==> (shouldSendAvailabilityNudge(isFriday, status, optedIn, hasApprovedProfile, hasConnectedCalendar, manualRuleCount) == false))
+{
+}
+
+function canRespondToProposal(proposalStatus: ProposalStatus, nowMs: int, expiresAtMs: int): bool
+{
+  (proposalStatus.active? && (nowMs < expiresAtMs))
+}
+
+lemma canRespondToProposal_ensures(proposalStatus: ProposalStatus, nowMs: int, expiresAtMs: int)
+  ensures ((!proposalStatus.active?) ==> (canRespondToProposal(proposalStatus, nowMs, expiresAtMs) == false))
+  ensures ((nowMs >= expiresAtMs) ==> (canRespondToProposal(proposalStatus, nowMs, expiresAtMs) == false))
+{
+}
+
+function canExpireProposal(proposalStatus: ProposalStatus, nowMs: int, expiresAtMs: int): bool
+{
+  (proposalStatus.active? && (nowMs >= expiresAtMs))
+}
+
+lemma canExpireProposal_ensures(proposalStatus: ProposalStatus, nowMs: int, expiresAtMs: int)
+  ensures ((!proposalStatus.active?) ==> (canExpireProposal(proposalStatus, nowMs, expiresAtMs) == false))
+  ensures ((nowMs < expiresAtMs) ==> (canExpireProposal(proposalStatus, nowMs, expiresAtMs) == false))
+{
+}
+
+function canCancelConfirmedMatch(matchStatus: MatchStatus, nowMs: int, slotUtcMs: int): bool
+{
+  (matchStatus.confirmed? && (nowMs < slotUtcMs))
+}
+
+lemma canCancelConfirmedMatch_ensures(matchStatus: MatchStatus, nowMs: int, slotUtcMs: int)
+  ensures ((!matchStatus.confirmed?) ==> (canCancelConfirmedMatch(matchStatus, nowMs, slotUtcMs) == false))
+  ensures ((nowMs >= slotUtcMs) ==> (canCancelConfirmedMatch(matchStatus, nowMs, slotUtcMs) == false))
+{
+}
+
+function canRescueIntoConfirmedPair(matchStatus: MatchStatus, existingMemberCount: int, matchSlotUtcMs: int, rescueSlotUtcMs: int, rescuePersonStatus: PersonStatus, rescueOptedIn: bool, alreadyMember: bool): bool
+  requires (existingMemberCount >= 0)
+{
+  (((((matchStatus.confirmed? && (existingMemberCount == 2)) && (matchSlotUtcMs == rescueSlotUtcMs)) && rescuePersonStatus.active?) && rescueOptedIn) && !(alreadyMember))
+}
+
+lemma canRescueIntoConfirmedPair_ensures(matchStatus: MatchStatus, existingMemberCount: int, matchSlotUtcMs: int, rescueSlotUtcMs: int, rescuePersonStatus: PersonStatus, rescueOptedIn: bool, alreadyMember: bool)
+  requires (existingMemberCount >= 0)
+  ensures ((!matchStatus.confirmed?) ==> (canRescueIntoConfirmedPair(matchStatus, existingMemberCount, matchSlotUtcMs, rescueSlotUtcMs, rescuePersonStatus, rescueOptedIn, alreadyMember) == false))
+  ensures ((existingMemberCount != 2) ==> (canRescueIntoConfirmedPair(matchStatus, existingMemberCount, matchSlotUtcMs, rescueSlotUtcMs, rescuePersonStatus, rescueOptedIn, alreadyMember) == false))
+  ensures ((matchSlotUtcMs != rescueSlotUtcMs) ==> (canRescueIntoConfirmedPair(matchStatus, existingMemberCount, matchSlotUtcMs, rescueSlotUtcMs, rescuePersonStatus, rescueOptedIn, alreadyMember) == false))
+  ensures ((!rescuePersonStatus.active?) ==> (canRescueIntoConfirmedPair(matchStatus, existingMemberCount, matchSlotUtcMs, rescueSlotUtcMs, rescuePersonStatus, rescueOptedIn, alreadyMember) == false))
+  ensures (!(rescueOptedIn) ==> (canRescueIntoConfirmedPair(matchStatus, existingMemberCount, matchSlotUtcMs, rescueSlotUtcMs, rescuePersonStatus, rescueOptedIn, alreadyMember) == false))
+  ensures (alreadyMember ==> (canRescueIntoConfirmedPair(matchStatus, existingMemberCount, matchSlotUtcMs, rescueSlotUtcMs, rescuePersonStatus, rescueOptedIn, alreadyMember) == false))
+{
+}
+
+function nextIcsSequence(currentSequence: int): int
+  requires (currentSequence >= 1)
+{
+  (currentSequence + 1)
+}
+
+lemma nextIcsSequence_ensures(currentSequence: int)
+  requires (currentSequence >= 1)
+  ensures (nextIcsSequence(currentSequence) > currentSequence)
+  ensures (nextIcsSequence(currentSequence) == (currentSequence + 1))
 {
 }
 
