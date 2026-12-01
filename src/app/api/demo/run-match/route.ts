@@ -27,6 +27,8 @@ export const POST = withUserAuth(async (_req: Request, personId: string) => {
       const send = (payload: Record<string, unknown>) => {
         controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
       };
+      // Flush first byte immediately so mobile Safari never drops the connection
+      controller.enqueue(encoder.encode(`: started\n\n`));
       const heartbeat = setInterval(() => {
         try {
           controller.enqueue(encoder.encode(`: keepalive\n\n`));
