@@ -1504,6 +1504,7 @@ export default function VaporwaveBackdrop() {
           >
             <Canvas
               flat
+              legacy
               dpr={[1, 2]}
               frameloop={hidden ? "never" : "always"}
               camera={{
