@@ -8,6 +8,7 @@ import {
   generateInterviewReply,
   streamInterviewReply,
 } from "@/lib/agent/interview";
+import { getAnonymizedRoomThemes } from "@/lib/agent/snapshot";
 import { z } from "zod";
 
 const PostSchema = z.object({
@@ -86,6 +87,9 @@ export const POST = withUserAuth(async (req, personId) => {
       return NextResponse.json({ done: true, draft });
     }
 
+    // Anonymized aggregate room theme cloud (zero names, teams, profiles, or private fields).
+    const roomThemes = await getAnonymizedRoomThemes(personId);
+
     if (body.stream) {
       const encoder = new TextEncoder();
       const readable = new ReadableStream({
@@ -94,9 +98,15 @@ export const POST = withUserAuth(async (req, personId) => {
             controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
           };
           try {
-            const turnResult = await streamInterviewReply(person, turns, (delta) => {
-              send({ type: "delta", text: delta });
-            });
+            const turnResult = await streamInterviewReply(
+              person,
+              turns,
+              (delta) => {
+                send({ type: "delta", text: delta });
+              },
+              undefined,
+              { roomThemes }
+            );
             await db.insert(schema.interviewTurns).values({
               personId,
               role: "assistant",
@@ -129,7 +139,7 @@ export const POST = withUserAuth(async (req, personId) => {
       });
     }
 
-    const turnResult = await generateInterviewReply(person, turns);
+    const turnResult = await generateInterviewReply(person, turns, undefined, { roomThemes });
     await db.insert(schema.interviewTurns).values({
       personId,
       role: "assistant",

@@ -39,6 +39,8 @@ export interface ModelRequest {
   modelOverride?: string;
   /** Output token budget (includes thinking tokens on adaptive models). */
   maxTokens?: number;
+  /** Allow bounded web search (max 1 lookup) for public cultural nouns (books, films, exhibits). */
+  enableWebSearch?: boolean;
 }
 
 export interface ModelResponse {
@@ -161,11 +163,16 @@ export class AnthropicModel implements Model {
       ...(b.cacheable ? { cache_control: { type: "ephemeral" as const } } : {}),
     }));
 
+    const tools = req.enableWebSearch
+      ? ([{ type: "web_search_20250305", name: "web_search", max_uses: 1 }] as const)
+      : undefined;
+
     const response = await client.messages.create({
       model,
       max_tokens: req.maxTokens ?? 16000,
       ...(effort ? { output_config: { effort } } : {}),
       ...(systemBlocks && systemBlocks.length > 0 ? { system: systemBlocks } : {}),
+      ...(tools ? { tools: [...tools] } : {}),
       messages: req.messages,
     });
 
@@ -229,11 +236,16 @@ export class AnthropicModel implements Model {
       ...(b.cacheable ? { cache_control: { type: "ephemeral" as const } } : {}),
     }));
 
+    const tools = req.enableWebSearch
+      ? ([{ type: "web_search_20250305", name: "web_search", max_uses: 1 }] as const)
+      : undefined;
+
     const stream = client.messages.stream({
       model,
       max_tokens: req.maxTokens ?? 16000,
       ...(effort ? { output_config: { effort } } : {}),
       ...(systemBlocks && systemBlocks.length > 0 ? { system: systemBlocks } : {}),
+      ...(tools ? { tools: [...tools] } : {}),
       messages: req.messages,
     });
 
@@ -392,7 +404,8 @@ export class ClaudeCliModel implements Model {
       "--output-format",
       "json",
       "--tools",
-      "",
+      req.enableWebSearch ? "WebSearch" : "",
+      ...(req.enableWebSearch ? ["--allowedTools", "WebSearch"] : []),
       "--no-session-persistence",
       "--safe-mode",
       "--model",
@@ -474,7 +487,8 @@ export class ClaudeCliModel implements Model {
       "--verbose",
       "--include-partial-messages",
       "--tools",
-      "",
+      req.enableWebSearch ? "WebSearch" : "",
+      ...(req.enableWebSearch ? ["--allowedTools", "WebSearch"] : []),
       "--no-session-persistence",
       "--safe-mode",
       "--model",

@@ -127,10 +127,10 @@ Return ONLY valid JSON matching:
             content: `Execute method M5-consigliere-intro (Step 2: Personal Note) in the Consigliere register.
 Write a brief, specific, lightly delightful dinner-party intro note addressed to ${safeCtx.recipient.name}.
 Rules:
-- Peer framing (rank stays at the door).
+- Plain, warm, peer-to-peer tone — treat everyone as equals without mentioning seniority, "rank at the door", "titles at the door", "phones face-down", or "pick a cafe" (the cafe is already assigned). Keep it natural with zero AI-speak.
 - Use ONLY the shareable fields provided for the other member(s).
 - Incorporate the Match Brief's openers naturally (prompts, not topics).
-- Concise enough to read comfortably on a phone screen (~150-220 words).
+- Concise enough to read comfortably on a phone screen (~140-200 words).
 
 Recipient (full profile):
 ${JSON.stringify(safeCtx.recipient, null, 2)}

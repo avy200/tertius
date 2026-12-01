@@ -66,6 +66,17 @@ class TelnyxNotifier implements Notifier {
       return { sent: false, reason: "rate_limited" };
     }
 
+    // US mobile carriers silently drop SMS containing http://localhost links even when Telnyx returns 200.
+    // In local dev, keep the real SMS carrier-safe and print the clickable local link to server logs.
+    const hasLocalhostUrl = /https?:\/\/localhost(?::\d+)?\S*/i.test(text);
+    const smsText = hasLocalhostUrl
+      ? text.replace(/\s*:?\s*https?:\/\/localhost(?::\d+)?\S*/gi, " — open Tertius to view.").trim()
+      : text;
+
+    if (hasLocalhostUrl) {
+      console.log(`\n📱 [Telnyx Dev SMS -> ${phone} (${personId}) | ${template}]\n   Sent: ${smsText}\n   Full: ${text}\n`);
+    }
+
     const res = await fetch("https://api.telnyx.com/v2/messages", {
       method: "POST",
       headers: {
@@ -75,16 +86,20 @@ class TelnyxNotifier implements Notifier {
       body: JSON.stringify({
         from: this.fromNumber,
         to: phone,
-        text,
+        text: smsText,
       }),
     });
 
     const ok = res.ok;
+    if (!ok) {
+      const errBody = await res.text().catch(() => "");
+      console.warn(`[TelnyxNotifier] HTTP ${res.status} (${personId} / ${phone}): ${errBody.slice(0, 300)}`);
+    }
     await db.insert(schema.messageLogs).values({
       personId,
       channel: "sms",
       template,
-      bodyPreview: text.slice(0, 160),
+      bodyPreview: smsText.slice(0, 160),
       status: ok ? "sent" : "failed",
     });
 

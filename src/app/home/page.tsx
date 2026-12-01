@@ -137,17 +137,24 @@ export default function HomePage() {
             <h2 className="phosphor font-dos text-[26px] leading-tight text-[#e2eaf6]">
               {data.activeProposal.slotLabel} · 45 min
             </h2>
-            <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
-              Status:{" "}
-              <span className="text-[#73daca]">{data.activeProposal.myDecision}</span> · Rank stays
-              at the door until everyone confirms.
-            </p>
-            <Link
-              href={`/proposal/${data.activeProposal.id}`}
-              className="pixel-btn mt-4 inline-flex items-center justify-center px-5 sm:w-auto"
-            >
-              Respond to proposal
-            </Link>
+            {data.activeProposal.myDecision === "accepted" ? (
+              <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#73daca]">
+                You&apos;re in — waiting on the other side to confirm. We&apos;ll text you once
+                it&apos;s locked in.
+              </p>
+            ) : (
+              <>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
+                  New coffee invite waiting for your response.
+                </p>
+                <Link
+                  href={`/proposal/${data.activeProposal.id}`}
+                  className="pixel-btn mt-4 inline-flex items-center justify-center px-5 sm:w-auto"
+                >
+                  Respond to invite
+                </Link>
+              </>
+            )}
           </section>
         )}
 

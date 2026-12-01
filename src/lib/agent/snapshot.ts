@@ -10,7 +10,7 @@
 
 import crypto from "crypto";
 import { getDb, schema } from "@/db";
-import { desc, eq, gte } from "drizzle-orm";
+import { and, desc, eq, gte, isNotNull, ne } from "drizzle-orm";
 import { canParticipateInNewProposal } from "@/lib/domain";
 import {
   expandFreeSlots,
@@ -30,6 +30,7 @@ export interface CompactRoomCard {
   id: string; // stable ID e.g. "p_001" — NEVER a name
   team: string;
   seniority: string;
+  bio?: string;
   ask: string;
   obsession: string;
   teachable: string;
@@ -269,6 +270,7 @@ export async function buildRoomSnapshot(now: Date = new Date()): Promise<FullSna
       id: p.id,
       team: p.team,
       seniority: p.seniority,
+      bio: prof.bio,
       ask: getField(prof.fields, "ask"),
       obsession: getField(prof.fields, "obsession"),
       teachable: getField(prof.fields, "teachable"),
@@ -341,4 +343,30 @@ export async function buildRoomSnapshot(now: Date = new Date()): Promise<FullSna
   };
 
   return { snapshot, slotsByPerson };
+}
+
+/**
+ * Returns an anonymized, aggregate list of broad topic tags currently alive in the room
+ * (excluding `excludePersonId`). Strictly zero names, teams, profiles, or `matching_only` data.
+ */
+export async function getAnonymizedRoomThemes(
+  excludePersonId: string,
+  limit = 15
+): Promise<string[]> {
+  const db = getDb();
+  const rows = await db
+    .select({ tags: schema.profiles.tags })
+    .from(schema.profiles)
+    .where(and(ne(schema.profiles.personId, excludePersonId), isNotNull(schema.profiles.approvedAt)))
+    .limit(50);
+
+  const themes = new Set<string>();
+  for (const row of rows) {
+    for (const tag of row.tags ?? []) {
+      const clean = tag.trim().toLowerCase();
+      if (clean && clean !== "coffee-chats") themes.add(clean);
+      if (themes.size >= limit) return Array.from(themes);
+    }
+  }
+  return Array.from(themes);
 }

@@ -291,9 +291,23 @@ export async function respondToProposal(opts: {
       .set({ responses, status: "confirmed", updatedAt: now })
       .where(eq(schema.proposals.id, prop.id));
 
+    const [matchRow] = await tx
+      .select({ cafeId: schema.matches.cafeId, menuOrder: schema.matches.menuOrder })
+      .from(schema.matches)
+      .where(eq(schema.matches.id, prop.matchId))
+      .limit(1);
+    const autoCafeId =
+      matchRow?.cafeId ?? (matchRow?.menuOrder && matchRow.menuOrder.length > 0 ? matchRow.menuOrder[0] : null);
+
     await tx
       .update(schema.matches)
-      .set({ status: "confirmed", updatedAt: now })
+      .set({
+        status: "confirmed",
+        ...(autoCafeId && !matchRow?.cafeId
+          ? { cafeId: autoCafeId, cafeSetBy: "tertius_default" }
+          : {}),
+        updatedAt: now,
+      })
       .where(eq(schema.matches.id, prop.matchId));
 
     return {
@@ -389,4 +403,136 @@ export async function sweepProposalTimers(now: Date = new Date()): Promise<{
   }
 
   return { nudged, expired };
+}
+
+export interface CancelMatchResult {
+  matchId: string;
+  slotUtc: string | null;
+  stoodUpMemberIds: string[];
+}
+
+/**
+ * Cancels a confirmed match atomically (confirmed -> failed), removes its bookings,
+ * and returns the stood-up member IDs + original slotUtc for post-commit rescue.
+ */
+export async function cancelConfirmedMatch(
+  matchId: string,
+  cancelledByPersonId: string
+): Promise<CancelMatchResult> {
+  const db = getDb();
+  return db.transaction(async (tx) => {
+    const matchRows = await tx
+      .select()
+      .from(schema.matches)
+      .where(eq(schema.matches.id, matchId))
+      .for("update");
+    const match = matchRows[0];
+    if (!match) throw new Error("Match not found");
+    if (!match.members.includes(cancelledByPersonId)) {
+      throw new Error("You are not part of this match");
+    }
+    if (match.status !== "confirmed") {
+      throw new Error("Only confirmed chats can be cancelled");
+    }
+    if (!isValidMatchTransition("confirmed", "failed", match.members.length, match.members.length)) {
+      throw new Error("Invalid match transition");
+    }
+
+    const bookingRows = await tx
+      .select()
+      .from(schema.bookings)
+      .where(eq(schema.bookings.matchId, matchId));
+    const slotUtc = bookingRows[0]?.slotUtc.toISOString() ?? null;
+
+    const now = new Date();
+    await tx
+      .update(schema.matches)
+      .set({ status: "failed", updatedAt: now })
+      .where(eq(schema.matches.id, matchId));
+
+    await tx.delete(schema.bookings).where(eq(schema.bookings.matchId, matchId));
+
+    return {
+      matchId,
+      slotUtc,
+      stoodUpMemberIds: match.members.filter((id) => id !== cancelledByPersonId),
+    };
+  });
+}
+
+/**
+ * Folds a stood-up person into an existing confirmed pair at the exact same slot
+ * (`trioOrigin = "rescue"`), locking all 3 persons in sorted order and checking Invariant 3.
+ */
+export async function addRescueMemberToConfirmedPair(opts: {
+  existingMatchId: string;
+  rescuePersonId: string;
+  slotUtc: string;
+}): Promise<{ matchId: string; members: string[]; cafeId: string | null }> {
+  const db = getDb();
+  return db.transaction(async (tx) => {
+    const matchRows = await tx
+      .select()
+      .from(schema.matches)
+      .where(eq(schema.matches.id, opts.existingMatchId))
+      .for("update");
+    const match = matchRows[0];
+    if (!match || match.status !== "confirmed") {
+      throw new Error("Target match is no longer confirmed");
+    }
+    if (match.members.length !== 2 || match.members.includes(opts.rescuePersonId)) {
+      throw new Error("Target match cannot accept a rescue member");
+    }
+
+    const updatedMembers = [...match.members, opts.rescuePersonId].sort();
+    await tx
+      .select({ id: schema.persons.id })
+      .from(schema.persons)
+      .where(inArray(schema.persons.id, updatedMembers))
+      .for("update");
+
+    const slotDate = new Date(opts.slotUtc);
+    const slotStartMs = slotDate.getTime();
+    const slotEndMs = slotStartMs + CHAT_MS;
+    const existingBookings = await tx
+      .select()
+      .from(schema.bookings)
+      .where(eq(schema.bookings.personId, opts.rescuePersonId));
+    const personIntervals = existingBookings.map((b) => ({
+      startMs: b.slotUtc.getTime(),
+      endMs: b.slotUtc.getTime() + CHAT_MS,
+    }));
+    if (!hasNoOverlappingBooking(slotStartMs, slotEndMs, personIntervals)) {
+      throw new Error("Overlapping booking conflict for rescue member");
+    }
+
+    const now = new Date();
+    await tx
+      .update(schema.matches)
+      .set({
+        members: updatedMembers,
+        trioOrigin: "rescue",
+        updatedAt: now,
+      })
+      .where(eq(schema.matches.id, opts.existingMatchId));
+
+    await tx.insert(schema.bookings).values({
+      matchId: opts.existingMatchId,
+      personId: opts.rescuePersonId,
+      slotUtc: slotDate,
+      icsUid: `${opts.existingMatchId}@tertius.local`,
+      icsSequence: 2,
+    });
+
+    await tx
+      .update(schema.persons)
+      .set({ waitingSince: now, updatedAt: now })
+      .where(eq(schema.persons.id, opts.rescuePersonId));
+
+    return {
+      matchId: opts.existingMatchId,
+      members: updatedMembers,
+      cafeId: match.cafeId,
+    };
+  });
 }

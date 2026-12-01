@@ -30,9 +30,9 @@ export default function MatchIntroPage() {
   const router = useRouter();
   const [match, setMatch] = useState<MatchDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [cafes, setCafes] = useState<Cafe[]>([]);
-  const [picking, setPicking] = useState(false);
-  const [cafeMsg, setCafeMsg] = useState<string | null>(null);
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/me")
@@ -45,30 +45,23 @@ export default function MatchIntroPage() {
       })
       .then((d) => {
         if (!d) return;
-        setCafes(d.cafes ?? []);
         const found = (d.matches ?? []).find((m: MatchDetail) => m.id === id) ?? null;
         setMatch(found);
       })
       .finally(() => setLoading(false));
   }, [id, router]);
 
-  async function selectCafe(cafeId: string) {
-    setPicking(true);
-    setCafeMsg(null);
+  async function cancelMatch() {
+    setCancelling(true);
+    setCancelError(null);
     try {
-      const res = await fetch(`/api/matches/${id}/cafe`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cafeId }),
-      });
+      const res = await fetch(`/api/matches/${id}/cancel`, { method: "POST" });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Failed");
-      setMatch((prev) => (prev ? { ...prev, cafe: data.cafe } : prev));
-      setCafeMsg(`Meeting point updated to ${data.cafe.name}.`);
+      if (!res.ok) throw new Error(data.error ?? "Could not cancel chat");
+      router.push("/home");
     } catch (err) {
-      setCafeMsg(err instanceof Error ? err.message : "Could not update cafe");
-    } finally {
-      setPicking(false);
+      setCancelError(err instanceof Error ? err.message : "Could not cancel chat");
+      setCancelling(false);
     }
   }
 
@@ -105,16 +98,9 @@ export default function MatchIntroPage() {
     );
   }
 
-  const orderedCafes =
-    match.menuOrder.length > 0
-      ? match.menuOrder
-          .map((cid) => cafes.find((c) => c.id === cid))
-          .filter((c): c is Cafe => Boolean(c))
-      : cafes;
-
   const locationStr = match.cafe
     ? `${match.cafe.name} — ${match.cafe.address}`
-    : "Near Herald Square (choose cafe in Tertius)";
+    : "Near Herald Square";
 
   const calEvent = match.slotUtc
     ? {
@@ -134,7 +120,7 @@ export default function MatchIntroPage() {
         {/* Intro Note — highest legibility, restrained styling */}
         <article className="pixel-panel px-5 pb-6 pt-6 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#243154] pb-3">
-            <span className="pixel-chip pixel-chip-mint">Your intro note</span>
+            <span className="pixel-chip pixel-chip-mint">Your intro</span>
             <span className="font-dos text-[17px] tracking-[0.06em] text-[#8c9bb8]">
               {match.slotLabel} · 45 min
             </span>
@@ -143,6 +129,34 @@ export default function MatchIntroPage() {
             {match.introBody ?? "Your intro note is being prepared…"}
           </div>
         </article>
+
+        {/* Assigned Meeting Point */}
+        {match.cafe && (
+          <section className="pixel-card p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-dos text-[20px] uppercase tracking-[0.1em] text-[#8c9bb8]">
+                Meeting spot
+              </h2>
+              {match.cafe.mapsUrl && (
+                <a
+                  href={match.cafe.mapsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-dos text-[16px] uppercase tracking-[0.08em] text-[#7aa2f7] hover:text-[#73daca]"
+                >
+                  Open in Maps ↗
+                </a>
+              )}
+            </div>
+            <p className="font-dos mt-2 text-[22px] leading-tight text-[#e2eaf6]">
+              {match.cafe.name}
+            </p>
+            <p className="mt-1 text-[12.5px] text-[#8c9bb8]">
+              {match.cafe.address}
+              {match.cafe.crossStreet ? ` · ${match.cafe.crossStreet}` : ""}
+            </p>
+          </section>
+        )}
 
         {/* Calendar Links */}
         {calEvent && (
@@ -174,53 +188,42 @@ export default function MatchIntroPage() {
           </section>
         )}
 
-        {/* Herald Square Cafe Picker */}
+        {/* Cancellation note & action */}
         <section className="pixel-card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-dos text-[20px] uppercase tracking-[0.1em] text-[#e2eaf6]">
-              Meeting point (Herald Square)
-            </h2>
-            {match.cafe && (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="pixel-chip pixel-chip-mint">Current: {match.cafe.name}</span>
-                {match.cafe.mapsUrl && (
-                  <a
-                    href={match.cafe.mapsUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-dos text-[16px] uppercase tracking-[0.08em] text-[#7aa2f7] hover:text-[#73daca]"
-                  >
-                    Open in Maps ↗
-                  </a>
-                )}
-              </div>
-            )}
-          </div>
-          <p className="mt-1.5 text-[12.5px] text-[#8c9bb8]">
-            Anyone in the group can pick or change the cafe up to 1 hour before coffee.
+          <p className="text-[12.5px] leading-relaxed text-[#8c9bb8]">
+            Need to cancel? Please let us know at least 24 hours in advance so we can find a new
+            match for the slot.
           </p>
-          {cafeMsg && <p className="font-dos mt-2 text-[18px] text-[#73daca]">{cafeMsg}</p>}
-          <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {orderedCafes.map((cafe) => {
-              const active = match.cafe?.id === cafe.id;
-              return (
-                <button
-                  key={cafe.id}
-                  disabled={picking}
-                  onClick={() => selectCafe(cafe.id)}
-                  className={`border p-3.5 text-left transition ${
-                    active
-                      ? "border-[#73daca] bg-[#73daca]/12"
-                      : "border-[#243154] bg-[#06080f]/80 hover:border-[#7aa2f7]/60"
-                  }`}
-                >
-                  <p className="font-dos text-[20px] leading-tight text-[#e2eaf6]">{cafe.name}</p>
-                  <p className="mt-1 text-[11.5px] text-[#8c9bb8]">{cafe.address}</p>
-                  <p className="text-[11px] text-[#5c6c8a]">{cafe.crossStreet}</p>
-                </button>
-              );
-            })}
-          </div>
+          {cancelError && (
+            <p role="alert" className="font-dos mt-2 text-[17px] text-[#e08289]">
+              {cancelError}
+            </p>
+          )}
+          {confirmingCancel ? (
+            <div className="mt-3 flex flex-wrap items-center gap-2.5">
+              <button
+                onClick={cancelMatch}
+                disabled={cancelling}
+                className="pixel-btn-secondary border-[#e08289]/60 px-4 text-[#e08289] hover:border-[#e08289]"
+              >
+                {cancelling ? "Cancelling…" : "Yes, cancel this chat"}
+              </button>
+              <button
+                onClick={() => setConfirmingCancel(false)}
+                disabled={cancelling}
+                className="pixel-link px-3"
+              >
+                Keep it
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => setConfirmingCancel(true)}
+              className="pixel-link mt-2 inline-flex min-h-[36px] items-center text-[#8c9bb8] hover:text-[#e08289]"
+            >
+              Cancel this chat
+            </button>
+          )}
         </section>
 
         <div className="flex justify-end">

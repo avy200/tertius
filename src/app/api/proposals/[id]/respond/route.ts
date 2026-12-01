@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { buildSignedLink, withUserAuth } from "@/lib/auth";
 import { respondToProposal } from "@/lib/agent/proposals";
 import { generateMatchIntros } from "@/lib/agent/intros";
@@ -23,11 +23,29 @@ export const POST = withUserAuth(
       if (result.confirmed && result.memberIds && result.slotUtc) {
         await generateMatchIntros(result.matchId);
         const db = getDb();
-        const memberRows = await db
-          .select()
-          .from(schema.persons)
-          .where(inArray(schema.persons.id, result.memberIds));
+        const [memberRows, matchRows] = await Promise.all([
+          db
+            .select()
+            .from(schema.persons)
+            .where(inArray(schema.persons.id, result.memberIds)),
+          db
+            .select({ cafeId: schema.matches.cafeId })
+            .from(schema.matches)
+            .where(eq(schema.matches.id, result.matchId))
+            .limit(1),
+        ]);
+        const cafeId = matchRows[0]?.cafeId;
+        const cafeRow = cafeId
+          ? (
+              await db
+                .select({ name: schema.cafes.name, address: schema.cafes.address })
+                .from(schema.cafes)
+                .where(eq(schema.cafes.id, cafeId))
+                .limit(1)
+            )[0]
+          : undefined;
         const slotLabel = formatSlot(Date.parse(result.slotUtc)).labelNy;
+        const cafeSuffix = cafeRow ? ` at ${cafeRow.name} (${cafeRow.address})` : "";
         const notifier = getNotifier();
         for (const person of memberRows) {
           const link = buildSignedLink(`/match/${result.matchId}`, person.id);
@@ -35,7 +53,7 @@ export const POST = withUserAuth(
             person.id,
             person.phone,
             "match_confirmed",
-            `Confirmed! Coffee chat ${slotLabel}. Read your intro & pick a cafe: ${link}`
+            `Confirmed! Coffee chat ${slotLabel}${cafeSuffix}. Read your intro & add to calendar: ${link}`
           );
         }
       }

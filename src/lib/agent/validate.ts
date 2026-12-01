@@ -18,7 +18,7 @@ import type { RoomSnapshot } from "./snapshot";
 export interface ActionValidationContext {
   snapshot: RoomSnapshot;
   slotsByPerson: Record<string, Array<{ startUtc: string }>>;
-  fullProfilesByPerson?: Record<string, { fields: ProfileField[] }>;
+  fullProfilesByPerson?: Record<string, { bio?: string; fields: ProfileField[] }>;
   alreadyProposedInRun?: Set<string>;
 }
 
@@ -86,7 +86,11 @@ export function validateActionAgainstSnapshot(
   if (ctx.fullProfilesByPerson) {
     const fieldsMap: Record<string, ProfileField[]> = {};
     for (const [pid, prof] of Object.entries(ctx.fullProfilesByPerson)) {
-      fieldsMap[pid] = prof.fields;
+      const fields = [...prof.fields];
+      if (prof.bio && !fields.some((f) => f.key === "bio")) {
+        fields.push({ key: "bio", value: prof.bio, visibility: "shareable" });
+      }
+      fieldsMap[pid] = fields;
     }
     return verifyRationaleQuotes(action.rationaleQuotes, fieldsMap, action.members);
   }

@@ -67,12 +67,12 @@ export default function ProposalPage() {
       } else if (action === "accept") {
         setMyDecision("accepted");
         setMessage(
-          "Accepted. As soon as everyone confirms, you'll receive your personal intro note."
+          "You're in — waiting on the other side to confirm. We'll text you as soon as it's locked in."
         );
       } else if (action === "pass") {
         setMyDecision("passed");
         setMessage(
-          "Passed—no reason needed. You're back in the room whenever the next strong match forms."
+          "No problem — we'll find another match next round."
         );
       }
     } catch (err) {
@@ -85,7 +85,7 @@ export default function ProposalPage() {
   if (loading) {
     return (
       <AppShell size="sm">
-        <p className="font-dos p-10 text-center text-[20px] text-[#8c9bb8]">Loading proposal…</p>
+        <p className="font-dos p-10 text-center text-[20px] text-[#8c9bb8]">Loading invite…</p>
       </AppShell>
     );
   }
@@ -95,13 +95,13 @@ export default function ProposalPage() {
       <AppShell size="sm">
         <div className="flex min-h-full flex-col justify-center py-2">
           <section className="pixel-panel px-5 pb-5 pt-6 sm:px-6">
-            <span className="pixel-chip pixel-chip-amber">Proposal closed</span>
+            <span className="pixel-chip pixel-chip-amber">Invite closed</span>
             <h1 className="phosphor font-dos mt-3 text-[28px] leading-tight text-[#e2eaf6]">
-              This proposal is no longer active
+              This invite is no longer active
             </h1>
             <p className="mt-2 text-pretty text-[12.5px] leading-relaxed text-[#8c9bb8]">
-              It may have already confirmed, expired, or been passed on. Check Home for your current
-              status and confirmed chats.
+              It may have already confirmed, expired, or been passed on. Check Home for your
+              confirmed chats.
             </p>
             <Link
               href="/home"
@@ -119,13 +119,13 @@ export default function ProposalPage() {
     <AppShell size="sm">
       <div className="flex min-h-full flex-col justify-center py-2">
         <section className="pixel-panel px-5 pb-5 pt-6 sm:px-6">
-          <span className="pixel-chip pixel-chip-blue">Coffee match proposal</span>
+          <span className="pixel-chip pixel-chip-blue">Coffee invite</span>
           <h1 className="phosphor font-dos mt-3 text-[30px] leading-tight text-[#e2eaf6]">
             {slotLabel ?? "45-minute coffee chat"}
           </h1>
           <p className="mt-2 text-pretty text-[12.5px] leading-relaxed text-[#8c9bb8]">
-            Rank stays at the door: you&apos;re accepting a time, not a title. Who you&apos;re
-            meeting is revealed in your personal intro note once everyone confirms.
+            Does this time work for a 45-minute coffee? Once everyone confirms, we&apos;ll text
+            you the intro and spot.
           </p>
 
           {message && (
@@ -149,7 +149,10 @@ export default function ProposalPage() {
           ) : myDecision === "accepted" ? (
             <div className="mt-5 space-y-3">
               <p className="font-dos text-[19px] text-[#73daca]">
-                You accepted this time. Waiting on the rest of your group.
+                You&apos;re in — waiting on the other side to confirm.
+              </p>
+              <p className="text-[12.5px] leading-relaxed text-[#8c9bb8]">
+                We&apos;ll text everyone as soon as it&apos;s locked in.
               </p>
               <Link href="/home" className="pixel-btn-secondary w-full px-4">
                 Back to Home

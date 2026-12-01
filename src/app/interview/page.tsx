@@ -74,6 +74,11 @@ export default function InterviewPage() {
   const [drafting, setDrafting] = useState(false);
   const [draftStage, setDraftStage] = useState(0);
   const [chatError, setChatError] = useState<string | null>(null);
+  const [writeOwnBio, setWriteOwnBio] = useState(false);
+  const [selfBio, setSelfBio] = useState("");
+  const [selfPrivateNote, setSelfPrivateNote] = useState("");
+  const [savingSelfBio, setSavingSelfBio] = useState(false);
+  const [selfBioError, setSelfBioError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/interview")
@@ -436,14 +441,112 @@ export default function InterviewPage() {
     );
   }
 
+  async function saveSelfAuthoredBio(e: React.FormEvent) {
+    e.preventDefault();
+    if (savingSelfBio) return;
+    setSavingSelfBio(true);
+    setSelfBioError(null);
+    try {
+      const res = await fetch("/api/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          selfAuthored: true,
+          bio: selfBio,
+          privateNote: selfPrivateNote.trim() || undefined,
+          approve: true,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Could not save your bio.");
+      router.push("/availability");
+    } catch (err) {
+      setSelfBioError(err instanceof Error ? err.message : "Could not save your bio.");
+      setSavingSelfBio(false);
+    }
+  }
+
+  if (writeOwnBio) {
+    return (
+      <AppShell size="sm" top={<OnboardingSteps current={1} />}>
+        <section className="pixel-panel px-5 pb-6 pt-6 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h1 className="phosphor font-dos text-[28px] leading-tight text-[#e2eaf6]">
+              Write your own bio
+            </h1>
+            <button
+              type="button"
+              onClick={() => setWriteOwnBio(false)}
+              className="font-dos text-[16px] uppercase tracking-[0.08em] text-[#7aa2f7] hover:text-[#73daca]"
+            >
+              ← Chat instead
+            </button>
+          </div>
+          <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8c9bb8]">
+            Skip the chat and write a few sentences in your own words. We&apos;ll keep your bio
+            verbatim.
+          </p>
+          <form onSubmit={saveSelfAuthoredBio} className="mt-4 space-y-4">
+            <div>
+              <label className="font-dos block text-[17px] uppercase tracking-[0.08em] text-[#e2eaf6]">
+                Your bio
+              </label>
+              <textarea
+                rows={5}
+                required
+                value={selfBio}
+                onChange={(e) => setSelfBio(e.target.value)}
+                placeholder="What you're curious about lately, what you work on, or what makes for a great coffee with you..."
+                className="pixel-input mt-1.5 w-full resize-y px-3.5 py-2.5 text-[14px] leading-relaxed"
+              />
+            </div>
+            <div>
+              <label className="font-dos block text-[17px] uppercase tracking-[0.08em] text-[#8c9bb8]">
+                Private note for Tertius (optional)
+              </label>
+              <textarea
+                rows={2}
+                value={selfPrivateNote}
+                onChange={(e) => setSelfPrivateNote(e.target.value)}
+                placeholder="Never shared with matches — e.g. who you'd love to meet or anything to keep in mind"
+                className="pixel-input mt-1.5 w-full resize-y px-3.5 py-2.5 text-[13.5px] leading-relaxed"
+              />
+            </div>
+            {selfBioError && (
+              <p role="alert" className="font-dos text-[17px] text-[#e08289]">
+                {selfBioError}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={savingSelfBio || selfBio.trim().length < 10}
+              className="pixel-btn px-4"
+            >
+              {savingSelfBio ? "Saving..." : "Save bio & continue"}
+            </button>
+          </form>
+        </section>
+      </AppShell>
+    );
+  }
+
   return (
     <AppShell
       top={
         <div>
           <OnboardingSteps current={1} />
-          <h1 className="phosphor font-dos text-[28px] leading-none text-[#e2eaf6]">
-            Chat with Tertius
-          </h1>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h1 className="phosphor font-dos text-[28px] leading-none text-[#e2eaf6]">
+              Chat with Tertius
+            </h1>
+            <button
+              type="button"
+              onClick={() => setWriteOwnBio(true)}
+              className="font-dos text-[15px] uppercase tracking-[0.08em] text-[#7aa2f7] hover:text-[#73daca]"
+            >
+              Write my own bio →
+            </button>
+          </div>
           <p className="mt-1 text-[12px] leading-relaxed text-[#8c9bb8]">
             Private 2-minute chat. Say &ldquo;let&apos;s wrap up&rdquo; anytime, or let Tertius
             tell you when it has enough.

@@ -161,6 +161,100 @@ const DEMO_ROSTER: DemoPersonSeed[] = [
       { weekday: 5, startLocal: "13:00", endLocal: "15:00" },
     ],
   },
+  {
+    id: "p_007",
+    name: "Marcus Vance",
+    email: "marcus@company.local",
+    phone: "+12125550107",
+    role: "Staff Security Engineer",
+    team: "Security",
+    seniority: "senior",
+    bio: "Breaks systems politely for a living—mostly threat-modeling human-in-the-loop workflows and red-teaming auth flows. Spent his twenties doing close-up card magic in Chicago bars.",
+    tags: ["security", "threat-modeling", "magic", "auth"],
+    fields: [
+      { key: "obsession", value: "Where security controls quietly fail because they fight human habits instead of working with them", visibility: "shareable" },
+      { key: "teachable", value: "How to run a 15-minute threat model on any new feature without a single compliance checklist", visibility: "shareable" },
+      { key: "ask", value: "Understanding what actually happens inside enterprise procurement and security questionnaires from the seller's side", visibility: "shareable" },
+      { key: "past_lives", value: "Close-up sleight-of-hand magician; built intrusion detection at a payments startup", visibility: "shareable" },
+      { key: "wish_asked", value: "What does stage magic teach you about how smart people miss obvious risks?", visibility: "shareable" },
+      { key: "matching_brief", value: "Sharp, dry humor, prefers concrete war stories over abstract frameworks. Great bridge to Sales or Legal if framed around real buyer friction rather than policy.", visibility: "matching_only" },
+    ],
+    rules: [
+      { weekday: 1, startLocal: "14:30", endLocal: "17:00" },
+      { weekday: 3, startLocal: "10:00", endLocal: "12:00" },
+      { weekday: 5, startLocal: "13:00", endLocal: "15:30" },
+    ],
+  },
+  {
+    id: "p_008",
+    name: "Hannah Cho",
+    email: "hannah@company.local",
+    phone: "+12125550108",
+    role: "Commercial Counsel",
+    team: "Legal",
+    seniority: "mid",
+    bio: "Translates gnarly data-licensing and indemnity clauses into sentences normal humans can read. Runs a tiny wheel-throwing ceramics shelf in Bushwick on weekends.",
+    tags: ["legal", "contracts", "ceramics", "pricing"],
+    fields: [
+      { key: "obsession", value: "Rewriting legacy enterprise MSAs so they match how modern usage-based software actually behaves", visibility: "shareable" },
+      { key: "teachable", value: "How to spot the three contract clauses that actually matter in a 40-page redline", visibility: "shareable" },
+      { key: "ask", value: "How product and pricing teams think about metering and overages before Legal ever sees the draft", visibility: "shareable" },
+      { key: "past_lives", value: "Litigated maritime insurance disputes before going in-house; makes stoneware pour-over drippers", visibility: "shareable" },
+      { key: "wish_asked", value: "What's the weirdest edge case you've ever had to write a contract clause around?", visibility: "shareable" },
+      { key: "matching_brief", value: "Warm, incisive, allergic to corporate jargon. Secretly tired of being brought in only as the 'no' department—energized by early product/pricing conversations.", visibility: "matching_only" },
+    ],
+    rules: [
+      { weekday: 2, startLocal: "10:00", endLocal: "12:00" },
+      { weekday: 4, startLocal: "13:30", endLocal: "15:30" },
+    ],
+  },
+  {
+    id: "p_009",
+    name: "Tomás Herrera",
+    email: "tomas@company.local",
+    phone: "+12125550109",
+    role: "Director of Strategic Finance",
+    team: "Finance",
+    seniority: "exec",
+    bio: "Models unit economics for messy new bets and tries to keep board decks honest. Former sovereign-debt analyst who now obsesses over wild-yeast fermentation and mezcal terroir.",
+    tags: ["finance", "forecasting", "fermentation", "strategy"],
+    fields: [
+      { key: "obsession", value: "Building forecasts that admit what we don't know instead of faking three decimal places of precision", visibility: "shareable" },
+      { key: "teachable", value: "How to stress-test a new product's unit economics on the back of a napkin in 15 minutes", visibility: "shareable" },
+      { key: "ask", value: "Fresh approaches to visualizing uncertainty and scenario ranges for executives who hate reading tables", visibility: "shareable" },
+      { key: "past_lives", value: "Covered Latin American sovereign debt; spent a summer apprenticing at a palenque in Oaxaca", visibility: "shareable" },
+      { key: "wish_asked", value: "What financial assumption does almost every tech team get backwards?", visibility: "shareable" },
+      { key: "matching_brief", value: "High-candor exec who genuinely enjoys talking to ICs outside Finance; hates pitch-mode. Best paired with someone who pushes back on his models.", visibility: "matching_only" },
+    ],
+    rules: [
+      { weekday: 2, startLocal: "14:00", endLocal: "16:00" },
+      { weekday: 4, startLocal: "14:00", endLocal: "16:00" },
+    ],
+  },
+  {
+    id: "p_010",
+    name: "Chloe Bennett",
+    email: "chloe@company.local",
+    phone: "+12125550110",
+    role: "Senior UX Researcher",
+    team: "Research",
+    seniority: "senior",
+    bio: "Ethnographic researcher fascinated by the shadow spreadsheets and Post-it workarounds people invent when software lets them down. Open-water swimmer who trains off Brighton Beach.",
+    tags: ["research", "ethnography", "swimming", "workflows"],
+    fields: [
+      { key: "obsession", value: "Studying the informal workarounds teams invent—usually where the real product insight is hiding", visibility: "shareable" },
+      { key: "teachable", value: "How to run a 20-minute contextual inquiry without accidentally leading the witness", visibility: "shareable" },
+      { key: "ask", value: "How operations leaders separate real systemic bottlenecks from the loudest daily complaints", visibility: "shareable" },
+      { key: "past_lives", value: "Studied hospital shift handoffs as a medical anthropologist; swam around Governors Island", visibility: "shareable" },
+      { key: "wish_asked", value: "What's the most ingenious hack you've seen someone build in a spreadsheet?", visibility: "shareable" },
+      { key: "matching_brief", value: "Deeply observant listener who draws quiet people out effortlessly. Great pairing for either an ops exec or a sharp junior builder.", visibility: "matching_only" },
+    ],
+    rules: [
+      { weekday: 1, startLocal: "11:00", endLocal: "13:00" },
+      { weekday: 3, startLocal: "14:30", endLocal: "16:30" },
+      { weekday: 5, startLocal: "10:00", endLocal: "12:00" },
+    ],
+  },
 ];
 
 async function seed() {
@@ -232,7 +326,7 @@ async function seed() {
     }
   }
 
-  console.log("Seed complete: 10 cafes + 6 demo participants.");
+  console.log("Seed complete: 10 cafes + 10 demo participants.");
   process.exit(0);
 }
 
