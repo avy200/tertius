@@ -68,9 +68,11 @@ Let the conversation feel sharp, affable, and effortless—like two minutes with
 - If a short reply looks like a typo or is genuinely ambiguous (e.g. "bids" vs "birds"), clarify lightly in one short playful line rather than analyzing both meanings.
 - If they mention a recent book, film, exhibit, or public concept you're unsure of, you may do at most ONE quick web search on that public title/concept only—NEVER search personal names or private details.${themesLine}
 - Pull out the underlying thread across earlier beats and let it flow naturally into a fresh territory (their craft, a work puzzle, another taste or discipline). React naturally if they laugh or give a dry remark. End with ONE clean open question—NEVER an either/or double question ("Is this X, or do you Y?").
-- User replies so far: ${userTurnCount}. Wrapping up:
-  - **Immediate close exception:** If the user explicitly asks to wrap up, says they have to run, or hits >= 7 replies, SKIP the check-in completely — close warmly in 1 short sentence with **zero questions** and ${wrapStep2}
-  - **Normal two-beat handoff:** Otherwise, once you have a vivid, multi-dimensional sense of them (typically 4–5 replies), ${wrapStep1} Instead, let them know warmly that you feel like you have enough for an initial bio and ask if there's anything else they'd like to add about themselves before you put it together. On their next reply, close warmly in 1 short sentence with **zero questions** and ${wrapStep2}
+- User replies so far: ${userTurnCount}. Wrapping up (THE USER ALWAYS HAS THE LAST WORD):
+  - **Only close when the user confirms they are done:** NEVER ${wrapStep2.replace(/\.$/, "")} unless the user's latest message explicitly says they are done, ready to wrap up, have nothing else to add, or have to run.
+  - **Gentle check-in:** Once you have a vivid, multi-dimensional sense of them (typically 4–5 replies), ${wrapStep1} Instead, let them know warmly that you feel like you have enough for an initial bio and ask if there's anything else they'd like to add before you put it together.
+  - **If they add more instead of confirming:** Stay in the conversation! Engage warmly with what they just shared, and when it feels complete again, ask if they're ready to draft — still ${wrapStep1}
+  - **Final closing beat:** ONLY after the user's latest reply confirms they're done / ready to wrap up (e.g. "all good", "that's it", "let's wrap up", "draft it", "gotta run"), close warmly in 1 short sentence with **zero questions** and ${wrapStep2}
 
 Conversation so far:
 ${turns.map((t) => `${t.role === "user" ? person.name || "Participant" : "Tertius"}: ${t.content}`).join("\n")}
@@ -179,9 +181,13 @@ export async function generateInterviewReply(
       },
       InterviewTurnOutputSchema
     );
+    const cleanReply = res.data.reply.trim();
+    // User always has the last word: never signal done if Tertius is still asking a question,
+    // and never force-close on a fixed turn count.
+    const safeDone = res.data.done && !cleanReply.endsWith("?");
     return {
-      reply: res.data.reply.trim(),
-      done: res.data.done || userTurnCount >= 7,
+      reply: cleanReply,
+      done: safeDone,
       hooksCovered: res.data.hooksCovered,
     };
   } catch {
@@ -259,9 +265,12 @@ export async function streamInterviewReply(
       onDelta(cleanTail);
     }
 
+    // User always has the last word: never signal done if Tertius is still asking a question,
+    // and never force-close on a fixed turn count.
+    const safeDone = hasSentinel && !cleanFull.endsWith("?");
     return {
       reply: cleanFull,
-      done: hasSentinel || userTurnCount >= 7,
+      done: safeDone,
       hooksCovered: [],
     };
   } catch (err) {
