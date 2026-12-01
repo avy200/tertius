@@ -211,12 +211,41 @@ export default function BlueprintPage() {
 
   const slide = SLIDES[slideIdx];
 
+  function goToSlide(nextIdx: number) {
+    const clamped = Math.max(0, Math.min(SLIDES.length - 1, nextIdx));
+    setSlideIdx(clamped);
+    const id = SLIDES[clamped]?.id;
+    if (id && typeof window !== "undefined") {
+      window.history.replaceState(null, "", `#${id}`);
+    }
+  }
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      const raw = window.location.hash.replace(/^#/, "").toLowerCase();
+      if (!raw) return;
+      const idx = SLIDES.findIndex((s) => s.id === raw);
+      if (idx >= 0) setSlideIdx(idx);
+    };
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, []);
+
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "ArrowRight") {
-        setSlideIdx((i) => Math.min(SLIDES.length - 1, i + 1));
+        setSlideIdx((i) => {
+          const next = Math.min(SLIDES.length - 1, i + 1);
+          window.history.replaceState(null, "", `#${SLIDES[next].id}`);
+          return next;
+        });
       } else if (e.key === "ArrowLeft") {
-        setSlideIdx((i) => Math.max(0, i - 1));
+        setSlideIdx((i) => {
+          const next = Math.max(0, i - 1);
+          window.history.replaceState(null, "", `#${SLIDES[next].id}`);
+          return next;
+        });
       }
     }
     window.addEventListener("keydown", onKeyDown);
@@ -270,10 +299,13 @@ export default function BlueprintPage() {
             {SLIDES.map((s, idx) => {
               const active = idx === slideIdx;
               return (
-                <button
+                <a
                   key={s.id}
-                  type="button"
-                  onClick={() => setSlideIdx(idx)}
+                  href={`#${s.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    goToSlide(idx);
+                  }}
                   className={`font-dos border px-3 py-1.5 text-[16px] uppercase tracking-[0.08em] transition ${
                     active
                       ? "border-[#73daca] bg-[#73daca]/15 text-[#e2eaf6]"
@@ -282,7 +314,7 @@ export default function BlueprintPage() {
                 >
                   <span className="mr-1.5 text-[#73daca]">{s.num}</span>
                   {s.label}
-                </button>
+                </a>
               );
             })}
           </nav>
@@ -293,7 +325,7 @@ export default function BlueprintPage() {
           <button
             type="button"
             disabled={slideIdx === 0}
-            onClick={() => setSlideIdx((i) => Math.max(0, i - 1))}
+            onClick={() => goToSlide(slideIdx - 1)}
             className="pixel-btn-secondary px-4 disabled:opacity-35"
           >
             ← Prev
@@ -304,7 +336,7 @@ export default function BlueprintPage() {
           {slideIdx < SLIDES.length - 1 ? (
             <button
               type="button"
-              onClick={() => setSlideIdx((i) => Math.min(SLIDES.length - 1, i + 1))}
+              onClick={() => goToSlide(slideIdx + 1)}
               className="pixel-btn pixel-btn-compact px-5"
             >
               Next →
