@@ -424,6 +424,22 @@ Return ONLY valid JSON matching DecideOutput:
 
     try {
       if (action.type === "propose_match") {
+        // Never lock seeded @company.local demo personas into demo-only proposals
+        // (nobody accepts demo-to-demo invites, which would starve real human testers)
+        const memberEmails = await db
+          .select({ id: schema.persons.id, email: schema.persons.email })
+          .from(schema.persons)
+          .where(inArray(schema.persons.id, action.members));
+        if (
+          memberEmails.length === action.members.length &&
+          memberEmails.every((m) => m.email.endsWith("@company.local"))
+        ) {
+          actionsRejected.push({
+            action,
+            rule: "Skipped demo-only match to keep demo personas available for real participants",
+          });
+          continue;
+        }
         const menuOrder = await getShuffledCafeOrder();
         const created = await createProposalForMatch({
           members: action.members,
