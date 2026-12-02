@@ -60,10 +60,9 @@ export function verifyToken(token: string, requiredPath?: string): TokenPayload 
 }
 
 export function buildSignedLink(path: string, personId: string, ttlSeconds = 48 * 3600): string {
-  const base = getEnv().appUrl;
+  const base = getEnv().appUrl.replace(/\/$/, "");
   const token = signToken(personId, ttlSeconds, path);
-  const sep = path.includes("?") ? "&" : "?";
-  return `${base}${path}${sep}t=${encodeURIComponent(token)}`;
+  return `${base}/api/auth/link?t=${encodeURIComponent(token)}`;
 }
 
 export async function setSessionCookie(personId: string): Promise<void> {

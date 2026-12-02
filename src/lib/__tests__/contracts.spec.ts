@@ -15,7 +15,8 @@ import {
 } from "@/lib/agent/schemas";
 import { extractJsonFromText } from "@/lib/model";
 import { validateActionAgainstSnapshot } from "@/lib/agent/validate";
-import { signToken, verifyToken } from "@/lib/auth";
+import { buildSignedLink, signToken, verifyToken } from "@/lib/auth";
+import { GET as exchangeLinkGet } from "@/app/api/auth/link/route";
 import { normalizePhone, TelnyxOtpVerifier } from "@/lib/otp";
 import { sanitizeSmsTextForCarrier } from "@/lib/notifier";
 import type { RoomSnapshot } from "@/lib/agent/snapshot";
@@ -311,5 +312,46 @@ describe("I/O Boundary Contract Tests (Tertius JSON Schemas)", () => {
     );
     expect(prod.hasLocalhostUrl).toBe(false);
     expect(prod.smsText).toContain("https://tertius.app/proposal/p_1?t=abc");
+  });
+
+  it("SMS action link (/api/auth/link) sets HttpOnly session cookie, redirects to scoped path, and blocks open redirects", async () => {
+    const link = buildSignedLink("/proposal/prop_abc", "p_001");
+    expect(link).toContain("/api/auth/link?t=");
+
+    const res = await exchangeLinkGet(new Request(link));
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toMatch(/\/proposal\/prop_abc$/);
+    const setCookie = res.headers.get("set-cookie") ?? "";
+    expect(setCookie).toContain("tertius_session=");
+    expect(setCookie.toLowerCase()).toContain("httponly");
+
+    // Extract cookie token and confirm it verifies back to p_001
+    const match = setCookie.match(/tertius_session=([^;]+)/);
+    expect(match).not.toBeNull();
+    expect(verifyToken(match![1])?.sub).toBe("p_001");
+
+    // Tampered token or open-redirect scope must redirect to / without setting a session cookie
+    const evilToken = signToken("p_001", 600, "//evil.example/phish");
+    const evilRes = await exchangeLinkGet(
+      new Request(`http://localhost:3000/api/auth/link?t=${encodeURIComponent(evilToken)}`)
+    );
+    expect(evilRes.status).toBe(302);
+    expect(evilRes.headers.get("location")).toMatch(/\/$/);
+    expect(evilRes.headers.get("set-cookie")).toBeNull();
+  });
+
+  it("validateActionAgainstSnapshot rejects model-authored send_message targeting paused, opted-out, or unknown members", () => {
+    const ok = validateActionAgainstSnapshot(
+      { type: "send_message", personId: "p_001", text: "Quick check-in on your coffee hours." },
+      { snapshot: BASE_SNAPSHOT, slotsByPerson: {} }
+    );
+    expect(ok.valid).toBe(true);
+
+    const blocked = validateActionAgainstSnapshot(
+      { type: "send_message", personId: "p_paused_999", text: "Hey, come back!" },
+      { snapshot: BASE_SNAPSHOT, slotsByPerson: {} }
+    );
+    expect(blocked.valid).toBe(false);
+    expect(blocked.reason).toContain("paused, opted-out, or unknown");
   });
 });

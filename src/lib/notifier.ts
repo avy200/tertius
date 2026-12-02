@@ -6,6 +6,7 @@
  */
 
 import { getDb, schema } from "@/db";
+import { eq } from "drizzle-orm";
 import { checkSmsRateLimit } from "./redis";
 import { getEnv } from "./env";
 
@@ -18,8 +19,26 @@ export interface Notifier {
   ): Promise<{ sent: boolean; reason?: string }>;
 }
 
+/**
+ * Fail-closed SMS compliance guard: never send outbound notifications to a member
+ * who is paused, opted out, or deleted.
+ */
+async function canReceiveOutboundSms(personId: string): Promise<boolean> {
+  const db = getDb();
+  const [person] = await db
+    .select({ status: schema.persons.status, optedIn: schema.persons.optedIn })
+    .from(schema.persons)
+    .where(eq(schema.persons.id, personId))
+    .limit(1);
+  return Boolean(person && person.status === "active" && person.optedIn);
+}
+
 class ConsoleNotifier implements Notifier {
   async sendSms(personId: string, phone: string, template: string, text: string) {
+    if (!(await canReceiveOutboundSms(personId))) {
+      console.warn(`[ConsoleNotifier] SUPPRESSED (${personId} / ${phone}): paused or opted out`);
+      return { sent: false, reason: "opted_out_or_paused" };
+    }
     const allowed = await checkSmsRateLimit(personId);
     const db = getDb();
     if (!allowed) {
@@ -73,6 +92,10 @@ export class TextbeltNotifier implements Notifier {
   ) {}
 
   async sendSms(personId: string, phone: string, template: string, text: string) {
+    if (!(await canReceiveOutboundSms(personId))) {
+      console.warn(`[TextbeltNotifier] SUPPRESSED (${personId} / ${phone}): paused or opted out`);
+      return { sent: false, reason: "opted_out_or_paused" };
+    }
     const allowed = await checkSmsRateLimit(personId);
     const db = getDb();
     if (!allowed) {

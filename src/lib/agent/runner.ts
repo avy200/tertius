@@ -422,59 +422,74 @@ Return ONLY valid JSON matching DecideOutput:
       continue;
     }
 
-    if (action.type === "propose_match") {
-      const menuOrder = await getShuffledCafeOrder();
-      const created = await createProposalForMatch({
-        members: action.members,
-        trioOrigin: action.trioOrigin,
-        slotsUtc: action.slotsUtc,
-        rationale: action.rationale,
-        rationaleQuotes: action.rationaleQuotes,
-        runId,
-        menuOrder,
-      });
-      action.members.forEach((m) => proposedInThisRun.add(m));
-      actionsExecuted.push({ ...action, ...created });
-    } else if (action.type === "hold") {
-      await db.insert(schema.notebookEntries).values({
-        runId,
-        entry: `Holding ${action.personId}: ${action.reason}`,
-        kind: "note",
-      });
-      actionsExecuted.push(action);
-    } else if (action.type === "note") {
-      await db.insert(schema.notebookEntries).values({
-        runId,
-        entry: action.text,
-        kind: "note",
-      });
-      actionsExecuted.push(action);
-    } else if (action.type === "wake_me") {
-      await db.insert(schema.notebookEntries).values({
-        runId,
-        entry: `Wake scheduled for ${action.whenUtc}: ${action.reason}`,
-        kind: "wake_me",
-        wakeAt: new Date(action.whenUtc),
-      });
-      actionsExecuted.push(action);
-    } else if (action.type === "send_message") {
-      const pRows = await db
-        .select()
-        .from(schema.persons)
-        .where(eq(schema.persons.id, action.personId))
-        .limit(1);
-      if (pRows[0]) {
-        const link = buildSignedLink("/home", pRows[0].id);
-        await getNotifier().sendSms(
-          pRows[0].id,
-          pRows[0].phone,
-          "tertius_note",
-          `${action.text} ${link}`
-        );
+    try {
+      if (action.type === "propose_match") {
+        const menuOrder = await getShuffledCafeOrder();
+        const created = await createProposalForMatch({
+          members: action.members,
+          trioOrigin: action.trioOrigin,
+          slotsUtc: action.slotsUtc,
+          rationale: action.rationale,
+          rationaleQuotes: action.rationaleQuotes,
+          runId,
+          menuOrder,
+        });
+        action.members.forEach((m) => proposedInThisRun.add(m));
+        actionsExecuted.push({ ...action, ...created });
+      } else if (action.type === "hold") {
+        await db.insert(schema.notebookEntries).values({
+          runId,
+          entry: `Holding ${action.personId}: ${action.reason}`,
+          kind: "note",
+        });
         actionsExecuted.push(action);
-      } else {
-        actionsRejected.push({ action, rule: `Unknown person ${action.personId}` });
+      } else if (action.type === "note") {
+        await db.insert(schema.notebookEntries).values({
+          runId,
+          entry: action.text,
+          kind: "note",
+        });
+        actionsExecuted.push(action);
+      } else if (action.type === "wake_me") {
+        await db.insert(schema.notebookEntries).values({
+          runId,
+          entry: `Wake scheduled for ${action.whenUtc}: ${action.reason}`,
+          kind: "wake_me",
+          wakeAt: new Date(action.whenUtc),
+        });
+        actionsExecuted.push(action);
+      } else if (action.type === "send_message") {
+        const pRows = await db
+          .select()
+          .from(schema.persons)
+          .where(eq(schema.persons.id, action.personId))
+          .limit(1);
+        if (pRows[0] && pRows[0].status === "active" && pRows[0].optedIn) {
+          const link = buildSignedLink("/home", pRows[0].id);
+          const sent = await getNotifier().sendSms(
+            pRows[0].id,
+            pRows[0].phone,
+            "tertius_note",
+            `${action.text} ${link}`
+          );
+          if (sent.sent) {
+            actionsExecuted.push(action);
+          } else {
+            actionsRejected.push({ action, rule: `SMS not sent (${sent.reason ?? "suppressed"})` });
+          }
+        } else {
+          actionsRejected.push({
+            action,
+            rule: `Cannot send_message to paused, opted-out, or unknown person ${action.personId}`,
+          });
+        }
       }
+    } catch (actionErr) {
+      // Isolate per-action conflicts (e.g. concurrent proposal race) so remaining valid actions still execute
+      actionsRejected.push({
+        action,
+        rule: actionErr instanceof Error ? actionErr.message : "Action execution failed",
+      });
     }
   }
 

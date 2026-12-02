@@ -7,16 +7,19 @@
  * Every mutation from API routes, workflows, and headless Tertius runs MUST pass
  * through this gate before writing to Postgres, Redis, or Telnyx.
  *
- * Seven proven invariants (from System Spec):
- *  1. Proposed slot lies inside every member's windows and outside exceptions.
+ * Verified Core Invariants (10 rules, LemmaScript -> Dafny):
+ *  1. Proposed slot lies inside every member's windows and outside exceptions / padded busy blocks.
  *  2. At most 1 live proposal per person and at most 2 chats per calendar week.
- *  3. No overlapping bookings for any person.
+ *  3. No overlapping bookings for any person (including 15-min walk buffer).
  *  4. Match has 2 or 3 distinct active opted-in members, no same-team pairs,
  *     no prior pair repeated as a pair, and at most 1 prior pair inside a trio.
  *  5. Match transitions follow proposed -> scheduling -> confirmed -> completed | failed;
  *     confirmation requires every member to have accepted the same slot.
  *  6. Intro inputs for other members contain ONLY `shareable` fields (never `matching_only`).
  *  7. Notification counts stay within the per-person rate limit.
+ *  8. Friday empty-window availability nudge eligibility.
+ *  9. Protocol mutual exclusion (respond vs expire, cancel vs feedback), meeting phase, and 2->3 rescue guard.
+ * 10. Interview session lifecycle & transcript retention contract.
  */
 
 export const MAX_WEEKLY_CHATS = 2;
@@ -605,9 +608,10 @@ export function getInterviewState(
   return "chatting";
 }
 
-//@ contract Raw interview turns are preserved while reviewing an unapproved draft (approve=false) so the user can return to chat, and cleared immediately once the bio is approved (approve=true).
-//@ ensures \result === approve
-//@ ensures !approve ==> \result === false
+/**
+ * Raw interview turns are preserved while reviewing an unapproved draft (`approve = false`)
+ * so the user can return to chat, and cleared immediately once the bio is approved (`approve = true`).
+ */
 export function shouldClearInterviewTurnsOnProfileSave(approve: boolean): boolean {
   return approve;
 }

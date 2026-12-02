@@ -14,14 +14,16 @@ import { asc, eq, inArray, sql } from "drizzle-orm";
 import {
   canCancelConfirmedMatch,
   canExpireProposal,
+  canParticipateInNewProposal,
   canRescueIntoConfirmedPair,
   canRespondToProposal,
   hasNoOverlappingBooking,
   isValidMatchTransition,
   MAX_OTHER_TIME_RETRIES,
   nextIcsSequence,
+  padBusyIntervals,
 } from "@/lib/domain";
-import { CHAT_MS, formatSlot } from "@/lib/time";
+import { CHAT_MS, formatSlot, getNyIsoWeekKey, WALK_BUFFER_MS } from "@/lib/time";
 import { setSlotHold, releaseSlotHold } from "@/lib/redis";
 import { getNotifier } from "@/lib/notifier";
 import { buildSignedLink } from "@/lib/auth";
@@ -167,6 +169,21 @@ export async function respondToProposal(opts: {
     if (!memberIds.includes(opts.personId)) {
       throw new Error("Person is not part of this proposal");
     }
+
+    const [matchRow] = await tx
+      .select({
+        status: schema.matches.status,
+        cafeId: schema.matches.cafeId,
+        menuOrder: schema.matches.menuOrder,
+      })
+      .from(schema.matches)
+      .where(eq(schema.matches.id, prop.matchId))
+      .for("update");
+    if (!matchRow) {
+      throw new Error("Associated match not found");
+    }
+    const currentMatchStatus = matchRow.status;
+
     const currentSlotUtc = prop.slotOptionsUtc[prop.currentSlotIndex];
     const responses = { ...prop.responses };
 
@@ -178,8 +195,8 @@ export async function respondToProposal(opts: {
 
     // 1. PASS
     if (opts.action === "pass") {
-      if (!isValidMatchTransition("scheduling", "failed", memberIds.length, 0)) {
-        throw new Error("Invalid match transition to failed");
+      if (!isValidMatchTransition(currentMatchStatus, "failed", memberIds.length, 0)) {
+        throw new Error(`Invalid match transition from ${currentMatchStatus} to failed`);
       }
       responses[opts.personId] = {
         ...responses[opts.personId],
@@ -208,8 +225,8 @@ export async function respondToProposal(opts: {
 
       if (nextCount > MAX_OTHER_TIME_RETRIES || nextIndex >= prop.slotOptionsUtc.length) {
         // Exhausted retries -> cleanly expire proposal & fail match (no permanent starvation wedge!)
-        if (!isValidMatchTransition("scheduling", "failed", memberIds.length, 0)) {
-          throw new Error("Invalid match transition to failed");
+        if (!isValidMatchTransition(currentMatchStatus, "failed", memberIds.length, 0)) {
+          throw new Error(`Invalid match transition from ${currentMatchStatus} to failed`);
         }
         await tx
           .update(schema.proposals)
@@ -266,7 +283,7 @@ export async function respondToProposal(opts: {
     ).length;
 
     const canConfirm = isValidMatchTransition(
-      "scheduling",
+      currentMatchStatus,
       "confirmed",
       memberIds.length,
       acceptedCount
@@ -288,7 +305,7 @@ export async function respondToProposal(opts: {
       .orderBy(asc(schema.persons.id))
       .for("update");
 
-    // Invariant 3: Verify ZERO overlapping 45-min bookings for any member
+    // Invariant 3: Verify ZERO overlapping bookings (including 15-min walk buffer) for any member
     const slotDate = new Date(currentSlotUtc);
     const slotStartMs = slotDate.getTime();
     const slotEndMs = slotStartMs + CHAT_MS;
@@ -298,11 +315,14 @@ export async function respondToProposal(opts: {
       .where(inArray(schema.bookings.personId, memberIds));
 
     for (const pid of memberIds) {
-      const personIntervals = existingBookings
-        .filter((b) => b.personId === pid)
-        .map((b) => ({ startMs: b.slotUtc.getTime(), endMs: b.slotUtc.getTime() + CHAT_MS }));
+      const personIntervals = padBusyIntervals(
+        existingBookings
+          .filter((b) => b.personId === pid)
+          .map((b) => ({ startMs: b.slotUtc.getTime(), endMs: b.slotUtc.getTime() + CHAT_MS })),
+        WALK_BUFFER_MS
+      );
       if (!hasNoOverlappingBooking(slotStartMs, slotEndMs, personIntervals)) {
-        throw new Error(`Overlapping booking conflict detected for ${pid}`);
+        throw new Error(`Overlapping booking conflict (including walk buffer) detected for ${pid}`);
       }
     }
 
@@ -329,19 +349,14 @@ export async function respondToProposal(opts: {
       .set({ responses, status: "confirmed", updatedAt: now })
       .where(eq(schema.proposals.id, prop.id));
 
-    const [matchRow] = await tx
-      .select({ cafeId: schema.matches.cafeId, menuOrder: schema.matches.menuOrder })
-      .from(schema.matches)
-      .where(eq(schema.matches.id, prop.matchId))
-      .limit(1);
     const autoCafeId =
-      matchRow?.cafeId ?? (matchRow?.menuOrder && matchRow.menuOrder.length > 0 ? matchRow.menuOrder[0] : null);
+      matchRow.cafeId ?? (matchRow.menuOrder && matchRow.menuOrder.length > 0 ? matchRow.menuOrder[0] : null);
 
     await tx
       .update(schema.matches)
       .set({
         status: "confirmed",
-        ...(autoCafeId && !matchRow?.cafeId
+        ...(autoCafeId && !matchRow.cafeId
           ? { cafeId: autoCafeId, cafeSetBy: "tertius_default" }
           : {}),
         updatedAt: now,
@@ -394,45 +409,54 @@ export async function sweepProposalTimers(now: Date = new Date()): Promise<{
       .map(([pid]) => pid);
 
     if (canExpireProposal(prop.status, now.getTime(), prop.expiresAt.getTime())) {
-      if (isValidMatchTransition("scheduling", "failed", memberIds.length, 0)) {
-        const didExpire = await db.transaction(async (tx) => {
-          const [freshProp] = await tx
-            .select()
-            .from(schema.proposals)
-            .where(eq(schema.proposals.id, prop.id))
-            .for("update");
-          if (
-            !freshProp ||
-            !canExpireProposal(freshProp.status, now.getTime(), freshProp.expiresAt.getTime())
-          ) {
-            return false;
-          }
-          const freshPendingIds = Object.entries(freshProp.responses)
-            .filter(([, r]) => r.decision === "pending")
-            .map(([pid]) => pid);
-          await tx
-            .update(schema.proposals)
-            .set({ status: "expired", updatedAt: now })
-            .where(eq(schema.proposals.id, freshProp.id));
-          await tx
-            .update(schema.matches)
-            .set({ status: "failed", updatedAt: now })
-            .where(eq(schema.matches.id, freshProp.matchId));
-          if (freshPendingIds.length > 0) {
-            await tx
-              .update(schema.persons)
-              .set({ slowResponderFlag: true, updatedAt: now })
-              .where(inArray(schema.persons.id, freshPendingIds));
-          }
-          return true;
-        });
-        if (didExpire) {
-          const slotUtc = prop.slotOptionsUtc[prop.currentSlotIndex];
-          for (const pid of memberIds) {
-            await releaseSlotHold(pid, slotUtc);
-          }
-          expired += 1;
+      const didExpire = await db.transaction(async (tx) => {
+        const [freshProp] = await tx
+          .select()
+          .from(schema.proposals)
+          .where(eq(schema.proposals.id, prop.id))
+          .for("update");
+        if (
+          !freshProp ||
+          !canExpireProposal(freshProp.status, now.getTime(), freshProp.expiresAt.getTime())
+        ) {
+          return false;
         }
+        const [freshMatch] = await tx
+          .select({ status: schema.matches.status })
+          .from(schema.matches)
+          .where(eq(schema.matches.id, freshProp.matchId))
+          .for("update");
+        if (
+          !freshMatch ||
+          !isValidMatchTransition(freshMatch.status, "failed", memberIds.length, 0)
+        ) {
+          return false;
+        }
+        const freshPendingIds = Object.entries(freshProp.responses)
+          .filter(([, r]) => r.decision === "pending")
+          .map(([pid]) => pid);
+        await tx
+          .update(schema.proposals)
+          .set({ status: "expired", updatedAt: now })
+          .where(eq(schema.proposals.id, freshProp.id));
+        await tx
+          .update(schema.matches)
+          .set({ status: "failed", updatedAt: now })
+          .where(eq(schema.matches.id, freshProp.matchId));
+        if (freshPendingIds.length > 0) {
+          await tx
+            .update(schema.persons)
+            .set({ slowResponderFlag: true, updatedAt: now })
+            .where(inArray(schema.persons.id, freshPendingIds));
+        }
+        return true;
+      });
+      if (didExpire) {
+        const slotUtc = prop.slotOptionsUtc[prop.currentSlotIndex];
+        for (const pid of memberIds) {
+          await releaseSlotHold(pid, slotUtc);
+        }
+        expired += 1;
       }
     } else if (ageMs >= 24 * 3600_000 && !prop.nudgeSentAt && pendingIds.length > 0) {
       const pendingPersons = await db
@@ -580,16 +604,38 @@ export async function addRescueMemberToConfirmedPair(opts: {
     }
 
     const slotEndMs = slotStartMs + CHAT_MS;
-    const existingBookings = await tx
-      .select()
-      .from(schema.bookings)
-      .where(eq(schema.bookings.personId, opts.rescuePersonId));
-    const personIntervals = existingBookings.map((b) => ({
-      startMs: b.slotUtc.getTime(),
-      endMs: b.slotUtc.getTime() + CHAT_MS,
-    }));
+    const [existingBookings, activePropsForRescue] = await Promise.all([
+      tx
+        .select()
+        .from(schema.bookings)
+        .where(eq(schema.bookings.personId, opts.rescuePersonId)),
+      tx
+        .select({ responses: schema.proposals.responses })
+        .from(schema.proposals)
+        .where(eq(schema.proposals.status, "active")),
+    ]);
+
+    // Invariant 2: Rescue member must respect weekly chat cap and have zero active proposals elsewhere
+    const targetWeekKey = getNyIsoWeekKey(slotStartMs);
+    const chatsInTargetWeek = existingBookings.filter(
+      (b) => getNyIsoWeekKey(b.slotUtc.getTime()) === targetWeekKey
+    ).length;
+    const liveProposalCount = activePropsForRescue.filter((p) =>
+      Object.prototype.hasOwnProperty.call(p.responses, opts.rescuePersonId)
+    ).length;
+    if (!canParticipateInNewProposal(liveProposalCount, chatsInTargetWeek)) {
+      throw new Error("Rescue member already has a live proposal or hit the weekly chat cap");
+    }
+
+    const personIntervals = padBusyIntervals(
+      existingBookings.map((b) => ({
+        startMs: b.slotUtc.getTime(),
+        endMs: b.slotUtc.getTime() + CHAT_MS,
+      })),
+      WALK_BUFFER_MS
+    );
     if (!hasNoOverlappingBooking(slotStartMs, slotEndMs, personIntervals)) {
-      throw new Error("Overlapping booking conflict for rescue member");
+      throw new Error("Overlapping booking conflict (including walk buffer) for rescue member");
     }
 
     const now = new Date();

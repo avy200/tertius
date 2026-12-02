@@ -26,13 +26,24 @@ export function validateActionAgainstSnapshot(
   action: TertiusAction,
   ctx: ActionValidationContext
 ): { valid: boolean; reason: string } {
-  if (action.type !== "propose_match") {
-    return { valid: true, reason: "ok" };
-  }
-
   const cardById = new Map(
     [...ctx.snapshot.peopleNeedingAction, ...ctx.snapshot.otherParticipants].map((c) => [c.id, c])
   );
+
+  // Compliance gate: model-authored SMS may only target active, opted-in, approved members
+  if (action.type === "send_message") {
+    if (!cardById.has(action.personId)) {
+      return {
+        valid: false,
+        reason: `Cannot send_message to paused, opted-out, or unknown member ${action.personId}`,
+      };
+    }
+    return { valid: true, reason: "ok" };
+  }
+
+  if (action.type !== "propose_match") {
+    return { valid: true, reason: "ok" };
+  }
 
   // 1. Group eligibility (Invariants 2 & 4)
   // For multi-week lookahead, evaluate the weekly cap against the target week(s)

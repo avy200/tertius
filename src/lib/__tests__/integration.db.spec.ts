@@ -17,6 +17,7 @@ import {
   respondToProposal,
   sweepProposalTimers,
 } from "@/lib/agent/proposals";
+import { getNotifier } from "@/lib/notifier";
 
 const runLive = process.env.RUN_DB_INTEGRATION === "true";
 
@@ -182,6 +183,66 @@ describe.skipIf(!runLive)("Postgres / Neon Integration — Raced Accepts & Uniqu
         await db.delete(schema.matches).where(eq(schema.matches.id, createdMatchId));
       }
       await db.delete(schema.persons).where(inArray(schema.persons.id, [pA, pB]));
+    }
+  });
+
+  it("suppresses outbound SMS for paused/opted-out users and enforces 15-min walk buffer on back-to-back bookings", async () => {
+    const db = getDb();
+    const suffix = crypto.randomBytes(3).toString("hex");
+    const pA = `p_wb_a_${suffix}`;
+    const pB = `p_wb_b_${suffix}`;
+    const pC = `p_wb_c_${suffix}`;
+    const pPaused = `p_wb_p_${suffix}`;
+    const slot1 = new Date(Date.now() + 144 * 3600 * 1000);
+    // Back-to-back 45 min later (violates 15-min walk buffer!)
+    const slot2 = new Date(slot1.getTime() + 45 * 60_000);
+
+    await db.insert(schema.persons).values([
+      { id: pA, name: "Walk A", email: `${pA}@test.local`, phone: `+1999400${suffix.slice(0, 4)}`, role: "PM", team: "Product" },
+      { id: pB, name: "Walk B", email: `${pB}@test.local`, phone: `+1999401${suffix.slice(0, 4)}`, role: "Eng", team: "Engineering" },
+      { id: pC, name: "Walk C", email: `${pC}@test.local`, phone: `+1999402${suffix.slice(0, 4)}`, role: "Des", team: "Design" },
+      { id: pPaused, name: "Paused", email: `${pPaused}@test.local`, phone: `+1999403${suffix.slice(0, 4)}`, role: "Ops", team: "Operations", status: "paused", optedIn: false },
+    ]);
+
+    const createdMatches: string[] = [];
+    try {
+      // 1. Outbound SMS to paused/opted-out user is suppressed at the notifier boundary
+      const smsRes = await getNotifier().sendSms(pPaused, `+1999403${suffix.slice(0, 4)}`, "tertius_note", "Hello");
+      expect(smsRes.sent).toBe(false);
+      expect(smsRes.reason).toBe("opted_out_or_paused");
+
+      // 2. Confirm slot1 for pA + pB, then attempt back-to-back slot2 (only 45 min later) for pA + pC
+      const first = await createProposalForMatch({
+        members: [pA, pB],
+        trioOrigin: "pair",
+        slotsUtc: [slot1.toISOString()],
+        rationale: "Walk buffer first match",
+        rationaleQuotes: [{ personId: pA, fieldKey: "ask", quote: "test" }],
+        runId: `run_wb1_${suffix}`,
+      });
+      createdMatches.push(first.matchId);
+      await respondToProposal({ proposalId: first.proposalId, personId: pA, action: "accept" });
+      await respondToProposal({ proposalId: first.proposalId, personId: pB, action: "accept" });
+
+      const second = await createProposalForMatch({
+        members: [pA, pC],
+        trioOrigin: "pair",
+        slotsUtc: [slot2.toISOString()],
+        rationale: "Walk buffer conflict match",
+        rationaleQuotes: [{ personId: pA, fieldKey: "ask", quote: "test" }],
+        runId: `run_wb2_${suffix}`,
+      });
+      createdMatches.push(second.matchId);
+      await respondToProposal({ proposalId: second.proposalId, personId: pA, action: "accept" });
+
+      await expect(
+        respondToProposal({ proposalId: second.proposalId, personId: pC, action: "accept" })
+      ).rejects.toThrow(/walk buffer/i);
+    } finally {
+      if (createdMatches.length > 0) {
+        await db.delete(schema.matches).where(inArray(schema.matches.id, createdMatches));
+      }
+      await db.delete(schema.persons).where(inArray(schema.persons.id, [pA, pB, pC, pPaused]));
     }
   });
 });

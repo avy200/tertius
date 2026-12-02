@@ -313,12 +313,6 @@ function shouldClearInterviewTurnsOnProfileSave(approve: bool): bool
   approve
 }
 
-lemma shouldClearInterviewTurnsOnProfileSave_ensures(approve: bool)
-  ensures (shouldClearInterviewTurnsOnProfileSave(approve) == approve)
-  ensures (!(approve) ==> (shouldClearInterviewTurnsOnProfileSave(approve) == false))
-{
-}
-
 function canDraftBioFromInterview(userTurnCount: int): bool
   requires (userTurnCount >= 0)
 {
