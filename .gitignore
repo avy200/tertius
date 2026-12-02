@@ -33,3 +33,5 @@ agent/canon/**/source/clean/.stats.json
 
 .vercel
 .env*
+
+src/lib/domain.dfy.base
