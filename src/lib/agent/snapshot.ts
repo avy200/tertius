@@ -241,18 +241,51 @@ export async function buildRoomSnapshot(now: Date = new Date()): Promise<FullSna
 
     const calendarConnected = calendarBusyByPerson.has(p.id);
     const chatsByWeek = chatsByWeekByPerson.get(p.id) ?? {};
-    const freeSlots = expandFreeSlots(
+    const rawCalendarBusy = calendarBusyByPerson.get(p.id);
+    let freeSlots = expandFreeSlots(
       rules,
       exceptions,
       [...personBookings, ...heldIntervals],
       now,
       {
-        calendarBusy: calendarBusyByPerson.get(p.id),
+        calendarBusy: rawCalendarBusy,
         walkBufferMs: WALK_BUFFER_MS,
         chatsByWeek,
         useDefaultHoursWhenEmpty: calendarConnected,
       }
     );
+
+    // Graceful calendar fallback: Workspace calendars often carry all-day "In Office" /
+    // "On-call" busy banners (>= 8h) that wipe out the entire 4-week horizon. If a
+    // connected calendar yields 0 slots, first ignore >= 8h all-day banners while keeping
+    // real meetings intact; if still 0 and explicit manual windows exist, honor those.
+    if (calendarConnected && freeSlots.length === 0 && rawCalendarBusy && rawCalendarBusy.length > 0) {
+      const meetingOnlyBusy = rawCalendarBusy.filter((b) => b.endMs - b.startMs < 8 * 3600_000);
+      freeSlots = expandFreeSlots(
+        rules,
+        exceptions,
+        [...personBookings, ...heldIntervals],
+        now,
+        {
+          calendarBusy: meetingOnlyBusy,
+          walkBufferMs: WALK_BUFFER_MS,
+          chatsByWeek,
+          useDefaultHoursWhenEmpty: calendarConnected,
+        }
+      );
+      if (freeSlots.length === 0 && rules.length > 0) {
+        freeSlots = expandFreeSlots(
+          rules,
+          exceptions,
+          [...personBookings, ...heldIntervals],
+          now,
+          {
+            walkBufferMs: WALK_BUFFER_MS,
+            chatsByWeek,
+          }
+        );
+      }
+    }
     slotsByPerson[p.id] = freeSlots;
 
     const breadth: "scarce" | "moderate" | "open" =

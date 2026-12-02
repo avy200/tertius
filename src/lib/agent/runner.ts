@@ -250,6 +250,31 @@ export async function runTertiusMatching(opts: {
       };
     }
 
+    // Identify real human participants vs seeded @company.local demo personas so Pass 1/Pass 2
+    // prioritize real people and never waste demo coworkers on demo-to-demo pairs.
+    const needingIds = activeSnapshot.peopleNeedingAction.map((c) => c.id);
+    const needingPersonRows =
+      needingIds.length > 0
+        ? await db
+            .select({ id: schema.persons.id, email: schema.persons.email })
+            .from(schema.persons)
+            .where(inArray(schema.persons.id, needingIds))
+        : [];
+    const realWaitingIds = needingPersonRows
+      .filter((p) => !p.email.endsWith("@company.local"))
+      .map((p) => p.id);
+    const demoWaitingIds = needingPersonRows
+      .filter((p) => p.email.endsWith("@company.local"))
+      .map((p) => p.id);
+    const demoPoolGuidancePass1 =
+      realWaitingIds.length > 0 && demoWaitingIds.length > 0
+        ? `\nReal participants waiting: [${realWaitingIds.join(", ")}]. Prioritize finding the strongest genuine cross-team bridge for EVERY waiting real participant (look for oblique craft, curiosity, or human temperament connections rather than holding them when shared slots exist). Do NOT pair two demo-pool accounts ([${demoWaitingIds.join(", ")}]) with each other.`
+        : "";
+    const demoPoolGuidancePass2 =
+      realWaitingIds.length > 0 && demoWaitingIds.length > 0
+        ? `\n- Real participants waiting: [${realWaitingIds.join(", ")}]. For every candidate involving a real participant that has >= 1 shared slot and grounded profile quotes, emit \`propose_match\` rather than \`hold\`. Do NOT emit \`propose_match\` where every member is in [${demoWaitingIds.join(", ")}].`
+        : "";
+
     // ── PASS 1: SHORTLIST ─────────────────────────────────────────────────────
     await setStage("pass1");
     const pass1 = await model.generateJson(
@@ -262,7 +287,7 @@ export async function runTertiusMatching(opts: {
         {
           role: "user",
           content: `Execute method M2-whole-room-shortlist (Pass 1: Shortlist).
-Use STABLE IDs ONLY (never names). Place scarce-availability and longest-waiting people first. Aim for one handle + one gap (preferring offer-meets-ask). Hold honestly if no strong match exists.${
+Use STABLE IDs ONLY (never names). Place scarce-availability and longest-waiting people first. Aim for one handle + one gap (preferring offer-meets-ask). Hold honestly if no strong match exists.${demoPoolGuidancePass1}${
             opts.priorityPersonId
               ? `\nInteractive demo priority: ${opts.priorityPersonId} just triggered this run—include ${opts.priorityPersonId} in your shortlist with the strongest genuine cross-team bridge available (look for oblique craft, temperament, or curiosity connections rather than holding ${opts.priorityPersonId}).`
               : ""
@@ -361,7 +386,7 @@ Rules:
 - Choose slotsUtc ONLY from each candidate's code-computed \`sharedSlots\` (2-3 earliest comparable slots).
 - Every \`propose_match\` MUST include \`rationaleQuotes\` quoting exact verbatim substrings from the approved profile fields below.
 - Use STABLE IDs ONLY (never names).
-- Drop any candidate with 0 shared slots (emit \`hold\` or \`note\` instead).${
+- Drop any candidate with 0 shared slots (emit \`hold\` or \`note\` instead).${demoPoolGuidancePass2}${
             opts.priorityPersonId
               ? `\n- Interactive demo priority: if a candidate including ${opts.priorityPersonId} has >= 1 shared slot and grounded profile quotes, emit \`propose_match\` for them rather than \`hold\`.`
               : ""
